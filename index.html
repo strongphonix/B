@@ -1507,7 +1507,7 @@
       <input type="file" id="wlTxtFile" accept=".txt,.csv,.lst,text/plain" style="display:none">
       <button class="btn ghost" id="wlClear" data-page-node-id="toSnFRwcO0TrAfV1ZmzBv7">清空自选</button>
       <!-- ★ §398（2026-11-28）：自选工作区选股闸门 —— 与涨停池 §397 同一套四条复合条件（同尺同源） -->
-      <button class="btn ghost" id="wlGate" title="选股闸门（四条全过才显示，与涨停池闸门同尺同源）：① SuperTrend 多头 ② MA20 > MA60 ③ 当日换手率 > 3%（「换手」列同尺 ind.turnover）④ 当日成交额 > 5亿（实时报价 quote.amount 万元口径 ×1e4 转元）。开启后只显示四条全过的股票；未判定（未查询 / 分析失败 / 缺实时快照 / 日K不足 60 根）的行隐藏并在状态条如实披露数量 —— 先点「刷新查询」再开闸最准。再点一次关闭恢复全量。">🎯 选股闸门</button>
+      <button class="btn ghost" id="wlGate" title="选股闸门（四条全过才显示，与涨停池闸门同尺同源）：① SuperTrend 多头 ② MA20 > MA60 ③ 当日换手率 > 7%（「换手」列同尺 ind.turnover）④ 当日成交额 > 5亿（实时报价 quote.amount 万元口径 ×1e4 转元）。开启后只显示四条全过的股票；未判定（未查询 / 分析失败 / 缺实时快照 / 日K不足 60 根）的行隐藏并在状态条如实披露数量 —— 先点「刷新查询」再开闸最准。再点一次关闭恢复全量。">🎯 选股闸门</button>
       <!-- ★ §403（2026-11-28）：自选工作区第二闸门「🩸 超跌股」—— DEV5 < −8% ∧ KDJ J 连续 2 天 < 0；与🎯闸门互斥独立（开一自动关另） -->
       <button class="btn ghost" id="wlOsGate" title="超跌闸门（第二闸门）：只显示「DEV5 &lt; −8% ∧ KDJ J 连续 2 天 &lt; 0」的股票。DEV5 = (现价−MA5)÷MA5×100（与 dev 列/选股器 F14/K线 DEV5 副图同源）；J 用 kdjSeries 全平台唯一事实源，日K不足 12 根判未判定。与🎯选股闸门互斥独立（开一个自动关另一个）；未判定行隐藏并在状态条如实披露数量 —— 先点「刷新查询」再开闸最准。再点一次关闭恢复全量。">🩸 超跌闸门</button>
       <!-- ★ 2026-10-01：本地存储占用披露 + 一键清理。
@@ -1691,7 +1691,7 @@
         <button class="btn" id="ztpScan" data-page-node-id="U1Pxf1SXn9ZlT3joxesffV">⟳ 重新拉取</button>
         <button class="btn" id="ztpAna" title="对本页全部涨停股逐只抓 260 根日K，用与「成分股生命周期分类」完全相同的引擎算出 阶段 / KDJ / ATR% / 辨识度 / 股性激活 / dev / MA5斜率 / 破线 / 开盘强弱 等列（并发 4，可随时停止）" data-page-node-id="UkyGEyFvkrVP3F0hbDY3TX">▶ 分析全部</button>
         <button class="btn ghost" id="ztpAnaStop" style="display:none" data-page-node-id="1QTE14XrNopT5O9q75vq1B">■ 停止</button>
-        <button class="btn ghost" id="ztpGate" title="选股闸门（四条全过才显示）：① SuperTrend 多头（klSuperTrend ATR14×3 末根方向，与「ST多空」列同源）② MA20 > MA60（260 根日K末根，calcMA 与铲斗区 digPhaseOf 同源）③ 当日换手率 > 3%（实时报价 turnover，与「换手」列同尺）④ 当日成交额 > 5亿（实时报价 amount，东财 f6 原生元 / 腾讯已 ×10000 统一元）。开启后只显示四条全过的股票；未判定（缺日K分析或实时报价）的行隐藏、统计条如实披露 —— 先「⟳ 重新拉取」+「▶ 分析全部」再开闸最准。再点一次关闭恢复全量。">🎯 选股闸门</button>
+        <button class="btn ghost" id="ztpGate" title="选股闸门（四条全过才显示）：① SuperTrend 多头（klSuperTrend ATR14×3 末根方向，与「ST多空」列同源）② MA20 > MA60（260 根日K末根，calcMA 与铲斗区 digPhaseOf 同源）③ 当日换手率 > 7%（实时报价 turnover，与「换手」列同尺）④ 当日成交额 > 5亿（实时报价 amount，东财 f6 原生元 / 腾讯已 ×10000 统一元）。开启后只显示四条全过的股票；未判定（缺日K分析或实时报价）的行隐藏、统计条如实披露 —— 先「⟳ 重新拉取」+「▶ 分析全部」再开闸最准。再点一次关闭恢复全量。">🎯 选股闸门</button>
         <button class="btn ghost" id="ztpClear" title="清空本页这些股票的分析缓存（板块详情里的同一批股票会一起回到「待分析」）" data-page-node-id="qOSi0ckZzVuRDksxkoIudv">清空分析结果</button>
         <button class="btn ghost" id="ztpWlAdd" disabled style="opacity:.5" title="把表格里勾选的股票批量加入「★ 自选」（已在自选里的会自动跳过；顺序与表格一致）" data-page-node-id="uD4o2hdIsqxQWGQFtEacJB">⭐ 批量加自选</button>
         <button class="btn ghost" id="ztpSelClear" style="display:none" title="清空当前勾选" data-page-node-id="t1kBFzxLR2YWMsm3oBrAcS">清空勾选</button>
@@ -1979,7 +1979,7 @@
         <button class="btn ghost" id="pickWlAdd" disabled style="opacity:.5" title="把表格里勾选的股票加入「★ 自选」（唯一写盘入口 wlAddMany，存储满自动清理缓存）" data-page-node-id="JzikWmZpax2wRC29wkucYD">⭐ 加自选(勾选)</button>
         <button class="btn ghost" id="pickCopy" disabled style="opacity:.5" title="把下方 Markdown 分析报告复制到剪贴板" data-page-node-id="4nAKH4iEkcGQeGpKpUzlkC">📋 复制Markdown报告</button>
         <!-- ★ §404（2026-11-28）：智能选股「🎯 选股闸门」—— 与涨停池/自选/板块成分股/选阶段闸门同款同源（stGateJudge 单一真源） -->
-        <button class="btn ghost" id="pickGate" title="选股闸门（四条全过才入入选表，与涨停池/自选/板块成分股闸门同尺同源）：① SuperTrend 多头（klSuperTrend(kl,14,3) 末根，与「ST多空」列同源）② MA20 > MA60（260 根日K末根，与 digPhaseOf 同源）③ 换手率 > 3% 严格（当日实时报价，与「换手」列同尺）④ 成交额 > 5亿 严格（stockAmtYuan 元口径）。开启后入选表只留四条全过的股票；未判定（未分析 / 缺报价 / 日K不足）计入「🎯闸门未过」淘汰分布，统计行三类如实披露。先跑完一轮选股再开闸最准。再点一次关闭恢复全量。">🎯 选股闸门</button>
+        <button class="btn ghost" id="pickGate" title="选股闸门（四条全过才入入选表，与涨停池/自选/板块成分股闸门同尺同源）：① SuperTrend 多头（klSuperTrend(kl,14,3) 末根，与「ST多空」列同源）② MA20 > MA60（260 根日K末根，与 digPhaseOf 同源）③ 换手率 > 7% 严格（当日实时报价，与「换手」列同尺）④ 成交额 > 5亿 严格（stockAmtYuan 元口径）。开启后入选表只留四条全过的股票；未判定（未分析 / 缺报价 / 日K不足）计入「🎯闸门未过」淘汰分布，统计行三类如实披露。先跑完一轮选股再开闸最准。再点一次关闭恢复全量。">🎯 选股闸门</button>
         <span class="pick-status" id="pickStatus" style="color:var(--dim);font-size:12px" data-page-node-id="RhBKGNlvnVX1IpOAAXgXDk"></span>
       </div>
       <div id="pickResult" data-page-node-id="tKLvyAByOD5lee8KC0QYP5"><div class="loading" data-page-node-id="tKCrRVjfbvA7rEkf4bJOky">本工作区为「手动选股」：设置上方阈值后，点击 <b>🚀 开始选股</b> 才执行（首次进入不再自动开跑）。选股流水线：① 全市场预筛（沪深A股全量名单，剔除 ST/退市，约 5000 只；★ 2026-10-09 由「涨幅榜前 / 成交额榜前」固定双池改全市场）→ ② 逐股分析（抓 260 根日K，并发 4，可随时点「■ 停止」）→ ③ 选股条件过滤（F1 MA5斜率[min,max]% / F2 斜率往上天数[min,max] / F3 20日动量 / F4 ATR% / F5 生命周期阶段 / F6 四指标分数[min,max] / F7 20日涨停次数 / F8 流通市值[min,max]亿 / F9 成交额[min,max]亿 / F10 量比[min,max]倍（主升浪启动共识区 2~5）/ F11 波动率[min,max]%（20日日收益率标准差，与 F4 ATR 建议二选一）/ F14 dev偏离度[min,max]%（(现价−MA5)÷MA5，默认 0~6=不追高区）/ F12 板块RPS20[min,max] · F13 板块RPS60[min,max]（RPS=(1−排名÷总数)×100，板块=新浪一级行业·成员流通市值加权涨幅排名；需本地代理 8899 运行）/ F15 铲斗修正区（勾选=MA20>MA60 ∧ MA60<收盘<MA20，与 C 区徽标同口径）/ F32 挖土机C区（勾选=60日最低→最高涨幅>30% ∧ 收盘相对60日最高回撤10%~30% ∧ 收盘>60日最低 ∧ MACD贴近0轴 |DIF|/收盘≤1.5%（上下均可·远离排除），与 C 区徽标同一判定 dig∧macdNear0）/ F16 MA20>MA60（勾选=只留多头排列，均线与 F15 同一份数）/ F17 股价 vs MA20（方向可选：「低于」收盘<MA20、「高于」收盘>MA20；⚠️ F16 + F17「低于」= F15 的超集）/ F18 5分钟强势异动（勾选=当日 9:30 起 5 分钟 K 线至少一根涨幅 ≥ 门槛：主板 10cm ≥3% · 双创 20cm ≥4%，门槛可各自改；口径可选「收÷开」(不含跳空·默认·一字板不算异动) 或「收÷前收」(含跳空·高开抢筹也算)；复用 r.m5 缓存零新增请求）/ 10日涨幅排名前N；每个条件前的 ✓ 可单独启用/停用；F8/F9 取自全市场快照，F10 快照优先·缺→日K近似，涨幅排名 需逐股日K·分析后过滤）→ ④ 入选表（表头点击排序）。已分析过的股票直接复用全局缓存、秒出。</div></div>
@@ -17815,7 +17815,7 @@ function renderStageStockTable() {
         '<option value="30">本轮 30 批（约 8–14 分钟）</option>' +
         '</select>') +
     '<button class="bs-btn" id="stGateS" onclick="stGateToggle()"' + (ST.gateOn ? ' style="color:#26c281;border-color:#26c281"' : '') +
-    ' title="🎯 选股闸门：只显示「ST多头 ∧ MA20&gt;MA60 ∧ 换手&gt;3% ∧ 成交额&gt;5亿」四条全过的股票（与涨停池/自选/板块成分股闸门同款同源；未判定行隐藏，统计条披露数量）">' + (ST.gateOn ? '🚪 关闭闸门' : '🎯 选股闸门') + '</button>' +
+    ' title="🎯 选股闸门：只显示「ST多头 ∧ MA20&gt;MA60 ∧ 换手&gt;7% ∧ 成交额&gt;5亿」四条全过的股票（与涨停池/自选/板块成分股闸门同款同源；未判定行隐藏，统计条披露数量）">' + (ST.gateOn ? '🚪 关闭闸门' : '🎯 选股闸门') + '</button>' +
     '<button class="bs-btn" id="osGateS" onclick="stOsGateToggle()"' + (ST.osGateOn ? ' style="color:#5b8cff;border-color:#5b8cff"' : '') +
     ' title="🩸 超跌闸门（第二闸门）：只显示「DEV5 &lt; −8% ∧ KDJ J 连续 2 天 &lt; 0」的股票（DEV5 = (现价−MA5)÷MA5×100，与 dev 列/选股器 F14 同源；J 用 kdjSeries 全平台唯一事实源，日K不足 12 根判未判定）。与🎯选股闸门互斥独立（开一个自动关另一个）；未判定行隐藏，统计条披露数量。">' + (ST.osGateOn ? '🚪 关闭超跌闸门' : '🩸 超跌闸门') + '</button>' +
     '<button class="bs-btn" id="sselAdd" disabled style="opacity:.5" title="把清单里勾选的股票批量加入「★ 自选」（已在自选里的自动跳过；与板块详情的勾选互通）">⭐ 批量加自选（0）</button>' +
@@ -17828,7 +17828,7 @@ function renderStageStockTable() {
 
   if (!rows.length) {
     if ((ST.gateOn || ST.osGateOn) && rowsAll.length) {
-      var _gd = (ST.gateOn ? '🎯 闸门四条 = ST多头 ∧ MA20&gt;MA60 ∧ 换手&gt;3% ∧ 成交额&gt;5亿' : '') +
+      var _gd = (ST.gateOn ? '🎯 闸门四条 = ST多头 ∧ MA20&gt;MA60 ∧ 换手&gt;7% ∧ 成交额&gt;5亿' : '') +
         (ST.gateOn && ST.osGateOn ? '；' : '') +
         (ST.osGateOn ? '🩸 超跌闸门两条 = DEV5 &lt; −8% ∧ KDJ J 连续 2 天 &lt; 0' : '');
       el('boardGridWrap').innerHTML = head + '<div class="empty-state"><div class="icon">🚪</div>' +
@@ -28315,7 +28315,7 @@ function renderDetailBody() {
 
   // ST多空筛选 + 行排序（★§402 2026-11-28：股性激活筛选行下线，stFilter 同尺 stockStTbOf；旧 actv 段删）
   function passGene(s) {
-    /* ★ §401 闸门（2026-11-28 用户要求）：四条全过才显示（ST多头 ∧ MA20>MA60 ∧ 换手>3% ∧ 成交额>5亿）；
+    /* ★ §401 闸门（2026-11-28 用户要求）：四条全过才显示（ST多头 ∧ MA20>MA60 ∧ 换手>7% ∧ 成交额>5亿）；
        未判定（null）行同样隐藏 —— 数量由 renderBoardDetail 工具条 stGateStatHtml 三类如实披露（纪律同 §397/§398） */
     if (ST.gateOn && !stGateJudge(ST.results[s.code], s).ok) return false;
     if (ST.osGateOn && !osGateJudge(ST.results[s.code]).ok) return false;   /* ★ §403：第二闸门「🩸 超跌股」（DEV5 < −8% ∧ J 连续 2 天 < 0） */
@@ -28490,7 +28490,7 @@ function renderBoardDetail() {
     '<div class="batch-toolbar"><button class="btn" id="bselAdd" disabled style="opacity:.5" title="把各板块表里勾选的股票批量加入「★ 自选」（已在自选里的自动跳过）">⭐ 批量加自选（0）</button>' +
     '<button class="btn ghost" id="bselNone">清空选择</button>' +
     '<button class="btn ghost" id="stGate" onclick="stGateToggle()"' + (ST.gateOn ? ' style="color:#26c281;border-color:#26c281"' : '') +
-    ' title="🎯 选股闸门：只显示「ST多头 ∧ MA20&gt;MA60 ∧ 换手&gt;3% ∧ 成交额&gt;5亿」四条全过的股票（与涨停池/自选闸门同款同源；未判定行隐藏，统计条披露数量）">' + (ST.gateOn ? '🚪 关闭闸门' : '🎯 选股闸门') + '</button>' +
+    ' title="🎯 选股闸门：只显示「ST多头 ∧ MA20&gt;MA60 ∧ 换手&gt;7% ∧ 成交额&gt;5亿」四条全过的股票（与涨停池/自选闸门同款同源；未判定行隐藏，统计条披露数量）">' + (ST.gateOn ? '🚪 关闭闸门' : '🎯 选股闸门') + '</button>' +
     '<button class="btn ghost" id="osGate" onclick="stOsGateToggle()"' + (ST.osGateOn ? ' style="color:#5b8cff;border-color:#5b8cff"' : '') +
     ' title="🩸 超跌闸门（第二闸门）：只显示「DEV5 &lt; −8% ∧ KDJ J 连续 2 天 &lt; 0」的股票（DEV5 = (现价−MA5)÷MA5×100，与 dev 列/选股器 F14 同源；J 用 kdjSeries 全平台唯一事实源，日K不足 12 根判未判定）。与🎯选股闸门互斥独立（开一个自动关另一个）；未判定行隐藏，统计条披露数量。">' + (ST.osGateOn ? '🚪 关闭超跌闸门' : '🩸 超跌闸门') + '</button>' +
     '<span class="pk-tip note" id="bselTip" style="margin:0">未勾选（勾选列在各板块表首列）</span>' +
@@ -29198,7 +29198,7 @@ function watchAutoSetup() {
 }
 
 /* ★ §398（2026-11-28 用户要求）：自选工作区「🎯 选股闸门」—— 与涨停池 §397 同一套四条复合条件：
-   ① SuperTrend 多头 ② MA20 > MA60 ③ 当日换手率 > 3% ④ 当日成交额 > 5亿。
+   ① SuperTrend 多头 ② MA20 > MA60 ③ 当日换手率 > 7% ④ 当日成交额 > 5亿。
    取数差异（与涨停池 ztpGateJudge 判定对齐、阈值不复制）：
    · 自选行 r = analyzeStock 完整结果（r.ok / r.ind / r.quote）—— ①② 直接复用 ztpGateKlJudge(r)，
      缓存 r.__ztpGate（「刷新查询」重建 WATCH.results 时随对象一起消失，不脏缓存）；
@@ -29247,7 +29247,7 @@ function wlGateStatHtml() {
 
 /* ★ §401（2026-11-28 用户要求）：板块成分股 / 选阶段清单 同款「🎯 选股闸门」
    四条与 §397 涨停池 / §398 自选完全同源：① ST多头（klSuperTrend(kl,14,3) 末根，与「ST多空」列同尺）
-   ② MA20 > MA60（calcMA 260 根日K末根，与铲斗区 digPhaseOf 同源）③ 换手 > 3% 严格大于（ind.turnover，
+   ② MA20 > MA60（calcMA 260 根日K末根，与铲斗区 digPhaseOf 同源）③ 换手 > 7% 严格大于（ind.turnover，
    与「换手」列同尺）④ 成交额 > 5亿 严格大于（§400 stockAmtYuan 元口径单一真源：行对象 s.amount 元锚定
    优先 → analyzeStock 报价 quote.amount 万元×1e4）。
    · 三态 true/false/null 同纪律：null=未判定（未查询/分析失败/缺快照/日K不足）绝不混 false；ok=四条全 true；
@@ -39828,7 +39828,7 @@ function ztpGain60(r) {
 }
 
 /* ★ §397（2026-11-28 用户要求）：涨停池「🎯 选股闸门」—— 四条复合条件一键筛选：
-   ① SuperTrend 多头 ② MA20 > MA60 ③ 当日换手率 > 3% ④ 当日成交额 > 5亿。
+   ① SuperTrend 多头 ② MA20 > MA60 ③ 当日换手率 > 7% ④ 当日成交额 > 5亿。
    设计要点：
    · 判定只读既有数据：①② 用分析结果（260 根日K，klSuperTrend / calcMA 与「ST多空」列、铲斗区 digPhaseOf 同源同尺）；
      ③④ 用实时报价 r.qt（turnover = 当日换手% 与「换手」列同尺；amount = 当日成交额元 —— 东财 f6 原生元、腾讯已 ×10000 统一元）。
@@ -39854,7 +39854,7 @@ function ztpGateKlJudge(a) {
 function ztpGateJudge(r, preKl) {
   var a = ztpAna(r.code), q = r.qt || {};
   var g = preKl || ((a && a.ok) ? (a.__ztpGate || (a.__ztpGate = ztpGateKlJudge(a))) : { st: null, ma: null });   /* ★ §398 preKl：自选闸门传预判（r 本身=分析结果），阈值与 ok 逻辑单一真源不复制 */
-  var tOK = (q.turnover != null && q.turnover > 3);        /* 严格大于（用户原话）；缺数 = 未判定 */
+  var tOK = (q.turnover != null && q.turnover > 7);        /* 严格大于（★ §406 2026-11-29 用户指令 3%→7%，四套闸门单一真源）；缺数 = 未判定 */
   var aOK = (q.amount != null && q.amount > 5e8);          /* 元口径 > 5亿（2026-11-29 用户要求由 10亿 下调） */
   return { st: g.st, ma: g.ma, turn: tOK ? true : (q.turnover == null ? null : false),
     amt: aOK ? true : (q.amount == null ? null : false),
@@ -39870,7 +39870,7 @@ function ztpGateToggle() {
   }
   ztpoolRenderBody();
   ztpoolStatus(ZTPL.gateOn
-    ? '🎯 选股闸门已开：只显示「ST多头 ∧ MA20>MA60 ∧ 换手>3% ∧ 成交额>5亿」四条全过的股票（未判定行隐藏，统计条披露数量）'
+    ? '🎯 选股闸门已开：只显示「ST多头 ∧ MA20>MA60 ∧ 换手>7% ∧ 成交额>5亿」四条全过的股票（未判定行隐藏，统计条披露数量）'
     : '已关闭选股闸门，恢复全量显示');
 }
 
@@ -41553,7 +41553,7 @@ function pickApplyFilter() {
   }
   /* ★ §404（2026-11-28 用户要求）：「🎯 选股闸门」—— 四条全过才入入选表（与涨停池 §397 / 自选 §398 /
      板块成分股·选阶段 §401 同款同源）：① SuperTrend 多头（klSuperTrend(kl,14,3) 末根，与「ST多空」列同源）
-     ② MA20 > MA60（260 根日K末根，与 digPhaseOf 同源）③ 换手率 > 3% 严格（当日实时报价 r.ind.turnover，
+     ② MA20 > MA60（260 根日K末根，与 digPhaseOf 同源）③ 换手率 > 7% 严格（当日实时报价 r.ind.turnover，
      与「换手」列同尺）④ 成交额 > 5亿 严格（§400 stockAmtYuan 元口径，s.amount=快照 f6 元锚定）。
      · 判定器单一真源 = stGateJudge(ST.results[s.code], s)（日K条件缓存 r.__ztpGate，报价条件每次现算）；
      · na（未判定：未分析 / 缺报价 / 日K不足）→ 不混 false，淘汰 why='gate' 并入淘汰分布；
@@ -42006,7 +42006,7 @@ function pickDropTxt() {
     F24: '平台整理不足', F25: '近3月涨幅过大', F26: '位置不够低', F27: '5·10均线不符', F28: '次新剔除',
     /* ★ 2026-10-31 F29/F30 动量区间族 + §245 F31 地量枯竭 */
     F29: '5日动量越界', F30: '10日动量越界', F31: '未见地量枯竭',
-    /* ★ §404 🎯 选股闸门（四条全过：ST多头 ∧ MA20>MA60 ∧ 换手>3% ∧ 成交额>5亿） */
+    /* ★ §404 🎯 选股闸门（四条全过：ST多头 ∧ MA20>MA60 ∧ 换手>7% ∧ 成交额>5亿） */
     gate: '🎯闸门未过' };
   var parts = [];
   ['data', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17', 'F18',
