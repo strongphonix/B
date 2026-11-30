@@ -3145,7 +3145,7 @@ function pickKlines(obj, sym, period) {
        ⚠️ r[5] 量单位对票不统一（600519=手、688981=股）—— 换手率取 r[7] 现值即免疫单位坑，
        勿再从 volume 反推。 */
     return { date: r[0], open: +r[1], close: +r[2], high: +r[3], low: +r[4], volume: +r[5],
-             tor: (r[7] != null && isFinite(+r[7]) && +r[7] > 0) ? +r[7] : null };
+             tor: klTorOf(r[7]) };   /* ★§408b：口径收敛到 klTorOf 单一真源（与原内联表达式逐字等价） */
   }).filter(function (x) { return x.date && isFinite(x.close) && x.close > 0; });
   klines.__per = period;   /* ★§396：判读行 kl.tor 优先仅日线（周/月 r[7]=累计口径，不可套日档位） */
   if (klines.length < needMin) throw new Error('K线解析后不足' + needMin + (mo ? '月' : (wk ? '周' : '日')));
@@ -3178,6 +3178,49 @@ function pickKlines(obj, sym, period) {
   return { klines: klines, quote: quote, source: '腾讯行情' };
 }
 
+/* ★§408b（2026-11-30 用户报障 000678 襄阳轴承）：tor 补水。kl.tor 的 r[7] 只在 3 号源 newfqkline 有
+   （行多挂 4 尾字段）；1/2 号源 fqkline 行仅 6 字段 → r[7] 恒 undefined → tor 全 null →
+   §408 换手>7% 背景带诚实留白。klineSrcIdx 默认 0（1 号源优先）→ 几乎每次都缺。
+   本函数：仅当 pickKlines 产物 tor 全缺时，用 3 号源单独拉一次同 sym 日K、按 date 对齐回填
+   tor（只回填 null 位，不覆盖已有真值）。自带：30 分钟缓存（sym → date→tor 映射）、
+   连续 2 败 10 分钟静默、单飞防并发；失败静默返回 0（诚实留白，图不能挂、不伪装）。 */
+/* 换手率真值判定器（§408b 单一强制口径，三处共用）：非空 / isFinite / >0 才收，否则 null。
+   腾讯 r[7]（§396b）· 东财 kline p[10]=f61（§408b）· ensureToday 当日根 quote.turnover
+   （腾讯 a[38] / 东财 f168，同为 %）—— 三源同 % 口径，一处校准。⚠️ isFinite(null)===true。 */
+function klTorOf(v) { return (v != null && isFinite(+v) && +v > 0) ? +v : null; }
+var KL_TOR_HY = { map: {}, at: {}, fail: 0, failAt: 0, pend: {} };
+function klTorHydrateApply(klines, m) {
+  var n = 0;
+  for (var i = 0; i < klines.length; i++) {
+    var k = klines[i];
+    if (k && k.tor == null && m[k.date] != null) { k.tor = m[k.date]; n++; }
+  }
+  return n;
+}
+function klTorHydrate(sym, klines) {
+  if (!klines || !klines.length) return Promise.resolve(0);
+  var now = Date.now();
+  if (KL_TOR_HY.fail >= 2 && now - KL_TOR_HY.failAt < 10 * 60 * 1000) return Promise.resolve(0);
+  var cached = KL_TOR_HY.map[sym];
+  if (cached && now - KL_TOR_HY.at[sym] < 30 * 60 * 1000) { klTorHydrateApply(klines, cached); return Promise.resolve(1); }
+  if (KL_TOR_HY.pend[sym]) return KL_TOR_HY.pend[sym].then(function () { return KL_TOR_HY.map[sym] ? (klTorHydrateApply(klines, KL_TOR_HY.map[sym]), 1) : 0; }, function () { return 0; });
+  var host = KLINE_SRC[2] ? KLINE_SRC[2].host : 'https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get';
+  var url = host + '?param=' + sym + ',day,,,' + klines.length + ',qfq&_=' + Date.now();
+  KL_TOR_HY.pend[sym] = fetchJson(url, 9000).then(function (obj) {
+    var node = obj && obj.data && obj.data[sym];
+    var arr = node && (node.qfqday || node.day);
+    if (!arr || !arr.length) throw new Error('补水K线为空');
+    var m = {};
+    for (var i = 0; i < arr.length; i++) { var v = klTorOf(arr[i][7]); if (v != null) m[arr[i][0]] = v; }
+    if (!Object.keys(m).length) throw new Error('补水行无换手字段');
+    KL_TOR_HY.map[sym] = m; KL_TOR_HY.at[sym] = Date.now(); KL_TOR_HY.fail = 0;
+    return m;
+  }, function (e) { KL_TOR_HY.fail++; KL_TOR_HY.failAt = Date.now(); throw e; })
+    .then(function (m) { delete KL_TOR_HY.pend[sym]; klTorHydrateApply(klines, m); return 1; },
+          function () { delete KL_TOR_HY.pend[sym]; return 0; });
+  return KL_TOR_HY.pend[sym];
+}
+
 async function fetchTencentKline(sym, bars, retried) {
   if (__tencentFail >= 8) throw new Error('腾讯K线连续失败，本次改用东方财富');
   var need = bars || 150;
@@ -3197,6 +3240,10 @@ async function fetchTencentKline(sym, bars, retried) {
     try {
       var obj = await fetchJson(src.host + '?' + tail.slice(1) + '&_=' + Date.now(), 12000);
       var got = pickKlines(obj, sym);
+      /* ★§408b：tor 全缺（1/2 号源无 r[7]）→ 3 号源补水回填；失败静默留白 */
+      var __tc = 0;
+      for (var __ti = 0; __ti < got.klines.length; __ti++) if (got.klines[__ti].tor != null) __tc++;
+      if (!__tc) { try { await klTorHydrate(sym, got.klines); } catch (eHy) {} }
       src.fail = 0; klineSrcIdx = idx; __tencentFail = 0;
       return got;
     } catch (e) { lastErr = e; }
@@ -3205,6 +3252,10 @@ async function fetchTencentKline(sym, bars, retried) {
       var vn = 'kdata_' + Math.random().toString(36).slice(2);
       var obj2 = await loadScriptVar(src.host + '?_var=' + vn + tail, vn, null, 12000);
       var got2 = pickKlines(obj2, sym);
+      /* ★§408b：同 A2 —— tor 全缺 → 3 号源补水回填 */
+      var __tc2 = 0;
+      for (var __ti2 = 0; __ti2 < got2.klines.length; __ti2++) if (got2.klines[__ti2].tor != null) __tc2++;
+      if (!__tc2) { try { await klTorHydrate(sym, got2.klines); } catch (eHy2) {} }
       src.fail = 0; klineSrcIdx = idx; __tencentFail = 0;
       return got2;
     } catch (e2) { src.fail++; lastErr = e2; }
@@ -3799,7 +3850,10 @@ async function fetchEastMoney(sym) {
   if (!arr || !arr.length) throw new Error('东财K线为空');
   var klines = arr.map(function (line) {
     var p = line.split(',');
-    return { date: p[0], open: +p[1], close: +p[2], high: +p[3], low: +p[4], volume: +p[5], amount: (p[6] != null && isFinite(+p[6])) ? +p[6] : null };
+    /* ★§408b：补挂换手真值（fields2 第 11 位 = f61 换手率%，请求本就带了 f61）。缺此行则东财兜底源
+       的 kl.tor 全缺 → §408 换手>7% 背景带永远诚实留白（2026-11-30 用户报障 000678 实证：源=东方财富）。 */
+    return { date: p[0], open: +p[1], close: +p[2], high: +p[3], low: +p[4], volume: +p[5], amount: (p[6] != null && isFinite(+p[6])) ? +p[6] : null,
+             tor: klTorOf(p[10]) };
   }).filter(function (k) { return k.date && isFinite(k.close) && k.close > 0; });
   var quote = null;
   if (qres && qres.data && qres.data.f58) {
@@ -3855,7 +3909,8 @@ function ensureToday(klines, quote) {
       close: quote.price,
       high: (quote.high || quote.price),
       low: (quote.low || quote.price),
-      volume: (quote.volume || 0)
+      volume: (quote.volume || 0),
+      tor: klTorOf(quote.turnover)   /* ★§408b：当日盘中新补根挂实时换手（腾讯 a[38] / 东财 f168 双源同 % 口径） */
     }]);
   }
   return klines;
@@ -8170,6 +8225,45 @@ function klOsDryOf(kl, i) {
   return _v0 <= _v1 * KL_OSDL_RATIO;              /* 环比地量 ≤ 0.7×（≤ 含边界） */
 }
 
+/* ============================================================================
+   ★ 2026-11-30 §408（用户指令「成交额中，换手率大于7%的区域用醒目的背景色标准」）
+   —— 量能/成交额副图「换手过热背景带」的阈值与专属色，**单一真源**
+      （图上背景带 / kl-head 图例 chip 两处共用同一份数与同一份色，别在 renderChart 里另写字面量）。
+   ----------------------------------------------------------------------------
+   ① 数据源 = 日K逐根换手率真值 kl.tor（§396b 腾讯 r[7]（仅 3 号源 newfqkline 有，§408b 补水
+      klTorHydrate：1/2 号源行仅 6 字段无 r[7] → tor 全缺时用 3 号源按 date 对齐回填）+
+      §408b 东财 p[10]=f61 兜底 + ensureToday 当日根 quote.turnover；免疫 r[5] 量单位坑，勿从 volume 反推）。
+      仅日线面板（周/月 r[7]=累计口径不可套日档位，§396 同尺；渲染端走 §262 同款 __per 守卫先例）。
+      tor 缺失（数据脏 / 端点未给）→ 该根不判、不画，诚实留白（⚠️ isFinite(null)===true，显式判 == null）。
+   ② 阈值 7% = KL_TOR_HOT，**严格大于**——与 §406 全站选股闸门换手>7%、§388 防守面板
+      TD_ACTIVE_RULE.turnMin=7 同一条线（2026-11-29 用户上调口径），全站一把尺。
+   ③ 颜色 #ff9e2c 亮橙金：画的是**背景带**（fill-opacity 0.26 + 顶部 1.4px 描边线），不是柱色 ——
+      背景层与量柱五选一色板（紫 258° / 正黄 50° / 橙黄 38° / 红 0° / 绿 152° / 冰蓝 197°）
+      属不同元素类型不直接撞色；「灼热橙」语义 = 换手过热（>7% 即 §396 六档「高度活跃」上方）。
+   ④ 连续命中根**合并成一条带**（区域感，§166 族色带同款合并手法）；单根命中也画（自身即最小区域）。
+   ⑤ 参考层：只画背景，不计分、不进四指标、不进 VPS、不发买卖信号、不进钉钉；
+      无未来函数 —— 只读该根自己的 tor。
+   ⑥ 判定器 torHotSegsOf 为纯函数（§246 klOsDryOf 同纪律）：renderChart 扫描与单测共用这一份。 */
+var KL_TOR_HOT = 7;                /* 换手率过热门槛（%）：> 7 严格大于（§406/§388 同线） */
+var KL_TOR_HOT_COLOR = '#ff9e2c';  /* 亮橙金 · 换手过热背景带 */
+var KL_TOR_HOT_OPACITY = 0.26;     /* 背景带透明度（醒目但压得住底层网格与柱体） */
+
+/* 换手过热段扫描纯函数（§408 单一判定器）。返回 { segs:[{i0,i1}...], n }（窗口内下标）。
+   kl 为全量日K数组（每根带 tor 字段 = klTorOf 校准后的换手率%，§408b 双源），start 为可见窗起点，n 为窗长。
+   tor 缺失 / 脏值（== null 显式判）/ ≤ 阈值 → 该根不算；入参非法 → 空结果不抛错（图不能挂）。 */
+function torHotSegsOf(kl, start, n, hot) {
+  var segs = [], cnt = 0, run = null, i, k, v;
+  if (!kl || !isFinite(start) || !isFinite(n) || n <= 0 || !(hot > 0)) return { segs: [], n: 0 };
+  for (i = start; i < start + n && i < kl.length; i++) {
+    k = kl[i];
+    v = (k && k.tor != null && isFinite(k.tor) && k.tor > hot) ? 1 : 0;   /* 严格大于，§406 同尺 */
+    if (v) { cnt++; if (run == null) run = { i0: i - start, i1: i - start }; else run.i1 = i - start; }
+    else if (run != null) { segs.push(run); run = null; }
+  }
+  if (run != null) segs.push(run);
+  return { segs: segs, n: cnt };
+}
+
 /* ================================================================================================
    ★ 2026-11-01 §247（用户指令「落地」）：主力状态三色柱（ZLZT）· 参考层
    --------------------------------------------------------------------------------
@@ -10274,6 +10368,26 @@ function renderChart(ind, focus, opt) {
       '</text>';
   }
 
+  /* ===== ★ 2026-11-30 §408：换手率 >7% 醒目背景带（用户指令「成交额中，换手率大于7%的区域用醒目的背景色标准」）=====
+     数据源 = 日K逐根 kl.tor 真值（§396b 腾讯 r[7] / §408b 东财 p[10] 兜底）；仅日线（周/月=累计口径，§396 同尺）；tor 缺失 → 不画。
+     连续命中根合并成一条带（torHotSegsOf 单一判定器）；带画在量柱**之下**（背景层，柱体压在带之上）；
+     参考层纪律同 §212/§213/§246：只画背景、不计分、不发信号；整段 try/catch 兜住，图不能挂。 */
+  var __torHotSegs = [], __torHotN = 0;
+  try {
+    if (!__per || __per === 'day') {
+      var __thR = (typeof torHotSegsOf === 'function') ? torHotSegsOf(kl, start, ks.length, KL_TOR_HOT) : { segs: [], n: 0 };
+      __torHotSegs = __thR.segs || []; __torHotN = __thR.n || 0;
+    }
+  } catch (eTorHot) { __torHotSegs = []; __torHotN = 0; }
+  __torHotSegs.forEach(function (tg) {
+    var tx0 = Math.max(plotL, X(tg.i0) - bw / 2), tx1 = Math.min(plotR, X(tg.i1) + bw / 2);
+    if (!(tx1 - tx0 >= 1.5)) return;   /* 窄于 1.5px 画了也看不见，跳过 */
+    svg += '<rect x="' + tx0.toFixed(1) + '" y="' + volT + '" width="' + (tx1 - tx0).toFixed(1) + '" height="' + (volB - volT) +
+      '" fill="' + KL_TOR_HOT_COLOR + '" fill-opacity="' + KL_TOR_HOT_OPACITY + '"/>';
+    svg += '<line x1="' + tx0.toFixed(1) + '" y1="' + (volT + 0.5) + '" x2="' + tx1.toFixed(1) + '" y2="' + (volT + 0.5) +
+      '" stroke="' + KL_TOR_HOT_COLOR + '" stroke-width="1.4" stroke-opacity="0.95"/>';
+  });
+
   /* 量能柱 + 5 日均量线 */
   ks.forEach(function (k, idx) {
     var up = k.close >= k.open;
@@ -12281,7 +12395,7 @@ function renderChart(ind, focus, opt) {
       '· 橙黄 = 高位地量：大涨之后没人接盘、买盘枯竭 —— 陷阱，别把「缩量」当洗盘来接。&#10;' +
       '⚠️ 口径差异：面板 ④「地量地价」用的是另一套尺（量 ≤ 前 60 日均量 × 0.5 且近 5 日 ≥3 日低量，持续性口径），所以「图上涂了黄柱、面板 ④ 却说未进入地量持续区」是正常的 —— 图上以量比为准。&#10;' +
       '· 与放量柱互斥：量比不可能既 ≤ ' + __dlR5 + ' 又 &gt; ' + __vrTh + '，两档天然不重叠，一根柱只会有一个颜色。&#10;' +
-      '⚠️ 你提到的另两条「怎么看地量」，本图算不了就不算、不冒充：换手率（小票 &lt;1% / 权重 &lt;0.3%）—— 本台日 K 没有逐日换手率字段（只有当日 quote 带一个），不伪造；两市成交额创新低 —— 那是全市场的地量，属大盘卡口径，单只个股的 K 线图不承载。&#10;' +
+      '⚠️ 你提到的另两条「怎么看地量」，如实更新（2026-11-30 §408）：换手率 —— §396b 起腾讯日K已带逐根真值 kl.tor（仅日线），本图 §408 已用它画「换手&gt;7%」亮橙金过热背景带；但「小票&lt;1% / 权重&lt;0.3%」式的地量换手分档仍不做（分票阈值无单一真源，不伪造）；两市成交额创新低 —— 那是全市场的地量，属大盘卡口径，单只个股的 K 线图不承载。&#10;' +
       '诚实留白：前 60 根凑不满 / 量取不到 / 均量 ≤ 0 → 不涂色，也不拿现有根数凑一个假地量。&#10;' +
       '—— 深超跌地量柱（2026-10-31 §246，冰蓝）：判据按你给的口径 —— 10 日动量 ≤ ' + __osM10 + '% 且 20 日动量 ≤ ' + __osM20 + '%（双深超跌），且该根量 ≤ 前一日量 × ' + __osR + '（**环比前日**口径，≤ 含边界恰好 0.7 也算）—— 与地量黄柱的「前 5 均量 r5 ≤ ' + __dlR5 + '」是两把不同的尺，不冒充同源。&#10;' +
       '· 「不受其他条件限制」= 不要求四阶段 / 恐慌量 / 低点守住 / 位置档 / 量比 r5，逐根判定、无未来函数（只读该根与它之前 20 根）；&#10;' +
@@ -12297,6 +12411,13 @@ function renderChart(ind, focus, opt) {
     /* ★ 2026-10-31 §246：深超跌地量 chip —— 同地量两枚的规矩：只在真有冰蓝柱时出现（0 根不占版面），
        判据写在上面 .kl-hint 的 title 里随时可查；色与图上渐变、左侧角标同一份真源（__osCol）。 */
     (__osdlN > 0 ? '<span class="kl-chip"><i class="sh sh-cnd" style="color:' + __osCol + '"></i><b>深超跌地量 ' + __osdlN + ' 根</b></span>' : '') +
+    /* ★ 2026-11-30 §408：换手过热 chip —— 同地量三枚的规矩：只在真有背景带时出现（0 根不占版面），
+       判据写在 chip title 里随时可查；色与图上背景带同一份真源（KL_TOR_HOT_COLOR）。 */
+    (__torHotN > 0 ? '<span class="kl-chip" title="换手过热背景带（2026-11-30 §408，亮橙金）—— 判据：该根换手率 &gt; ' + KL_TOR_HOT + '%（**严格大于**，与全站选股闸门 §406 / 防守面板 §388 同一条线）。&#10;' +
+      '数据源 = 日K逐根换手率真值 kl.tor（§396b 腾讯 r[7]（1/2 号源缺 r[7] 时 §408b 用 3 号源补水）/ §408b 东财 p[10]=f61 兜底 / 盘中当日根 quote.turnover，免疫量单位坑，勿从 volume 反推）；仅日线面板出现（周/月=累计口径不可套日档位，§396 同尺）。&#10;' +
+      '连续命中根合并成一条亮橙金背景带画在成交额副图（柱体之下，带全高 volT~volB + 顶部描边线）；tor 缺失（脏值 / 端点未给）→ 不画，诚实留白。&#10;' +
+      '换手率口径提醒：688981 r[7]=4.84 已实测为「股」口径真值、600519=0.32 为「手」口径真值（§396 双样本全等验证），tor 现值对两者免疫。&#10;' +
+      '参考层：只画背景，不计分、不进四指标、不进 VPS、不发买卖信号、不进钉钉；无未来函数（只读该根自己的 tor）。"><i class="sh sh-cnd" style="color:' + KL_TOR_HOT_COLOR + '"></i><b>换手&gt;' + KL_TOR_HOT + '% · ' + __torHotN + ' 根</b></span>' : '') +
     /* ★ 2026-11-04 §262：超跌反弹 chip —— 同地量三枚的规矩：只在真有「超反」标记时出现（0 根不占版面）；
        判据（四条件全文）写在本 chip 的 title 里随时可查；色与图上标记同一份真源（CBR_COLOR）。 */
     (__cbN > 0 ? '<span class="kl-chip" title="超跌反弹标记（§262）—— 判定 = 通达信【超跌反弹·精简版】四条件 AND，全滞后无未来函数（只用该日及之前数据）：&#10;' +
@@ -22205,10 +22326,13 @@ function gwDecelOf(kl, i) {
   if (kind === 'decel') {
     /* ★ §136 课程原文校准（ch03）：dir=up（最高价逐根抬高+价差递减）= 做空减速（image22 止升位）；
        dir=dn（连续破新低+价差递减）= 做多减速（image23/24：等阳烛最高价挂 Buy stop，跌破止跌位失效）。
-       旧版把做多减速的 Buy stop 规则挂在 up 分支、名称镜像颠倒 → 已修正。 */
+       旧版把做多减速的 Buy stop 规则挂在 up 分支、名称镜像颠倒 → 已修正。
+   ★ §407（2026-11-30 全网三源交叉验证审计）：up 分支补原文进场细则——wikifx/followme/百度文库
+       四源一致案例「形成做空减速形态，挂单做空，在第二根反转的阴烛低点价格成交」：等反转阴烛、
+       其最低价挂 sell stop；失效 = 升破止升位（镜像做多减速「跌破形态最低价失效」）。*/
     return { kind: kind, dir: dir, n: seq.length, ext: ext, tone: 'warn',
       name: '减速形态（' + (dir === 'up' ? '做空减速 · 上涨衰竭' : '做多减速 · 下跌衰竭') + '）',
-      txt: '连续 ' + seq.length + ' 根' + (dir === 'up' ? '同向上涨 K 线（收盘价逐根抬高）且最高价逐根抬高（' + chainTxt + '）' : '同向下跌 K 线（收盘价逐根降低）且最低价逐根降低（' + chainTxt + '）') + '且价差递减（' + gapTxt + '）→ 速率衰减，动能衰竭（ch03）。' + (dir === 'up' ? '<b>止升位 = 本根最高价 ' + ext.toFixed(2) + '</b>；上涨动能衰减，反弹至止升位附近遇阻（配合反转阴烛）可作做空参考，跌破形态最低价 = 反弹结构破坏；多头持仓者以此位作止盈警戒' : '<b>止跌位 = 本根最低价 ' + ext.toFixed(2) + '</b>；若形态最后一根为阳烛，在其最高价挂 buy stop 做多（未成交则在下一根阳烛最高价再挂；进场 = 形态末根极值，与反极值的第 4 根确认蜡烛不同），跌破止跌位（形态最低价）= 形态失效，取消订单') };
+      txt: '连续 ' + seq.length + ' 根' + (dir === 'up' ? '同向上涨 K 线（收盘价逐根抬高）且最高价逐根抬高（' + chainTxt + '）' : '同向下跌 K 线（收盘价逐根降低）且最低价逐根降低（' + chainTxt + '）') + '且价差递减（' + gapTxt + '）→ 速率衰减，动能衰竭（ch03）。' + (dir === 'up' ? '<b>止升位 = 本根最高价 ' + ext.toFixed(2) + '</b>；上涨动能衰减 → 做空减速（ch03）。进场细则（原文案例：形成做空减速形态后挂单做空，在反转阴烛低点成交）：形态成立后<b>等反转阴烛</b>出现，在其<b>最低价挂 sell stop 做空</b>；若确认根非阴烛则继续等下一根阴烛（镜像做多减速「未成交则在下一根阳烛最高价再挂」）；<b>升破止升位（形态最高价）= 形态失效，取消订单</b>（镜像做多减速「跌破形态最低价 = 失效」）；多头持仓者以止升位作止盈警戒' : '<b>止跌位 = 本根最低价 ' + ext.toFixed(2) + '</b>；若形态最后一根为阳烛，在其最高价挂 buy stop 做多（未成交则在下一根阳烛最高价再挂；进场 = 形态末根极值，与反极值的第 4 根确认蜡烛不同），跌破止跌位（形态最低价）= 形态失效，取消订单') };
   }
   /* ★ §136 课程原文校准（ch04）：dir=up（上涨加速）= 做空反极值（image28/31：限位线=末根最高点，等阴烛挂最低价做空，突破失效）；
      dir=dn（下跌加速）= 做多反极值（image30/32：限位线=PB 最低价，等阳烛挂最高价做多，跌破失效）。
