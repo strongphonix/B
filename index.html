@@ -8264,6 +8264,49 @@ function torHotSegsOf(kl, start, n, hot) {
   return { segs: segs, n: cnt };
 }
 
+/* ============================================================================
+   ★ 2026-12-01 §409（用户指令「j连续2天及以上小于10的区域，连续2天及以上大于90的区域用醒目的背景色标记」）
+   —— 日KDJ 副图「J 极值背景带」的阈值、连续根数与专属色，**单一真源**
+      （图上背景带 / kl-head 图例 chip 两处共用同一份数与同一份色，别在 renderChart 里另写字面量）。
+   ----------------------------------------------------------------------------
+   ① 数据源 = 本面板窗内 J 序列 __kjRowJ（KDJ_RULE 9,3,3 递推，§210 数据段；与图上 J 线完全同源，永不漂移）。
+      判据跟面板走：日/周/月视图均画（J 极值语义周期无关，不像 §408 换手带是日级标定 → 不设 __per 守卫）。
+      J 缺失 / 脏值（== null 显式判，⚠️ isFinite(null)===true）→ 断段不计，诚实留白。
+   ② 阈值 KL_J_LO=10 / KL_J_HI=90，**严格小于 / 严格大于**；连续 ≥ KL_J_MIN_RUN(2) 根才成段
+      （用户口径「连续2天及以上」；单根不成带、不计数）。
+   ③ 颜色：超卖 #26c281 与 KDJ 面板 30 超卖虚线同色同义；超买 #ff5252 与 70 超买虚线同色同义 ——
+      「一个颜色一个含义」（§210 线色避让纪律同源）。
+   ④ 连续命中根**合并成一条带**（§408 同款手法）；带画在三线与参考虚线**之下**（背景层，全高 kdjT~kdjB
+      + 顶部 1.4px 描边线，窄于 1.5px 跳过）。
+   ⑤ 参考层：只画背景，不计分、不进四指标、不进 VPS、不发买卖信号、不进钉钉；
+      无未来函数 —— J 递推只用该根及之前数据。
+   ⑥ 判定器 kjExtSegsOf 为纯函数（§246/§408 同纪律）：renderChart 扫描与单测共用这一份。 */
+var KL_J_LO = 10;                  /* J 超卖门槛：严格小于（连续 ≥ KL_J_MIN_RUN 根成带） */
+var KL_J_HI = 90;                  /* J 超买门槛：严格大于（连续 ≥ KL_J_MIN_RUN 根成带） */
+var KL_J_MIN_RUN = 2;              /* 连续根数下限：用户口径「连续 2 天及以上」 */
+var KL_J_LO_COLOR = '#26c281';     /* 超卖带 · 绿（= KDJ 面板 30 超卖虚线同色） */
+var KL_J_HI_COLOR = '#ff5252';     /* 超买带 · 红（= KDJ 面板 70 超买虚线同色） */
+var KL_J_EXT_OPACITY = 0.26;       /* 背景带透明度（§408 同值，醒目但压得住网格与线） */
+
+/* J 极值段扫描纯函数（§409 单一判定器）。返回 { loSegs:[{i0,i1}...], hiSegs:[...], loN, hiN }（窗口内下标）。
+   jArr 为**窗内** J 序列（__kjRowJ，下标 0 对齐图上第一根蜡烛）；lo/hi 为阈值；minRun 为成段最少连续根数。
+   只判窗内连续段（§408 同尺：窗前延续进来的半段不补判）；J 缺失/脏值断段；run 长度 < minRun 丢弃不计数；
+   入参非法 → 空结果不抛错（图不能挂）。 */
+function kjExtSegsOf(jArr, lo, hi, minRun) {
+  var loSegs = [], hiSegs = [], loN = 0, hiN = 0, loRun = null, hiRun = null, i, v, mR;
+  if (!jArr || !jArr.length || !(lo < hi)) return { loSegs: [], hiSegs: [], loN: 0, hiN: 0 };
+  mR = (isFinite(minRun) && minRun >= 1) ? Math.floor(minRun) : 2;
+  function fLo() { if (loRun != null) { if (loRun.i1 - loRun.i0 + 1 >= mR) { loSegs.push(loRun); loN += loRun.i1 - loRun.i0 + 1; } loRun = null; } }
+  function fHi() { if (hiRun != null) { if (hiRun.i1 - hiRun.i0 + 1 >= mR) { hiSegs.push(hiRun); hiN += hiRun.i1 - hiRun.i0 + 1; } hiRun = null; } }
+  for (i = 0; i < jArr.length; i++) {
+    v = jArr[i];
+    if (v != null && isFinite(v) && v < lo) { if (loRun == null) loRun = { i0: i, i1: i }; else loRun.i1 = i; } else fLo();
+    if (v != null && isFinite(v) && v > hi) { if (hiRun == null) hiRun = { i0: i, i1: i }; else hiRun.i1 = i; } else fHi();
+  }
+  fLo(); fHi();
+  return { loSegs: loSegs, hiSegs: hiSegs, loN: loN, hiN: hiN };
+}
+
 /* ================================================================================================
    ★ 2026-11-01 §247（用户指令「落地」）：主力状态三色柱（ZLZT）· 参考层
    --------------------------------------------------------------------------------
@@ -9881,6 +9924,17 @@ function renderChart(ind, focus, opt) {
       if (ind && __kjRowOk) ind.__kdjCtx = { key: kl.length + '|' + String((kl[kl.length - 1] && kl[kl.length - 1].date) || ''), K: __kjRowFull.K, D: __kjRowFull.D, J: __kjRowFull.J, ok: true };
     }
   } catch (eKjRow) { __kjRowOk = false; }
+  /* ===== ★ 2026-12-01 §409：J 极值背景带数据（用户指令「j连续2天及以上小于10 / 大于90 的区域用醒目背景色标记」）=====
+     数据源 = 本面板窗内 J 序列 __kjRowJ（与图上 J 线完全同源）；kjExtSegsOf 单一判定器（连续 ≥ KL_J_MIN_RUN 根成段）；
+     仅当 __kjRowOk（J 序列与窗口严格对齐）才算；try/catch 兜住，图不能挂。计数两枚供 kl-head chip 用。 */
+  var __kjExtLoSegs = [], __kjExtHiSegs = [], __kjExtLoN = 0, __kjExtHiN = 0;
+  try {
+    if (__kjRowOk && typeof kjExtSegsOf === 'function') {
+      var __kjExtR = kjExtSegsOf(__kjRowJ, KL_J_LO, KL_J_HI, KL_J_MIN_RUN);
+      __kjExtLoSegs = __kjExtR.loSegs || []; __kjExtHiSegs = __kjExtR.hiSegs || [];
+      __kjExtLoN = __kjExtR.loN || 0; __kjExtHiN = __kjExtR.hiN || 0;
+    }
+  } catch (eKjExt) { __kjExtLoSegs = []; __kjExtHiSegs = []; __kjExtLoN = 0; __kjExtHiN = 0; }
   /* ===== ★ 2026-10-25 §210（用户要求「k线图中，日kdj下方，增加周kdj指标」）：周 KDJ 副图的数据 =====
      算法在纯函数 kdjWeekAligned（「周K 聚合」段，与 klToWeeks 同一套自然周口径）。三条口径必须说清，
      否则那条线一定会被误读：
@@ -11514,6 +11568,26 @@ function renderChart(ind, focus, opt) {
         '" fill="#5d6788" font-size="10.5" text-anchor="middle">KDJ 数据不足（日K 少于 ' + KDJ_RULE.minBars + ' 根）</text>';
       return;
     }
+    /* ===== ★ 2026-12-01 §409：J 极值背景带绘制（数据段已算好 __kjExtLoSegs/__kjExtHiSegs）=====
+       带画在三线与 70/30 参考虚线**之前**（背景层，线压在带之上）；全高 kdjT~kdjB + 顶部 1.4px 描边线；
+       窄于 1.5px 跳过（§408 同尺）；超卖绿 / 超买红，色与参考虚线同色同义（KL_J_LO_COLOR / KL_J_HI_COLOR 单一真源）。 */
+    __kjExtLoSegs.forEach(function (sg) {
+      var sx0 = Math.max(kx0, X(sg.i0) - bw / 2), sx1 = Math.min(kx1, X(sg.i1) + bw / 2);
+      if (!(sx1 - sx0 >= 1.5)) return;   /* 窄于 1.5px 画了也看不见，跳过 */
+      svg += '<rect x="' + sx0.toFixed(1) + '" y="' + kdjT + '" width="' + (sx1 - sx0).toFixed(1) + '" height="' + (kdjB - kdjT) +
+        '" fill="' + KL_J_LO_COLOR + '" fill-opacity="' + KL_J_EXT_OPACITY + '"/>';
+      svg += '<line x1="' + sx0.toFixed(1) + '" y1="' + (kdjT + 0.5) + '" x2="' + sx1.toFixed(1) + '" y2="' + (kdjT + 0.5) +
+        '" stroke="' + KL_J_LO_COLOR + '" stroke-width="1.4" stroke-opacity="0.95"/>';
+    });
+    __kjExtHiSegs.forEach(function (sg) {
+      var sx0 = Math.max(kx0, X(sg.i0) - bw / 2), sx1 = Math.min(kx1, X(sg.i1) + bw / 2);
+      if (!(sx1 - sx0 >= 1.5)) return;
+      svg += '<rect x="' + sx0.toFixed(1) + '" y="' + kdjT + '" width="' + (sx1 - sx0).toFixed(1) + '" height="' + (kdjB - kdjT) +
+        '" fill="' + KL_J_HI_COLOR + '" fill-opacity="' + KL_J_EXT_OPACITY + '"/>';
+      svg += '<line x1="' + sx0.toFixed(1) + '" y1="' + (kdjT + 0.5) + '" x2="' + sx1.toFixed(1) + '" y2="' + (kdjT + 0.5) +
+        '" stroke="' + KL_J_HI_COLOR + '" stroke-width="1.4" stroke-opacity="0.95"/>';
+    });
+
     /* 超买 / 超卖 / 中轴 参考线 */
     svg += '<line x1="' + kx0 + '" y1="' + YK(70).toFixed(1) + '" x2="' + kx1 + '" y2="' + YK(70).toFixed(1) +
       '" stroke="#ff5252" stroke-width="1" stroke-opacity="0.38" stroke-dasharray="4 5"/>';
@@ -12418,6 +12492,18 @@ function renderChart(ind, focus, opt) {
       '连续命中根合并成一条亮橙金背景带画在成交额副图（柱体之下，带全高 volT~volB + 顶部描边线）；tor 缺失（脏值 / 端点未给）→ 不画，诚实留白。&#10;' +
       '换手率口径提醒：688981 r[7]=4.84 已实测为「股」口径真值、600519=0.32 为「手」口径真值（§396 双样本全等验证），tor 现值对两者免疫。&#10;' +
       '参考层：只画背景，不计分、不进四指标、不进 VPS、不发买卖信号、不进钉钉；无未来函数（只读该根自己的 tor）。"><i class="sh sh-cnd" style="color:' + KL_TOR_HOT_COLOR + '"></i><b>换手&gt;' + KL_TOR_HOT + '% · ' + __torHotN + ' 根</b></span>' : '') +
+    /* ★ 2026-12-01 §409：J 极值背景带 chips ×2 —— 同 §408 规矩：只在真有背景带时出现（0 根不占版面），
+       判据写在 chip title 里随时可查；色与图上背景带、KDJ 面板 70/30 参考虚线同一份真源。 */
+    (__kjExtLoN > 0 ? '<span class="kl-chip" title="J 超卖背景带（2026-12-01 §409，绿）—— 判据：J 连续 ≥ ' + KL_J_MIN_RUN + ' 根严格 &lt; ' + KL_J_LO + '（**严格小于**；单根不成带、不计数）。&#10;' +
+      '连续命中根合并成一条绿色背景带画在日KDJ 副图（三线与 70/30 参考虚线之下，带全高 + 顶部描边线）；色 #26c281 与面板 30 超卖虚线同色同义。&#10;' +
+      '数据源 = 本面板 J 序列（KDJ_RULE 9,3,3 递推，与图上 J 线完全同源、永不漂移）；判据跟面板走：周/月视图下 J 为对应周期序列，判据同样适用（J 极值语义周期无关，故不设 __per 守卫，不同于 §408 换手带的日级标定）。&#10;' +
+      '窗口边界口径：只判可见窗内连续段（§408 同尺，窗前延续进来的半段不补判）；J 缺失/脏值断段不计。&#10;' +
+      '参考层：只画背景，不计分、不进四指标、不进 VPS、不发买卖信号、不进钉钉；无未来函数（J 递推只用该根及之前数据）。"><i class="sh sh-cnd" style="color:' + KL_J_LO_COLOR + '"></i><b>J&lt;' + KL_J_LO + ' 超卖 · ' + __kjExtLoN + ' 根</b></span>' : '') +
+    (__kjExtHiN > 0 ? '<span class="kl-chip" title="J 超买背景带（2026-12-01 §409，红）—— 判据：J 连续 ≥ ' + KL_J_MIN_RUN + ' 根严格 &gt; ' + KL_J_HI + '（**严格大于**；单根不成带、不计数）。&#10;' +
+      '连续命中根合并成一条红色背景带画在日KDJ 副图（三线与 70/30 参考虚线之下，带全高 + 顶部描边线）；色 #ff5252 与面板 70 超买虚线同色同义。&#10;' +
+      '数据源 = 本面板 J 序列（KDJ_RULE 9,3,3 递推，与图上 J 线完全同源、永不漂移）；判据跟面板走：周/月视图下 J 为对应周期序列，判据同样适用。&#10;' +
+      '窗口边界口径：只判可见窗内连续段（§408 同尺，窗前延续进来的半段不补判）；J 缺失/脏值断段不计。&#10;' +
+      '参考层：只画背景，不计分、不进四指标、不进 VPS、不发买卖信号、不进钉钉；无未来函数（J 递推只用该根及之前数据）。"><i class="sh sh-cnd" style="color:' + KL_J_HI_COLOR + '"></i><b>J&gt;' + KL_J_HI + ' 超买 · ' + __kjExtHiN + ' 根</b></span>' : '') +
     /* ★ 2026-11-04 §262：超跌反弹 chip —— 同地量三枚的规矩：只在真有「超反」标记时出现（0 根不占版面）；
        判据（四条件全文）写在本 chip 的 title 里随时可查；色与图上标记同一份真源（CBR_COLOR）。 */
     (__cbN > 0 ? '<span class="kl-chip" title="超跌反弹标记（§262）—— 判定 = 通达信【超跌反弹·精简版】四条件 AND，全滞后无未来函数（只用该日及之前数据）：&#10;' +
