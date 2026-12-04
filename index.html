@@ -1508,8 +1508,8 @@
       <button class="btn ghost" id="wlClear" data-page-node-id="toSnFRwcO0TrAfV1ZmzBv7">清空自选</button>
       <!-- ★ §398（2026-11-28）：自选工作区选股闸门 —— 与涨停池 §397 同一套四条复合条件（同尺同源） -->
       <button class="btn ghost" id="wlGate" title="选股闸门（四条全过才显示，与涨停池闸门同尺同源）：① SuperTrend 多头 ② MA20 > MA60 ③ 当日换手率 > 7%（「换手」列同尺 ind.turnover）④ 当日成交额 > 5亿（实时报价 quote.amount 万元口径 ×1e4 转元）。开启后只显示四条全过的股票；未判定（未查询 / 分析失败 / 缺实时快照 / 日K不足 60 根）的行隐藏并在状态条如实披露数量 —— 先点「刷新查询」再开闸最准。再点一次关闭恢复全量。">🎯 选股闸门</button>
-      <!-- ★ §403（2026-11-28）：自选工作区第二闸门「🩸 超跌股」—— DEV5 < −8% ∧ KDJ J 连续 2 天 < 0；与🎯闸门互斥独立（开一自动关另） -->
-      <button class="btn ghost" id="wlOsGate" title="超跌闸门（第二闸门）：只显示「DEV5 &lt; −8% ∧ KDJ J 连续 2 天 &lt; 0」的股票。DEV5 = (现价−MA5)÷MA5×100（与 dev 列/选股器 F14/K线 DEV5 副图同源）；J 用 kdjSeries 全平台唯一事实源，日K不足 12 根判未判定。与🎯选股闸门互斥独立（开一个自动关另一个）；未判定行隐藏并在状态条如实披露数量 —— 先点「刷新查询」再开闸最准。再点一次关闭恢复全量。">🩸 超跌闸门</button>
+      <!-- ★ §403（2026-11-28）/ 2026-12-03 改：自选工作区第二闸门「🩸 超跌股」—— 昨日 J < 10 ∧ 今日 J > 昨日 J（超卖拐头；DEV5 已去掉）；与🎯闸门互斥独立（开一自动关另） -->
+      <button class="btn ghost" id="wlOsGate" title="超跌闸门（第二闸门）：只显示「昨日 J &lt; 10 ∧ 今日 J &gt; 昨日 J」的股票（J 超卖拐头）。J 用 kdjSeries 全平台唯一事实源，日K不足 12 根判未判定。与🎯选股闸门互斥独立（开一个自动关另一个）；未判定行隐藏并在状态条如实披露数量 —— 先点「刷新查询」再开闸最准。再点一次关闭恢复全量。">🩸 超跌闸门</button>
       <!-- ★ 2026-10-01：本地存储占用披露 + 一键清理。
            背景：题材/成分股等可再生缓存会把浏览器 5MB 配额写满 → 批量加自选静默失败（能勾选、提示已加入、刷新后一只没有）。
            清理只删可再生缓存（bwork_themeof_ / bwork_thememem_ / bwork_bstocks_ / wb_watch_pre_），自选与配置不受影响。 -->
@@ -2661,6 +2661,49 @@ function sinaLeadFields(f) {
   }
   return { chg: (lChg != null && Math.abs(lChg) <= 30) ? lChg : null, price: lPrice };
 }
+/* ★ 2026-12-04（用户报「主力净流入 —」）：东财 push2 家族被拦截时走新浪备用通道，
+   但新浪**其实有**自己的板块资金流接口，之前没接，导致卡片上主力净流入成片为空。
+     https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_bkzj_bk
+       ?page=1&num=500&sort=netamount&asc=0&fenlei=1   概念（category = 板块 node 码，如 gn_bjgn）
+       fenlei=0                                        行业（如 new_ljhy）
+   字段：netamount = 主力净流入（元）、ratioamount = 占成交额比例、name = 板块名
+   实测覆盖（2026-12-04）：概念 161/161、行业 48/49（仅 new_stock 次新股缺）→ 按 node 码匹配即可。 */
+var SINA_FLOW_TTL = 3 * 60 * 1000;
+var __sinaBoardFlow = { ts: 0, map: null, loading: null };
+async function sinaBoardFlowMap() {
+  var now = Date.now();
+  if (__sinaBoardFlow.map && (now - __sinaBoardFlow.ts) < SINA_FLOW_TTL) return __sinaBoardFlow.map;
+  if (__sinaBoardFlow.loading) return __sinaBoardFlow.loading;
+  __sinaBoardFlow.loading = (async function () {
+    /* ⚠️ 该接口不返回 Access-Control-Allow-Origin，file:// / 跨域下 fetch 必被拦；
+       实测 jsonp_v2 形式可用：jsonp_v2.php/var%20NAME=/MoneyFlow.ssl_bkzj_bk?... → "var NAME=([...])" */
+    var base = 'https://vip.stock.finance.sina.com.cn/quotes_service/api/jsonp_v2.php/var%20';
+    var map = {}, ok = 0;
+    for (var i = 0; i < 2; i++) {
+      var fenlei = (i === 0) ? 1 : 0;                    /* 1=概念 0=行业 */
+      var vname = 'SINA_MF_' + fenlei + '_' + Date.now();
+      try {
+        var arr = await loadScriptVar(base + vname + '=/MoneyFlow.ssl_bkzj_bk?page=1&num=500&sort=netamount&asc=0&fenlei=' +
+          fenlei + '&_=' + Date.now(), vname, null, 8000);
+        if (Array.isArray(arr)) {
+          ok++;
+          arr.forEach(function (r) {
+            var k = String((r && r.category) || '').trim();
+            var v = num(r && r.netamount);
+            if (k && v != null) map[k] = v;
+          });
+        }
+      } catch (eF) { /* 单类失败不影响另一类 */ }
+    }
+    __sinaBoardFlow.map = map;
+    __sinaBoardFlow.ts = Date.now();
+    __sinaBoardFlow.loading = null;
+    __sinaBoardFlow.ok = ok;
+    return map;
+  })();
+  return __sinaBoardFlow.loading;
+}
+
 async function boardsFromSina(type) {
   var cfg = SINA_BOARD_SRC[type];
   if (!cfg) throw new Error('未知板块类型 ' + type);
@@ -2686,6 +2729,16 @@ async function boardsFromSina(type) {
     });
   });
   if (!out.length) throw new Error('新浪板块列表解析为空');
+  /* ★ 2026-12-04：用新浪自家板块资金流补回「主力净流入」（按 node 码 exact 匹配，不猜名） */
+  try {
+    var fmap = await sinaBoardFlowMap();
+    var flowHit = 0;
+    out.forEach(function (b) {
+      var v = fmap[b.code];
+      if (v != null) { b.flow = v; b._flowSrc = 'sina_mf'; flowHit++; }
+    });
+    window.__SINA_FLOW_HIT = flowHit + '/' + out.length;
+  } catch (eFl) { window.__SINA_FLOW_HIT = 'fail'; }
   return out;
 }
 
@@ -8307,6 +8360,40 @@ function kjExtSegsOf(jArr, lo, hi, minRun) {
   return { loSegs: loSegs, hiSegs: hiSegs, loN: loN, hiN: hiN };
 }
 
+/* ============================================================================
+   ★ 2026-12-04 §410（用户指令「kdj指标，昨日j小于10，当今日j大于昨日j，用不同昨日的背景颜色显示出来」）
+   —— 日KDJ 副图「J 超卖拐头」单根背景带（参考层），本段是阈值/色的**单一真源**
+      （图上单根带 / kl-head 图例 chip 两处共用这一份，别在 renderChart 里另写字面量）。
+   ----------------------------------------------------------------------------
+   ① 判据（两根关系，严格比较，缺一不成立）：昨日 J 严格 < KL_J_LO(10)，且今日 J 严格 > 昨日 J。
+      J 缺失 / 脏值（== null 显式判，⚠️ isFinite(null)===true）→ 该根不判、不画，诚实留白。
+   ② 只标「今日」这一根（不是连续段）：x 取该根蜡烛宽 bw，全高 kdjT~kdjB + 顶部 1.4px 描边线；
+      窄于 1.5px 跳过（§408/§409 同尺）。
+   ③ 颜色 KL_J_REV_COLOR = #38bdf8（天蓝）—— 与 §409 超卖绿 #26c281 / 超买红 #ff5252、
+      §408 换手橙 #ff9e2c、J 线紫 #c792ea、D 线黄 #ffc857 均不撞色，一眼可分。
+   ④ 画在 §409 绿/红带**之后**（同层叠放）：今日 J 仍在 <10 区间时，天蓝压在绿带之上，拐头不被盖掉。
+   ⑤ 判据跟面板走：日/周/月视图均画（两根 J 关系，语义周期无关，不设 __per 守卫，同 §409）。
+   ⑥ 参考层：只画背景，不计分、不进四指标、不进 VPS、不发买卖信号、不进钉钉；
+      无未来函数 —— 只用该根与前一根的 J。
+   ⑦ 判定器 kjRevIdxOf 为纯函数（§246/§409 同纪律）：renderChart 扫描与单测共用这一份。 */
+var KL_J_REV_COLOR = '#38bdf8';    /* 天蓝 · 超卖拐头（与绿/红/橙/紫/黄均不撞色） */
+var KL_J_REV_OPACITY = 0.34;       /* 单根带透明度：略高于 §409 的 0.26，压在绿带上仍清楚 */
+
+/* J 超卖拐头扫描纯函数（§410 单一判定器）。返回窗内下标数组 [i...]：
+   条件 = jArr[i-1] 严格 < lo 且 jArr[i] 严格 > jArr[i-1]（两根都必须是有限数；i 从 1 起，窗前第一根缺昨日值不判）。
+   入参非法 → 空数组不抛错（图不能挂）。 */
+function kjRevIdxOf(jArr, lo) {
+  var out = [], i, a, b;
+  if (!jArr || jArr.length < 2 || !isFinite(lo)) return out;
+  for (i = 1; i < jArr.length; i++) {
+    a = jArr[i - 1]; b = jArr[i];
+    if (a == null || b == null) continue;
+    if (!isFinite(a) || !isFinite(b)) continue;
+    if (a < lo && b > a) out.push(i);
+  }
+  return out;
+}
+
 /* ================================================================================================
    ★ 2026-11-01 §247（用户指令「落地」）：主力状态三色柱（ZLZT）· 参考层
    --------------------------------------------------------------------------------
@@ -9935,6 +10022,13 @@ function renderChart(ind, focus, opt) {
       __kjExtLoN = __kjExtR.loN || 0; __kjExtHiN = __kjExtR.hiN || 0;
     }
   } catch (eKjExt) { __kjExtLoSegs = []; __kjExtHiSegs = []; __kjExtLoN = 0; __kjExtHiN = 0; }
+  /* ===== ★ 2026-12-04 §410：J 超卖拐头（昨 J 严格 < 10 且今 J 严格 > 昨 J）=====
+     数据源 = 同一份窗内 J 序列 __kjRowJ；kjRevIdxOf 单一判定器；仅当 __kjRowOk（J 与窗口严格对齐）才算；
+     try/catch 兜住，图不能挂。计数供 kl-head chip 用。 */
+  var __kjRevIdx = [];
+  try {
+    if (__kjRowOk && typeof kjRevIdxOf === 'function') __kjRevIdx = kjRevIdxOf(__kjRowJ, KL_J_LO) || [];
+  } catch (eKjRev) { __kjRevIdx = []; }
   /* ===== ★ 2026-10-25 §210（用户要求「k线图中，日kdj下方，增加周kdj指标」）：周 KDJ 副图的数据 =====
      算法在纯函数 kdjWeekAligned（「周K 聚合」段，与 klToWeeks 同一套自然周口径）。三条口径必须说清，
      否则那条线一定会被误读：
@@ -11587,6 +11681,18 @@ function renderChart(ind, focus, opt) {
       svg += '<line x1="' + sx0.toFixed(1) + '" y1="' + (kdjT + 0.5) + '" x2="' + sx1.toFixed(1) + '" y2="' + (kdjT + 0.5) +
         '" stroke="' + KL_J_HI_COLOR + '" stroke-width="1.4" stroke-opacity="0.95"/>';
     });
+    /* ===== ★ 2026-12-04 §410：J 超卖拐头单根带绘制（数据段已算好 __kjRevIdx）=====
+       画在 §409 绿/红带**之后** = 背景层里压在最上（今日 J 仍在 <10 绿带内时，天蓝拐头照样看得见），
+       但仍在 70/30 参考虚线与三线**之下**（线不被背景盖）。只标今日一根；全高 + 顶部 1.4px 描边；
+       窄于 1.5px 跳过（§408/§409 同尺）；色走 KL_J_REV_COLOR 单一真源。 */
+    __kjRevIdx.forEach(function (ii) {
+      var rx0 = Math.max(kx0, X(ii) - bw / 2), rx1 = Math.min(kx1, X(ii) + bw / 2);
+      if (!(rx1 - rx0 >= 1.5)) return;   /* 窄于 1.5px 画了也看不见，跳过 */
+      svg += '<rect x="' + rx0.toFixed(1) + '" y="' + kdjT + '" width="' + (rx1 - rx0).toFixed(1) + '" height="' + (kdjB - kdjT) +
+        '" fill="' + KL_J_REV_COLOR + '" fill-opacity="' + KL_J_REV_OPACITY + '"/>';
+      svg += '<line x1="' + rx0.toFixed(1) + '" y1="' + (kdjT + 0.5) + '" x2="' + rx1.toFixed(1) + '" y2="' + (kdjT + 0.5) +
+        '" stroke="' + KL_J_REV_COLOR + '" stroke-width="1.4" stroke-opacity="0.95"/>';
+    });
 
     /* 超买 / 超卖 / 中轴 参考线 */
     svg += '<line x1="' + kx0 + '" y1="' + YK(70).toFixed(1) + '" x2="' + kx1 + '" y2="' + YK(70).toFixed(1) +
@@ -12504,6 +12610,13 @@ function renderChart(ind, focus, opt) {
       '数据源 = 本面板 J 序列（KDJ_RULE 9,3,3 递推，与图上 J 线完全同源、永不漂移）；判据跟面板走：周/月视图下 J 为对应周期序列，判据同样适用。&#10;' +
       '窗口边界口径：只判可见窗内连续段（§408 同尺，窗前延续进来的半段不补判）；J 缺失/脏值断段不计。&#10;' +
       '参考层：只画背景，不计分、不进四指标、不进 VPS、不发买卖信号、不进钉钉；无未来函数（J 递推只用该根及之前数据）。"><i class="sh sh-cnd" style="color:' + KL_J_HI_COLOR + '"></i><b>J&gt;' + KL_J_HI + ' 超买 · ' + __kjExtHiN + ' 根</b></span>' : '') +
+    /* ★ 2026-12-04 §410：J 超卖拐头 chip —— 同 §409 规矩：只在真有标记时出现（0 根不占版面），
+       判据写在 chip title 里随时可查；色与图上单根带同一份真源（KL_J_REV_COLOR）。 */
+    (__kjRevIdx.length > 0 ? '<span class="kl-chip" title="J 超卖拐头标记（2026-12-04 §410，天蓝）—— 判据：昨日 J 严格 &lt; ' + KL_J_LO + ' 且 今日 J 严格 &gt; 昨日 J（两根都须为有效值；只标今日这一根）。&#10;' +
+      '画在日KDJ 副图：单根全高天蓝背景带 + 顶部描边，压在 §409 绿/红带之上（今日 J 仍在 &lt;10 区间时拐头也看得见），但仍在 70/30 参考虚线与三线之下。&#10;' +
+      '数据源 = 本面板 J 序列（KDJ_RULE 9,3,3 递推，与图上 J 线完全同源、永不漂移）；判据跟面板走：周/月视图下 J 为对应周期序列，规则同样适用。&#10;' +
+      '窗口边界口径：窗前第一根不判（缺昨日值）；J 缺失/脏值该根不判、不画，诚实留白。&#10;' +
+      '参考层：只画背景，不计分、不进四指标、不进 VPS、不发买卖信号、不进钉钉；无未来函数（只用该根与前一根 J）。"><i class="sh sh-cnd" style="color:' + KL_J_REV_COLOR + '"></i><b>J 超卖拐头 · ' + __kjRevIdx.length + ' 根</b></span>' : '') +
     /* ★ 2026-11-04 §262：超跌反弹 chip —— 同地量三枚的规矩：只在真有「超反」标记时出现（0 根不占版面）；
        判据（四条件全文）写在本 chip 的 title 里随时可查；色与图上标记同一份真源（CBR_COLOR）。 */
     (__cbN > 0 ? '<span class="kl-chip" title="超跌反弹标记（§262）—— 判定 = 通达信【超跌反弹·精简版】四条件 AND，全滞后无未来函数（只用该日及之前数据）：&#10;' +
@@ -17515,6 +17628,14 @@ function renderRecognitionCard(rec) {
 /* =========================================================================
    板块全景视图
    ========================================================================= */
+/* ★ 2026-12-04（用户报「阶段 0/172」的真根因）：ST 字面量里 boardStage: loadBoardStage()
+   在求值时就会执行，而这两个键原来在 ST **之后**才赋值（var 提升、值为 undefined），
+   于是 loadBoardStage() 读的是 localStorage['undefined'] → 每次刷新都返回 {}，
+   扫过的阶段数据虽然写进了 localStorage，却永远加载不回来。
+   修法：键必须在 ST 之前声明。 */
+var BWORK_STAGE_KEY = 'bwork_stagestat';
+var BWORK_STK_KEY = 'bwork_stage_stocks';
+
 var ST = {
   btype: 'concept',
   bsort: 'chgDesc',
@@ -17556,7 +17677,7 @@ var ST = {
   progress: { done: 0, total: 0 },
   truncated: false,
   gateOn: false,         /* ★ §401（2026-11-28）：板块成分股/选阶段清单「🎯 选股闸门」开关（四条全过才显示；与 §397 涨停池 / §398 自选同款同源） */
-  osGateOn: false,       /* ★ §403（2026-11-28）：第二闸门「🩸 超跌股」开关（DEV5 < −8% ∧ KDJ J 连续 2 天 < 0；与 🎯 闸门互斥独立开一关另；osGateJudge 单一真源） */
+  osGateOn: false,       /* ★ §403（2026-11-28）/ 2026-12-03 改：第二闸门「🩸 超跌股」开关（昨日 J < 10 ∧ 今日 J > 昨日 J；DEV5 已去掉；与 🎯 闸门互斥独立开一关另；osGateJudge 单一真源） */
 };
 
 // 分类显示：按「阶段分区」聚合，组内再按 4 阶段 × A/B 子阶段细分
@@ -17679,7 +17800,7 @@ function computeBoardRoles() {
    · 未分析过的板块没有数据 → 筛选时筛不出来（界面上明确标注覆盖数 + 提供批量扫描补齐）
    · 为什么不做「全市场 504 个板块自动扫描」：全站个股 × 日K ≈ 5 万次请求，不可行。
      所以与 boardZT 一样采取「用到才分析、结果持久化、可一键补齐」的策略。 */
-var BWORK_STAGE_KEY = 'bwork_stagestat';
+/* §413：BWORK_STAGE_KEY 已上移到 ST 之前声明（初始化顺序），此处不再重复赋值 */
 var SCAN_MAX_PER_BOARD = 80;      // 批量扫描时每个板块最多判定多少只（按成交额降序），控住请求量
 /* ★ 2026-09-29（用户报「阶段清单股票偏少」）：40 → 80。
    实测每只判定 ≈0.27s（5 并发）：40 只/板块 ≈ 11s，80 只 ≈ 22s/板块；
@@ -17694,9 +17815,37 @@ function loadBoardStage() {
 function saveBoardStage() {
   try { localStorage.setItem(BWORK_STAGE_KEY, JSON.stringify(ST.boardStage)); } catch (e) {}
 }
-function boardStageOf(code) { return ST.boardStage[code] || null; }
-function boardStageCount(code, stage) {
+/* ★ 2026-12-04（用户报「阶段 未分析」而其实早已扫过）：板块码会随数据源切换而变
+   （东财 BK0437 ↔ 新浪 new_ljhy / gn_xxx），只按 code 索引会让换源后的历史阶段数据全部失联。
+   这里加一层「板块名」兜底：code 命中优先，未命中再按名回查（同名极少见，且仅作兜底）。 */
+var __bstageNameIdx = { sig: '', map: {} };
+function bstageBump() { ST.boardStageVer = (ST.boardStageVer || 0) + 1; }
+function bstageNameIndex() {
+  var sig = Object.keys(ST.boardStage || {}).length + ':' + (ST.boardStageVer || 0);
+  if (__bstageNameIdx.sig === sig) return __bstageNameIdx.map;
+  var m = {};
+  for (var k in ST.boardStage) {
+    var o = ST.boardStage[k];
+    if (o && o.nm && !m[o.nm]) m[o.nm] = o;
+  }
+  __bstageNameIdx.sig = sig;
+  __bstageNameIdx.map = m;
+  return m;
+}
+function boardNameOfCode(code) {
+  var l = ST.boards || [];
+  for (var i = 0; i < l.length; i++) if (l[i].code === code) return l[i].name;
+  if (ST.detail && ST.detail.code === code) return ST.detail.name || '';
+  return '';
+}
+function boardStageOf(code, name) {
   var o = ST.boardStage[code];
+  if (o) return o;
+  var nm = name || boardNameOfCode(code);
+  return nm ? (bstageNameIndex()[nm] || null) : null;
+}
+function boardStageCount(code, stage, name) {
+  var o = boardStageOf(code, name);
   return (o && o.c && o.c[stage]) ? o.c[stage] : 0;
 }
 
@@ -17704,7 +17853,7 @@ function boardStageCount(code, stage) {
    ★ 用户要求：选了生命周期阶段后，出来的应该是**符合的股票**，而不是「含这种股票的板块」。
    板块级 boardStage 只存家数（{c:{p2a:3,...}}），列不出股票；所以另存一份**个股档案**，
    与 aggregateBoardStage 同一入口、同一时机写入（打开板块分析 / 扫描阶段 都会走到）。 */
-var BWORK_STK_KEY = 'bwork_stage_stocks';
+/* §413：BWORK_STK_KEY 已上移到 ST 之前声明（初始化顺序），此处不再重复赋值 */
 var STAGE_STOCK_CAP = 6000;        // 上限：防止 localStorage 无限膨胀（超限按时间淘汰最旧的一半）
 
 function loadStageStocks() {
@@ -17789,11 +17938,13 @@ function aggregateBoardStage(code, stocks) {
     if (r && r.ok && r.sr && r.sr.stage) { c[r.sr.stage] = (c[r.sr.stage] || 0) + 1; n++; }
   }
   if (!n) return null;
-  ST.boardStage[code] = { c: c, n: n, total: stocks.length, date: D.date || '', ts: Date.now() };
-  saveBoardStage();
-  /* 同时落个股档案（供「按阶段直接列股票」用）—— 板块名从当前详情或板块列表里取 */
+  /* 板块名先取出来（下面落 nm 要用；原来在写盘后才取，顺序反了） */
   var bkn = (ST.detail && ST.detail.code === code && ST.detail.name) ? ST.detail.name : '';
   if (!bkn) { for (var j = 0; j < (ST.boards || []).length; j++) { if (ST.boards[j].code === code) { bkn = ST.boards[j].name; break; } } }
+  ST.boardStage[code] = { c: c, n: n, total: stocks.length, date: D.date || '', ts: Date.now(), nm: bkn || '' };
+  bstageBump();
+  saveBoardStage();
+  /* 同时落个股档案（供「按阶段直接列股票」用） */
   collectStageStocks(code, bkn, stocks);
   return ST.boardStage[code];
 }
@@ -17806,7 +17957,7 @@ function refreshBoardStage(code) {
 }
 function boardStageCoverage() {
   var list = ST.boards || [], cov = 0, i;
-  for (i = 0; i < list.length; i++) { if (ST.boardStage[list[i].code]) cov++; }
+  for (i = 0; i < list.length; i++) { if (boardStageOf(list[i].code, list[i].name)) cov++; }
   return { cov: cov, all: list.length };
 }
 function stageLabelOf(k) {
@@ -17835,7 +17986,8 @@ function renderBStageBar() {
   var cov = boardStageCoverage();
   var sc = ST.scan;
   var h = '<span class="bs-cov">🧭 阶段数据覆盖 <b>' + cov.cov + '</b>/' + cov.all + ' 个板块' +
-    '<span class="dim">（打开板块或点「扫描阶段」后累计并持久化；未覆盖的板块筛不出来）</span></span>';
+    '<span class="dim">（打开板块或点「扫描阶段」后累计并持久化；未覆盖的板块筛不出来' +
+      (cov.cov === 0 ? '。当前一个板块都还没判过：点右侧「扫描阶段」，前 8 个约 2 分钟' : '') + '）</span></span>';
   if (sc && sc.running) {
     var eta = (sc.done > 0 && sc.t0) ? Math.max(0, Math.round((sc.total - sc.done) * ((Date.now() - sc.t0) / sc.done / 1000))) : 0;
     h += '<span class="bs-prog">⏳ ' + esc(sc.board || '') + ' ' + sc.done + '/' + sc.total +
@@ -17874,7 +18026,7 @@ async function scanBoardsForStages(limit) {
   var today = D.date || '';
   var uncov = [], staleCov = [];
   sortBoards(list).forEach(function (b) {
-    var cov = ST.boardStage[b.code];
+    var cov = boardStageOf(b.code, b.name);
     if (!cov) uncov.push(b);
     else if (cov.date !== today) staleCov.push(b);   /* 非今日覆盖 → 排在未覆盖之后，允许重扫 */
   });
@@ -17927,7 +18079,10 @@ async function scanBoardsForStages(limit) {
       escapeHtml(ST.scan.failB.slice(0, 3).join('、')) + (ST.scan.failB.length > 3 ? ' 等' : '') +
       '），这些板块本次没有入池；可再点「🔍 扫描阶段」重试'); } catch (eT) {}
   }
-  if (ST.bstage !== 'all') renderBoardGrid();
+  /* ★ 2026-12-04（用户报「阶段分析没有数据」）：原来只在选了阶段筛选时才重绘，
+     默认「全部」视图扫完不重绘 → 阶段已写入 localStorage，卡片还写着「阶段 未分析」。
+     现在一律重绘（172 张卡 ~60ms，可接受）。 */
+  try { renderBoardGrid(); } catch (eR) {}
 }
 
 function sortBoards(list) {
@@ -17944,7 +18099,7 @@ function sortBoards(list) {
     /* 按「当前筛选的那个阶段」的家数降序；同数按涨幅降序。未选阶段时退化为涨幅降序。 */
     var stg = ST.bstage;
     arr.sort(function (a, b) {
-      var d = (stg === 'all' ? 0 : boardStageCount(b.code, stg) - boardStageCount(a.code, stg));
+      var d = (stg === 'all' ? 0 : boardStageCount(b.code, stg, b.name) - boardStageCount(a.code, stg, a.name));
       if (d) return d;
       return (b.chg === null ? -999 : b.chg) - (a.chg === null ? -999 : a.chg);
     });
@@ -17953,11 +18108,17 @@ function sortBoards(list) {
 }
 
 function renderMarketStrip(list) {
-  var up = 0, down = 0, flat = 0, flow = 0;
+  var up = 0, down = 0, flat = 0, flow = 0, flowN = 0;
   list.forEach(function (b) {
     if (b.chg > 0) up++; else if (b.chg < 0) down++; else flat++;
-    if (b.flow) flow += b.flow;
+    if (b.flow) { flow += b.flow; flowN++; }
   });
+  /* ★ 2026-12-04：概念板块互相重叠（一只票同时属于多个概念），逐个相加会重复计数
+     —— 实测概念口径合计 -2000 亿量级，远大于全市场真实主力净流出，属于假精确。
+     只有「行业 / 地域」这类互斥口径才给合计；概念口径显示 —，并在 title 里说明。 */
+  var flowCell = (ST.btype === 'concept')
+    ? '<div class="cell" title="概念板块互相重叠：同一只股票会被多个板块重复计入，相加没有意义。看单个板块的净流入即可。"><span>合计主力净流入</span><b style="color:var(--dim)">—</b></div>'
+    : '<div class="cell"><span>合计主力净流入</span><b class="' + (flow >= 0 ? 'up' : 'down') + '">' + fmtYi(flow) + '</b></div>';
   var topName = '—', topChg = 0, worstName = '—', worstChg = 0;
   if (list.length) {
     var t = list.reduce(function (p, c) { return (c.chg === null ? -999 : c.chg) > (p.chg === null ? -999 : p.chg) ? c : p; }, list[0]);
@@ -17970,7 +18131,7 @@ function renderMarketStrip(list) {
     '<div class="cell"><span>上涨</span><b class="up">' + up + '</b></div>' +
     '<div class="cell"><span>下跌</span><b class="down">' + down + '</b></div>' +
     '<div class="cell"><span>平盘</span><b>' + flat + '</b></div>' +
-    '<div class="cell"><span>合计主力净流入</span><b class="' + (flow >= 0 ? 'up' : 'down') + '">' + fmtYi(flow) + '</b></div>' +
+    flowCell +
     '<div class="cell"><span>最强</span><b>' + escapeHtml(topName) + ' <span class="' + (topChg >= 0 ? 'up' : 'down') + '">' + fmtPct(topChg) + '</span></b></div>' +
     '<div class="cell"><span>最弱</span><b>' + escapeHtml(worstName) + ' <span class="' + (worstChg >= 0 ? 'up' : 'down') + '">' + fmtPct(worstChg) + '</span></b></div>';
 }
@@ -17983,7 +18144,7 @@ function renderStageStockTable() {
   var k = ST.bstage, kw = ST.bfilter.trim();
   var rowsAll = stageStockRows(k, kw);
   /* ★ §401（2026-11-28 用户要求）：闸门开时只留四条全过；未判定行隐藏并由统计条三类如实披露（纪律同 §397/§398）
-     ★ §403（2026-11-28 用户要求）：第二闸门「🩸 超跌股」同款过滤（DEV5 < −8% ∧ J 连续 2 天 < 0）；与 🎯 闸门互斥独立（开一自动关另） */
+     ★ §403（2026-11-28）/ 2026-12-03 改：第二闸门「🩸 超跌股」同款过滤（昨日 J < 10 ∧ 今日 J > 昨日 J；DEV5 已去掉）；与 🎯 闸门互斥独立（开一自动关另） */
   var gatePend = 0, osPend = 0;
   var rows = rowsAll;
   if (ST.gateOn || ST.osGateOn) {
@@ -18024,7 +18185,7 @@ function renderStageStockTable() {
     '<button class="bs-btn" id="stGateS" onclick="stGateToggle()"' + (ST.gateOn ? ' style="color:#26c281;border-color:#26c281"' : '') +
     ' title="🎯 选股闸门：只显示「ST多头 ∧ MA20&gt;MA60 ∧ 换手&gt;7% ∧ 成交额&gt;5亿」四条全过的股票（与涨停池/自选/板块成分股闸门同款同源；未判定行隐藏，统计条披露数量）">' + (ST.gateOn ? '🚪 关闭闸门' : '🎯 选股闸门') + '</button>' +
     '<button class="bs-btn" id="osGateS" onclick="stOsGateToggle()"' + (ST.osGateOn ? ' style="color:#5b8cff;border-color:#5b8cff"' : '') +
-    ' title="🩸 超跌闸门（第二闸门）：只显示「DEV5 &lt; −8% ∧ KDJ J 连续 2 天 &lt; 0」的股票（DEV5 = (现价−MA5)÷MA5×100，与 dev 列/选股器 F14 同源；J 用 kdjSeries 全平台唯一事实源，日K不足 12 根判未判定）。与🎯选股闸门互斥独立（开一个自动关另一个）；未判定行隐藏，统计条披露数量。">' + (ST.osGateOn ? '🚪 关闭超跌闸门' : '🩸 超跌闸门') + '</button>' +
+    ' title="🩸 超跌闸门（第二闸门）：只显示「昨日 J &lt; 10 ∧ 今日 J &gt; 昨日 J」的股票（J 超卖拐头；J 用 kdjSeries 全平台唯一事实源，日K不足 12 根判未判定）。与🎯选股闸门互斥独立（开一个自动关另一个）；未判定行隐藏，统计条披露数量。">' + (ST.osGateOn ? '🚪 关闭超跌闸门' : '🩸 超跌闸门') + '</button>' +
     '<button class="bs-btn" id="sselAdd" disabled style="opacity:.5" title="把清单里勾选的股票批量加入「★ 自选」（已在自选里的自动跳过；与板块详情的勾选互通）">⭐ 批量加自选（0）</button>' +
     /* ★ 2026-10-01：结果提示位 —— 原来这条工具条只有按钮没有提示位，批量加完只有一闪而过的 toast，
        用户会以为"点了没反应"（id 用 sselTip 而非 bselTip：板块详情与选阶段清单可同时在 DOM，id 不能重复） */
@@ -18037,7 +18198,7 @@ function renderStageStockTable() {
     if ((ST.gateOn || ST.osGateOn) && rowsAll.length) {
       var _gd = (ST.gateOn ? '🎯 闸门四条 = ST多头 ∧ MA20&gt;MA60 ∧ 换手&gt;7% ∧ 成交额&gt;5亿' : '') +
         (ST.gateOn && ST.osGateOn ? '；' : '') +
-        (ST.osGateOn ? '🩸 超跌闸门两条 = DEV5 &lt; −8% ∧ KDJ J 连续 2 天 &lt; 0' : '');
+        (ST.osGateOn ? '🩸 超跌闸门 = 昨日 J &lt; 10 ∧ 今日 J &gt; 昨日 J' : '');
       el('boardGridWrap').innerHTML = head + '<div class="empty-state"><div class="icon">🚪</div>' +
         '<p>闸门已开：0 只通过</p>' +
         '<p style="font-size:12px;color:#5d6788;margin-top:8px;line-height:1.9">' + _gd + '（与涨停池 / 自选闸门同款同源）。' +
@@ -18122,7 +18283,7 @@ function renderBoardGrid() {
   var stgOn = (ST.bstage && ST.bstage !== 'all');
   if (stgOn) {
     /* 生命周期阶段筛选：只保留「成分股里含该阶段个股」的板块 */
-    list = list.filter(function (b) { return boardStageCount(b.code, ST.bstage) > 0; });
+    list = list.filter(function (b) { return boardStageCount(b.code, ST.bstage, b.name) > 0; });
   }
   var arr = sortBoards(list);
   if (!arr.length) {
@@ -18144,11 +18305,11 @@ function renderBoardGrid() {
     var c = (b.chg === null || b.chg === 0) ? 'flat' : (b.chg > 0 ? 'up' : 'down');
     var col = (b.chg === null || b.chg === 0) ? '#5d6788' : (b.chg > 0 ? 'var(--up)' : 'var(--down)');
     var lead = b.leadName ? ('<em>' + escapeHtml(b.leadName) + '</em> ' + (b.leadChg === null ? '' : fmtPct(b.leadChg))) : '—';
-    var so = boardStageOf(b.code);
+    var so = boardStageOf(b.code, b.name);
     var stageLine;
     if (!so) stageLine = '<div class="bc-stage"><span class="na">阶段 未分析</span></div>';
     else if (stgOn) stageLine = '<div class="bc-stage hit"><span class="t" style="color:' + stageColorOf(ST.bstage) + '">' +
-        escapeHtml(stageLabelOf(ST.bstage)) + ' ×<b>' + boardStageCount(b.code, ST.bstage) + '</b></span>' +
+        escapeHtml(stageLabelOf(ST.bstage)) + ' ×<b>' + boardStageCount(b.code, ST.bstage, b.name) + '</b></span>' +
         '<span class="dim">已判 ' + so.n + '/' + so.total + ' 只</span></div>';
     else stageLine = '<div class="bc-stage">' + boardStageChips(so) +
         '<span class="dim">已判 ' + so.n + '/' + so.total + ' 只</span></div>';
@@ -18268,13 +18429,14 @@ async function loadBoardList(force) {
     renderMarketStrip(list);
     renderBoardGrid();
     renderBStageBar();
+    maybeAutoScanStages();                            /* ★§412 每天首次自动补阶段 */
     var stale = window.__BOARD_STALE;
     if (stale) {
       el('mktStrip').innerHTML = '<div class="tip-box" style="width:100%">⚠️ 实时接口暂时不可用，当前显示的是本地缓存（' +
         new Date(stale).toLocaleString('zh-CN') + '）。点击「刷新实时」重试。</div>' + el('mktStrip').innerHTML;
     } else if (window.__BOARD_SRC === 'sina') {
       el('mktStrip').innerHTML = '<div class="tip-box" style="width:100%">ℹ️ 东财实时接口被本机网络拦截，板块列表来自<b>新浪财经备用通道</b>' +
-        '（含涨跌幅/成交额/领涨股；无「主力净流入」字段，显示为 —）。点开板块后成分股自动按板块名解析东财 BK 码走 F10 降级链。' +
+        '（含涨跌幅/成交额/领涨股；主力净流入取自<b>新浪板块资金流</b>，与东财口径可能有小幅差异）。点开板块后成分股自动按板块名解析东财 BK 码走 F10 降级链。' +
         '<div id="bbTip326" style="margin-top:4px"></div></div>' + el('mktStrip').innerHTML;
       /* ★ §326：备用通道下异步串行批量补齐 涨/跌、涨停/跌停 家数（渐进 patch 单卡，不阻塞列表首绘） */
       boardBreadthBackfill();
@@ -18286,6 +18448,48 @@ async function loadBoardList(force) {
       '这通常是行情站对本机网络的临时限流，一般几十分钟内自动解除。<br><br>' +
       '<button class="btn" data-act="retry-boards">重新加载板块</button></div>';
   }
+}
+
+/* ===== ★ 2026-12-04（用户要求）：每天第一次进板块页 → 后台自动扫前 8 个板块的阶段 =====
+   动机：阶段判定是按需的（每板块按成交额取 ≤80 只成分股逐只判，单板 5~20 秒），
+   不跑就一直显示「阶段 未分析」。这里做成每天一次的自动补齐，跑完当日不再触发。
+   三重护栏：
+     ① 每天只跑一次（localStorage 记日期，失败也不反复重试，避免每次刷新都压请求）；
+     ② 09:35 之前不跑 —— 盘前日K还是昨天的，此时判出来的「当日阶段」是错的；
+     ③ 只在前台、板块页、且当前没有扫描在跑时触发；开始后进度条有「■ 停止扫描」可随时中断。
+   彻底关掉：localStorage.setItem('bwork_autoscan_off','1') */
+var AUTO_STAGE_SCAN_ON = true;
+var AUTO_STAGE_SCAN_N = 8;
+var AUTO_STAGE_DATE_KEY = 'bwork_autoscan_date';
+function autoStageScanOff() {
+  try { return localStorage.getItem('bwork_autoscan_off') === '1'; } catch (e) { return false; }
+}
+function maybeAutoScanStages() {
+  try {
+    if (!AUTO_STAGE_SCAN_ON || autoStageScanOff()) return;
+    if (!boardViewOn() || document.hidden) return;
+    if (ST.scan && ST.scan.running) return;
+    var today = D.date || '';
+    if (!today) return;
+    var last = '';
+    try { last = localStorage.getItem(AUTO_STAGE_DATE_KEY) || ''; } catch (e) { return; }
+    if (last === today) return;                       /* 今日已自动跑过 */
+    var now = new Date();
+    if (now.getHours() * 60 + now.getMinutes() < 9 * 60 + 35) return;   /* 盘前不判 */
+    var cov = boardStageCoverage();
+    if (cov.cov >= cov.all) {                          /* 全都覆盖了 → 只记账 */
+      try { localStorage.setItem(AUTO_STAGE_DATE_KEY, today); } catch (e) {}
+      return;
+    }
+    try { localStorage.setItem(AUTO_STAGE_DATE_KEY, today); } catch (e) {}
+    setTimeout(function () {
+      try {
+        if (!boardViewOn() || document.hidden) return;
+        if (ST.scan && ST.scan.running) return;
+        scanBoardsForStages(AUTO_STAGE_SCAN_N);
+      } catch (eS) {}
+    }, 3000);                                          /* 让首屏先画完再起扫描 */
+  } catch (e) {}
 }
 
 /* ===== ★ 2026-09-30（用户要求）：板块全景 · 交易时间每 3 分钟自动刷新一次 =====
@@ -28528,7 +28732,7 @@ function renderDetailBody() {
     /* ★ §401 闸门（2026-11-28 用户要求）：四条全过才显示（ST多头 ∧ MA20>MA60 ∧ 换手>7% ∧ 成交额>5亿）；
        未判定（null）行同样隐藏 —— 数量由 renderBoardDetail 工具条 stGateStatHtml 三类如实披露（纪律同 §397/§398） */
     if (ST.gateOn && !stGateJudge(ST.results[s.code], s).ok) return false;
-    if (ST.osGateOn && !osGateJudge(ST.results[s.code]).ok) return false;   /* ★ §403：第二闸门「🩸 超跌股」（DEV5 < −8% ∧ J 连续 2 天 < 0） */
+    if (ST.osGateOn && !osGateJudge(ST.results[s.code]).ok) return false;   /* ★ §403：第二闸门「🩸 超跌股」（昨日 J < 10 ∧ 今日 J > 昨日 J；DEV5 已去掉） */
     var r = ST.results[s.code];
     /* ★§402 ST多空筛选（2026-11-28 用户指令）：bull=SuperTrend 末根 dir===1（与「ST多空」列同尺）
        bear=dir===-1 · na=缺日K/未起算/异常 → 如实归「未判定」，不硬猜方向。旧 capf/recf/actvf 三段筛选已随行下线。 */
@@ -28702,7 +28906,7 @@ function renderBoardDetail() {
     '<button class="btn ghost" id="stGate" onclick="stGateToggle()"' + (ST.gateOn ? ' style="color:#26c281;border-color:#26c281"' : '') +
     ' title="🎯 选股闸门：只显示「ST多头 ∧ MA20&gt;MA60 ∧ 换手&gt;7% ∧ 成交额&gt;5亿」四条全过的股票（与涨停池/自选闸门同款同源；未判定行隐藏，统计条披露数量）">' + (ST.gateOn ? '🚪 关闭闸门' : '🎯 选股闸门') + '</button>' +
     '<button class="btn ghost" id="osGate" onclick="stOsGateToggle()"' + (ST.osGateOn ? ' style="color:#5b8cff;border-color:#5b8cff"' : '') +
-    ' title="🩸 超跌闸门（第二闸门）：只显示「DEV5 &lt; −8% ∧ KDJ J 连续 2 天 &lt; 0」的股票（DEV5 = (现价−MA5)÷MA5×100，与 dev 列/选股器 F14 同源；J 用 kdjSeries 全平台唯一事实源，日K不足 12 根判未判定）。与🎯选股闸门互斥独立（开一个自动关另一个）；未判定行隐藏，统计条披露数量。">' + (ST.osGateOn ? '🚪 关闭超跌闸门' : '🩸 超跌闸门') + '</button>' +
+    ' title="🩸 超跌闸门（第二闸门）：只显示「昨日 J &lt; 10 ∧ 今日 J &gt; 昨日 J」的股票（J 超卖拐头；J 用 kdjSeries 全平台唯一事实源，日K不足 12 根判未判定）。与🎯选股闸门互斥独立（开一个自动关另一个）；未判定行隐藏，统计条披露数量。">' + (ST.osGateOn ? '🚪 关闭超跌闸门' : '🩸 超跌闸门') + '</button>' +
     '<span class="pk-tip note" id="bselTip" style="margin:0">未勾选（勾选列在各板块表首列）</span>' +
     stGateStatHtml(ST.detail.stocks) +
     stOsGateStatHtml(ST.detail.stocks) + '</div>' +
@@ -29511,32 +29715,30 @@ function stGateStatHtml(list) {
      与自选工作区同款同源。★ 用户追加「两个闸门独立」：🩸 与 🎯 两闸**互斥独立**——开一个自动关另一个，
      永远只有一个闸门在过滤（不做 AND 叠加）。
 
-   条件（两条全过才 ok）：
-     ① DEV5 五日乖离率 < −8%（严格小于）：ind.dev = (现价 − MA5) ÷ MA5 × 100
-        —— 与页面「dev」列 / 选股器 F14 / K线 DEV5 副图同一来源（computeIndicators 末根）；
-     ② KDJ(9,3,3) 的 J 连续 2 天 < 0：kdjSeries(日K) 末两根 J 均小于 0
+   条件（用户 2026-12-03 指令：DEV5 一并去掉，只留 J 拐头一条）：
+     KDJ(9,3,3) 的 J「超卖拐头」：昨日 J < 10（严格小于，§409 超卖阈值）且今日 J > 昨日 J（拐头向上）
         —— kdjSeries 为全平台唯一事实源（KDJ-BEGIN §注释），日K不足 KDJ_RULE.minBars(12) 根不出值。
+     DEV5 不再参与闸门判定（ok 与 na 均不看 ind.dev）。
 
    三态纪律与既有闸门一致：
-     ok=true   → 两条全过（超跌成立）
+     ok=true   → J 拐头条件成立
      ok=false 且 na=false → 数据齐但不符合
-     na=true   → 未判定（未查询 / 分析失败 / 缺日K / 不足 12 根 / 缺 dev），绝不混 false。
+     na=true   → 未判定（未查询 / 分析失败 / 缺日K / 不足 12 根 / J 非有限数），绝不混 false。
    纯参考层：不参与四指标打分、不发信号、不进钉钉。
    --------------------------------------------------------------------------- */
-var OS_GATE_RULE = { devMax: -8, jNegDays: 2 };   /* 阈值单一真源：DEV5 < −8（严格）· J 连续 2 天 < 0 */
+var OS_GATE_RULE = { jPrevMax: 10 };   /* 阈值单一真源：昨日 J < 10 且今日 J > 昨日 J（超卖拐头）；DEV5 不参与闸门（用户指令 2026-12-03） */
 function osGateJudge(r) {
   var ind = (r && r.ok && r.ind) ? r.ind : null;
-  var dev = (ind && ind.dev != null && isFinite(ind.dev)) ? ind.dev : null;
   var kl = (ind && Array.isArray(ind.klines)) ? ind.klines : null;
-  var j1 = null, j2 = null;
+  var j1 = null, j2 = null;   /* j1 = 今日 J（末根）, j2 = 昨日 J（倒数第二根） */
   if (kl && kl.length >= KDJ_RULE.minBars) {
     var J = kdjSeries(kl).J;
-    if (J && J.length >= OS_GATE_RULE.jNegDays && isFinite(J[J.length - 1]) && isFinite(J[J.length - 2])) {
+    if (J && J.length >= 2 && isFinite(J[J.length - 1]) && isFinite(J[J.length - 2])) {
       j1 = J[J.length - 1]; j2 = J[J.length - 2];
     }
   }
-  var na = (dev == null || j1 == null || j2 == null);
-  return { ok: !na && dev < OS_GATE_RULE.devMax && j1 < 0 && j2 < 0, na: na, dev: dev, j1: j1, j2: j2 };
+  var na = (j1 == null || j2 == null);
+  return { ok: !na && j2 < OS_GATE_RULE.jPrevMax && j1 > j2, na: na, j1: j1, j2: j2 };
 }
 /* 板块全景双按钮（osGate=板块成分股清单 / osGateS=选阶段清单，两视图可同时在 DOM）共用 toggle
    ★ §403「两个闸门独立」：开 🩸 自动关 🎯（互斥，永不同时过滤） */
@@ -29603,7 +29805,7 @@ function watchBatchBody() {
   var arr = WATCH.results.slice();
   wlEntryMapBuild();                          /* ★ 2026-10-01：先建 code→entry 映射（本行渲染与 wlpnl 排序共用），再排序 */
   /* ★ §398 闸门：只留四条全过；未判定（含分析失败行）隐藏并计数 —— 统计在 wlGateStatHtml，空态在此披露
-     ★ §403 第二闸门「🩸 超跌股」：同款过滤（DEV5 < −8% ∧ J 连续 2 天 < 0），与🎯闸门互斥独立（开一自动关另） */
+     ★ §403 第二闸门「🩸 超跌股」：同款过滤（昨日 J < 10 ∧ 今日 J > 昨日 J；DEV5 已去掉），与🎯闸门互斥独立（开一自动关另） */
   var gatePend = 0, osPendW = 0;
   if (WATCH.gateOn) {
     arr = arr.filter(function (r) {
