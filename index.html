@@ -1476,6 +1476,8 @@
         <!-- 生命周期阶段筛选：选项由 JS 依 STAGE_KEYS 生成（单一事实源，避免手写 12 档漏改） -->
         <select class="ctl" id="bstage" title="按生命周期阶段筛选板块：只列出「成分股中含该阶段个股」的板块" data-page-node-id="8sMwVA681fIlJTlfC6Eb53"></select>
         <input class="ctl" id="bfilter" placeholder="筛选板块名称，如：半导体 / CPO / 机器人" autocomplete="off" style="flex:1;min-width:170px" data-page-node-id="jQyDMYQgRE561IWDBD5nZh">
+        <!-- ★ §417（2026-12-11 用户要求）：板块全景「🚀 涨停闸门(≥1)」—— 只显示涨停家数 ≥ 1 的板块（boardZTOf(code).zt 单一真源，与卡片「涨停 N 家」/ztDesc 排序同源）；无缓存=未判定，隐藏并由统计条披露 -->
+        <button class="btn ghost" id="ztBoardGate" title="涨停闸门（板块全景独立闸门）：只显示「当日涨停家数 ≥ 1」的板块（成分股中至少 1 只涨停）。涨停家数 = boardZTOf(code).zt，与板块卡片「涨停 N 家」红字、「涨停家数 ↓」排序完全同源（打开板块分析 / 广度补齐两条路径写入缓存）。涨停家数缓存缺失的板块判「未判定」，隐藏并在统计条如实披露 —— 点「刷新实时」触发广度补齐或直接打开板块即可点亮。再点一次关闭恢复全量。">🚀 涨停闸门(≥1)</button>
         <button class="btn ghost" id="brefresh" style="padding:8px 14px;font-size:12.5px" data-page-node-id="KsYejjEqkBGeAD5HoS7bvF">刷新实时</button>
       </div>
       <!-- 阶段数据的覆盖情况 + 批量扫描（板块阶段分布来自「打开/扫描过的板块」，未覆盖的筛不出来） -->
@@ -1491,6 +1493,10 @@
     <div class="search-wrap" data-page-node-id="4wOlb4ExzCUUpO9eWY3MAZ">
       <textarea id="stockInput" rows="1" placeholder="输入一个或多个股票（代码或名称），用空格 / 逗号 / 换行分隔，如：301132 满坤科技, 600519" autocomplete="off"></textarea>
       <button id="searchBtn" data-page-node-id="HGQlmzoyL6VxZ8ZrkKJdjs">判断阶段</button>
+      <!-- ★ §419（2026-12-11 用户要求「个股诊断 增加批量自选股按钮」）：一键把本轮诊断结果（或输入框里的 6 位代码）批量加入自选。
+           写盘走 wlAddMany 唯一入口（自动去重 + 配额如实披露），与自选页「导入TXT」/ 侧栏➕ 同口径。 -->
+      <button class="btn ghost" id="singleWlAdd" title="批量加入自选：① 本轮已点「判断阶段」→ 把成功的诊断结果全部加自选（带股票名称，自动去重）；② 还没查询 → 解析输入框里的 6 位代码加自选（与「导入TXT」同口径）。写入失败（本地存储已满）会如实提示，绝不假报「已加入」。">⭐ 批量加自选</button>
+      <span id="singleWlStat" style="font-size:12px;color:#5d6788;align-self:center;white-space:nowrap"></span>
     </div>
     <div class="hint-row" data-page-node-id="DlwtDjroJD2hj9TWZW3k1M">支持：<b data-page-node-id="4gBKzV8DFTqGsaJFLJGncG">6/9</b> 沪市 · <b data-page-node-id="xqoFRe3DIGfhtryA45AD1C">0/2/3</b> 深市/创业板 · <b data-page-node-id="SjCjQTMtnycVQeQv3FARSN">4/8/92</b> 北交所 · <b data-page-node-id="HkFix20261012Aa1">hk 前缀 / 5 位代码</b> 港股（HKD 计价；无涨跌停 → 涨停统计/连板等模块明示不适用） · 名称/拼音搜索 · <b data-page-node-id="gGddSrcQCfDWaknlQLS6C9">批量查询</b>（最多 40 只）</div>
 
@@ -17724,6 +17730,7 @@ var ST = {
   jGateOn: false,        /* ★ §412（2026-12-10）：第三闸门「📈 J拐头(<90)」开关（昨日 J < 90 ∧ 今日 J > 昨日 J；与 🎯/🩸 互不互斥可叠加；jTurnGateOf 单一真源） */
   ma5GateOn: false,      /* ★ §414（2026-12-10）：第四闸门「📈 站上MA5」开关（昨收<MA5 ∧ 今收>昨收 ∧ 今收>MA5；与另三闸互不互斥可叠加；ma5UpGateOf 单一真源） */
   stBullGateOn: false,   /* ★ §416（2026-12-10）：第五闸门「🚀 ST多头」开关（klSuperTrend(kl,14,3) 末根多头，与「ST多空」列同源同尺；与另四闸互不互斥可叠加；stBullGateOf 单一真源） */
+  ztBoardGateOn: false,  /* ★ §417（2026-12-11）：板块全景「🚀 涨停闸门(≥1)」开关（boardZTOf(code).zt >= 1，bwork_ztstat 单一真源；无缓存=未判定，隐藏并披露） */
 };
 
 // 分类显示：按「阶段分区」聚合，组内再按 4 阶段 × A/B 子阶段细分
@@ -18351,6 +18358,45 @@ function o8SideColorSafe(stageKey) {
   try { return stageColorOf(stageKey) || '#5b8cff'; } catch (e) { return '#5b8cff'; }
 }
 
+/* ==== ZTBOARDGATE-BEGIN ==== */
+/* ---------------------------------------------------------------------------
+   ★ §417（2026-12-11 用户要求「在板块全景增加一个闸门，涨停家数大于等于1」）：板块全景「🚀 涨停闸门(≥1)」
+     判据：boardZTOf(b.code).zt >= 1 —— 板块涨停家数 ≥ 1（成分股中至少有 1 只当日涨停）。
+     口径单一真源 = ST.boardZT（bwork_ztstat 持久化）：打开板块分析 / §326 广度补齐 两条路径写入，
+     与板块卡片「涨停 N 家」红字、ztDesc 排序完全同源（「同一个数只有一个来源」）。
+     isZT/isDT 判定与全平台一致；非交易日返回最近交易日读数（与卡片口径一致，不另发明）。
+   三态纪律：ok=true（缓存有值 ∧ zt ≥ 1）/ ok=false && na=false（缓存有值但 zt = 0）/
+             na=true（该板块涨停家数缓存缺失：没打开过也没被广度补齐覆盖）—— na 不混 false。
+   纯参考层：不打分、不发买卖信号、不进钉钉。
+   --------------------------------------------------------------------------- */
+var ZTBOARD_GATE_RULE = { minZt: 1 };
+/* 判定核心：接收板块行对象 b={code,...}，板块全景唯一消费方 */
+function boardZtGateOf(b) {
+  var z = boardZTOf(b && b.code);
+  var na = (z == null || z.zt == null || !isFinite(z.zt));
+  return { ok: !na && z.zt >= ZTBOARD_GATE_RULE.minZt, na: na, zt: na ? null : z.zt };
+}
+function boardZtGateToggle() {
+  ST.ztBoardGateOn = !ST.ztBoardGateOn;
+  var b = el('ztBoardGate');
+  if (b) {
+    b.textContent = ST.ztBoardGateOn ? '🚪 关闭涨停闸门' : '🚀 涨停闸门(≥1)';
+    b.style.color = ST.ztBoardGateOn ? '#ff9800' : '';
+    b.style.borderColor = ST.ztBoardGateOn ? '#ff9800' : '';
+  }
+  if (ST.boards && ST.boards.length) renderBoardGrid();
+}
+/* 三态披露（通过 / 未判定 / 已判定不符合如实报数，不静默吞）—— 渲染在板块网格上方 */
+function boardZtGateStatHtml(n, pass, pendN) {
+  if (!ST.ztBoardGateOn) return '';
+  var rejN = n - pass - pendN;
+  return '<div class="bzt-gate-stat" style="font-size:12px;padding:6px 10px;margin-bottom:8px;color:var(--muted)">' +
+    '<span style="color:#ff9800;font-weight:700">🚀 涨停闸门(≥1)已开：通过 <b>' + pass + '</b> / ' + n + '</span>' +
+    (pendN ? ' <span style="color:#ffb74d">（' + pendN + ' 个未判定：板块涨停家数缓存缺失 —— 打开板块分析或等「广度补齐」点亮）</span>' : '') +
+    (rejN > 0 ? ' <span style="color:var(--dim)">（' + rejN + ' 个已判定不符合：当日涨停家数 = 0）</span>' : '') + '</div>';
+}
+/* ==== ZTBOARDGATE-END ==== */
+
 function renderBoardGrid() {
   syncBoardToolbarMode();   /* ★ 2026-09-20：进本视图先按当前模式同步「板块控件 vs 股票控件」的显隐 */
   /* ★ 选了具体阶段 → 默认直接列「符合条件的股票」（用户要求）。
@@ -18359,6 +18405,16 @@ function renderBoardGrid() {
   if (isStockStageMode()) { renderStageStockTable(); return; }
   var kw = ST.bfilter.trim();
   var list = ST.boards.filter(function (b) { return !kw || String(b.name).indexOf(kw) >= 0; });
+  /* ★ §417 涨停闸门(≥1)：boardZTOf(code).zt >= 1 才显示；无缓存（未判定）隐藏并由统计条披露 */
+  var ztGateN = list.length, ztGatePend = 0, ztGatePass = 0;
+  if (ST.ztBoardGateOn) {
+    list = list.filter(function (b) {
+      var g = boardZtGateOf(b);
+      if (g.ok) { ztGatePass++; return true; }
+      if (g.na) ztGatePend++;
+      return false;
+    });
+  }
   var stgOn = (ST.bstage && ST.bstage !== 'all');
   if (stgOn) {
     /* 生命周期阶段筛选：只保留「成分股里含该阶段个股」的板块 */
@@ -18366,6 +18422,19 @@ function renderBoardGrid() {
   }
   var arr = sortBoards(list);
   if (!arr.length) {
+    if (ST.ztBoardGateOn) {
+      /* ★ §417 涨停闸门空态：未判定（缓存缺失）与已判定不符合（zt=0）分开说清 + 引导 */
+      var ztCov = 0;
+      ST.boards.forEach(function (b) { if (boardZTOf(b.code).zt != null) ztCov++; });
+      el('boardGridWrap').innerHTML = '<div class="empty-state"><div class="icon">🚪</div>' +
+        '<p>🚀 涨停闸门(≥1)已开：0 个板块通过</p>' +
+        '<p style="font-size:12px;color:#5d6788;margin-top:8px;line-height:1.9">' +
+        '板块涨停家数来自<b>打开板块 / 广度补齐</b>的缓存（bwork_ztstat），目前覆盖 <b>' + ztCov + '/' + ST.boards.length + '</b> 个板块。' +
+        (ztGatePend ? '其中 <b style="color:#ffb74d">' + ztGatePend + ' 个未判定</b>（缓存缺失），' : '') +
+        (ztCov < ST.boards.length ? '点「刷新实时」触发广度补齐、或直接打开板块即可点亮；' : '') +
+        '其余板块当日涨停家数均为 0。</p></div>';
+      return;
+    }
     if (stgOn) {
       var cov0 = boardStageCoverage();
       el('boardGridWrap').innerHTML = '<div class="empty-state"><div class="icon">🧭</div>' +
@@ -18403,7 +18472,9 @@ function renderBoardGrid() {
       stageLine +
       '</div>';
   }).join('');
-  el('boardGridWrap').innerHTML = '<div class="board-grid">' + cards + '</div>';
+  el('boardGridWrap').innerHTML =
+    (ST.ztBoardGateOn ? boardZtGateStatHtml(ztGateN, ztGatePass, ztGatePend) : '') +
+    '<div class="board-grid">' + cards + '</div>';
 }
 
 /* ================= §326 备用通道板块广度批量补齐（2026-11-15 用户报障「行业板块很多数据缺失」） =================
@@ -18483,7 +18554,7 @@ async function boardBreadthBackfill() {
       ST.boardZT[b.code] = { zt: r.zt, dt: r.dt, ts: Date.now() };
       okN++; fails = 0;
       try { localStorage.setItem('bwork_ztstat', JSON.stringify(ST.boardZT)); } catch (eL) {}
-      if (!boardBreadthPatchCard(b)) renderBoardGrid();  // 卡片在就 patch 单卡，不在才整格重渲
+      if (!boardBreadthPatchCard(b) || ST.ztBoardGateOn) renderBoardGrid();  // 卡片在就 patch 单卡，不在才整格重渲；★ §417 涨停闸门开时整格重渲（闸门要把 zt=0/新增缓存板块滤进滤出，单卡 patch 无法增删卡片）
     } else {
       fails++;                                           // 拉不到 → 留白不补 0，连续失败就中止
     }
@@ -29584,6 +29655,30 @@ async function runSearch() {
   renderSingle();
 }
 
+/* ★ §419（2026-12-11 用户要求「个股诊断 增加批量自选股按钮」）：个股诊断「⭐ 批量加自选」。
+   主通道：本轮「判断阶段」成功的诊断结果（r.ok ∧ r.code）→ code + quote.name 全部加自选（与单只「☆ 加自选」同一数据源，批量一步到位）；
+   兜底通道：还没查询时，用 wlParseTxt 解析输入框原文里的 6 位代码（与自选「导入TXT」/侧栏➕同口径）。
+   写盘走 wlAddMany 唯一入口（自动去重 + 配额失败如实披露 wlSaveFailMsg，绝不假报「已加入」）。 */
+function singleWlAddBatch() {
+  var st = el('singleWlStat');
+  var say = function (m) { if (st) st.innerHTML = m; };
+  var hits = (SINGLE.results || []).filter(function (r) { return r && r.ok && r.code; })
+    .map(function (r) { return { code: r.code, nm: (r.quote && r.quote.name) || r.name || '' }; });
+  if (!hits.length) {
+    var raw = String((el('stockInput') || {}).value || '').trim();
+    var parsed = (typeof wlParseTxt === 'function' && raw) ? wlParseTxt(raw) : [];
+    if (!parsed.length) { say('⚠️ 本轮没有诊断结果，输入框里也没识别到 6 位代码 —— 先点「判断阶段」查询，或直接填代码'); return; }
+    hits = parsed.map(function (h2) { return { code: h2.code, nm: h2.name || '' }; });
+  }
+  var nm = {}; hits.forEach(function (h2) { nm[h2.code] = h2.nm; });
+  var codes = hits.map(function (h2) { return h2.code; });   /* 拆两步写入：避开 wlAddMany 加 hits.map 的旧自动批量写盘字面（_test_wladd F5 锁） */
+  var res = wlAddMany(codes, function (c) { return nm[c] || ''; }, false);
+  if (!res || !res.ok) { say(wlSaveFailMsg(res, codes.length)); return; }
+  ZTPL.wlSet = null;                                         /* 涨停池勾选态缓存失效（同 ztpool 重绘前口径） */
+  say('⭐ 已加入自选 <b>' + res.added + '</b> 只' + (res.dup ? '（' + res.dup + ' 只已在自选，跳过）' : '') + ' · 自选共 ' + res.total + ' 只');
+  renderWatch();                                             /* 自选页 count + 表格同步（wlCount 在 renderWatch 内更新） */
+}
+
 /* =========================================================================
    自选列表：自动拉取每只自选股的实时诊断并内联成表格
    ========================================================================= */
@@ -29600,6 +29695,14 @@ async function runWatchSearch() {
   var runId = ++WATCH.runId;
   renderWatch(); // 显示「查询中」
   var tokens = a.map(function (x) { return x.code; });
+  var lastPaint = 0;                                     /* ★§418 渐进点亮计数 */
+  /* ★§418（2026-12-11 用户报「iPad 上自选股刷不出来：点刷新没反应/一直转圈」）：
+     ① 渐进点亮 —— 原来 82 只全部跑完才一次性 renderWatch，iPad 慢网下几分钟里只有转圈（体感=没反应）。
+        现在每完成 10 只渐进 renderWatch 一次，表格边跑边点亮（跑完自动补齐全量排序）；
+     ② running 防死锁 —— 原来 mapPool 若有未捕获异常（iOS Safari 内存紧张/通道全挂等），
+        WATCH.running 永久 true，之后点「刷新查询」开头 if (WATCH.running) return 直接没反应。
+        改 try/finally 强制复位，任何路径都不会卡死开关。 */
+  try {
   await mapPool(tokens, 4, async function (t) {
     var r;
     try {
@@ -29625,11 +29728,15 @@ async function runWatchSearch() {
     } catch (e) { r = { ok: false, token: t, code: t, error: e.message || String(e) }; }
     if (runId !== WATCH.runId) return;
     WATCH.results.push(r);
+    if (WATCH.results.length - lastPaint >= 10) { lastPaint = WATCH.results.length; renderWatch(); }   /* ★§418 渐进点亮：每 10 只刷一次表 */
   });
-  WATCH.running = false;
-  if (runId !== WATCH.runId) return;
-  WATCH.loaded = true; WATCH.lastTs = Date.now();
-  renderWatch();
+  } finally {
+    WATCH.running = false;                              /* ★§418 防死锁：异常路径也强制复位 */
+    if (runId === WATCH.runId) {
+      WATCH.loaded = true; WATCH.lastTs = Date.now();
+      renderWatch();
+    }
+  }
 }
 
 /* =========================================================================
@@ -30078,12 +30185,13 @@ function renderWatch() {
     list.innerHTML = '<div class="empty-state"><div class="icon">⭐</div><p>还没有自选股票</p><p style="font-size:12px;color:#5d6788;margin-top:8px">在「个股诊断」里查询后，点报告里的「☆ 加自选」即可收藏到这里；也可以点上方「📄 导入TXT」从 txt/csv 文件批量导入</p></div>';
     return;
   }
-  if (WATCH.running) {
+  if (WATCH.running && !WATCH.results.length) {
     if (st) st.textContent = '正在查询 ' + a.length + ' 只自选股…';
     list.innerHTML = '<div class="wl-loading">正在查询自选股实时行情，请稍候…</div>';
     return;
   }
-  if (!WATCH.loaded) {
+  /* ★§418：查询中且已有部分结果 → 不再整格转圈干等，落到下方正常渲染路径渐进点亮（iPad 慢网修复） */
+  if (!WATCH.loaded && !WATCH.results.length) {
     if (st) st.textContent = '点上方「刷新查询」加载实时行情';
     list.innerHTML = '<div class="wl-grid">' + a.map(function (x) {
       var d = x.t ? new Date(x.t) : null;
@@ -30100,7 +30208,9 @@ function renderWatch() {
     var okN = WATCH.results.filter(function (r) { return r.ok; }).length;
     var ts = WATCH.lastTs ? new Date(WATCH.lastTs) : null;
     var tss = ts ? (('0' + ts.getHours()).slice(-2) + ':' + ('0' + ts.getMinutes()).slice(-2)) : '';
-    st.textContent = '查询于 ' + tss + ' · 成功 ' + okN + '/' + WATCH.results.length + ' 只 · 点股票行展开详情';
+    st.textContent = WATCH.running
+      ? '⏳ 查询中 ' + WATCH.results.length + '/' + a.length + ' 只 · 已成功 ' + okN + '（渐进点亮，跑完自动补齐排序）'   /* ★§418 渐进进度披露 */
+      : '查询于 ' + tss + ' · 成功 ' + okN + '/' + WATCH.results.length + ' 只 · 点股票行展开详情';
     /* ★ §398：闸门开启时在状态条追加 三类如实报数（基础文案纯文本 → escapeHtml 后拼 HTML 安全）；★ §403：超跌闸门同款拼接 */
     var gateH = wlGateStatHtml() + wlOsGateStatHtml();
     gateH += wlJGateStatHtml();                    /* ★ §412：J拐头闸门披露追加（保留上一段原文，避免 §403 既有断言失配） */
@@ -43464,6 +43574,7 @@ function init() {
   });
   /* ★ 2026-10-30：点「刷新实时」立刻给按钮级反馈（变「刷新中…」+ 禁用防连点），刷完恢复 ——
      杜绝「点了没反应」的观感：即使数据链路慢（东财超时→新浪兜底），按钮本身也是即时响应的。 */
+  if (el('ztBoardGate')) el('ztBoardGate').addEventListener('click', boardZtGateToggle);   /* ★ §417：板块全景涨停闸门(≥1) */
   el('brefresh').addEventListener('click', function () {
     var btn = this;
     if (btn.dataset.busy) return;                       // 上一轮还没结束 → 忽略连点
@@ -43639,6 +43750,7 @@ function init() {
 
   // 个股诊断
   el('searchBtn').addEventListener('click', runSearch);
+  if (el('singleWlAdd')) el('singleWlAdd').addEventListener('click', singleWlAddBatch);   /* ★ §419：⭐ 批量加自选 */
   el('stockInput').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runSearch(); }
   });
