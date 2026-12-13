@@ -1517,10 +1517,13 @@
       <button class="btn" id="wlQueryAll" data-page-node-id="9Nd3vd3cFUzVo29Esymq5q">刷新查询</button>
       <!-- ★ 2026-10-30：自选 txt/csv 文件导入（用户要求）。隐藏 file input 由按钮触发；
            解析口径见 wlParseTxt（6 位代码 + 可选名称，自动剥 sh/sz 前缀与 .SH 后缀）。 -->
-      <button class="btn ghost" id="wlTxtImport" title="从 txt/csv 文件批量导入自选：每行一条，支持「600519 贵州茅台」「sh600519」「600519.SH」「000001,平安银行」等写法；自动去重，已在自选里的跳过。支持 UTF-8 / GBK(ANSI) 中文编码自动识别">📄 导入TXT</button>
-      <!-- ★ §413（2026-12-10 手机端修复）：① accept 加 text/* 与 */* 兜底（安卓/微信 WebView 常把 .txt 报成 application/octet-stream，严格 accept 会灰掉文件）；
-           ② 不用 display:none —— 移动端 WebView 对隐藏 input 调 .click() 常不弹选择器；改为 1px 透明 + pointer-events:none 视觉隐藏，仍可被 JS .click() 可靠唤起。 -->
-      <input type="file" id="wlTxtFile" accept=".txt,.csv,.lst,text/plain,text/*,*/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;border:0;padding:0">
+      <!-- ★ §433（2026-12-13 鸿蒙 4.0 修复）：原生 file input 透明叠在按钮上 —— 手指点到的是 input 本体（真实用户手势），
+           不再只靠 JS .click() 唤选择器（鸿蒙 WebView 常吞掉隐藏 input 的脚本点击）；accept 留空，
+           避免 ArkWeb 把 .txt/.csv/.lst + text/* + */* 混合值解析成空过滤导致 .txt 选不中。 -->
+      <span style="position:relative;display:inline-flex">
+        <button type="button" class="btn ghost" id="wlTxtImport" title="从 txt/csv 文件批量导入自选：每行一条，支持「600519 贵州茅台」「sh600519」「600519.SH」「000001,平安银行」等写法；自动去重。支持 UTF-8 / GBK(ANSI) 自动识别。若点按钮没弹文件选择器，说明当前浏览器不支持文件选择，请用系统浏览器打开本页">📄 导入TXT</button>
+        <input type="file" id="wlTxtFile" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0">
+      </span>
       <button class="btn ghost" id="wlClear" data-page-node-id="toSnFRwcO0TrAfV1ZmzBv7">清空自选</button>
       <!-- ★ §398（2026-11-28）：自选工作区选股闸门 —— 与涨停池 §397 同一套四条复合条件（同尺同源） -->
       <button class="btn ghost" id="wlGate" title="选股闸门（四条全过才显示，与涨停池闸门同尺同源）：① SuperTrend 多头 ② MA20 > MA60 ③ 当日换手率 > 7%（「换手」列同尺 ind.turnover）④ 当日成交额 > 5亿（实时报价 quote.amount 万元口径 ×1e4 转元）。开启后只显示四条全过的股票；未判定（未查询 / 分析失败 / 缺实时快照 / 日K不足 60 根）的行隐藏并在状态条如实披露数量 —— 先点「刷新查询」再开闸最准。再点一次关闭恢复全量。">🎯 选股闸门</button>
@@ -46370,31 +46373,34 @@ function init() {
   if (_wlZtCb) _wlZtCb.addEventListener('change', function () { wlSyncSetOn(!!_wlZtCb.checked); });
   wlSyncBoot();
 
-  /* ★ 2026-10-30：自选 txt/csv 文件导入（用户要求）。
-     链路：按钮 → 隐藏 file input → FileReader(utf-8) → wlParseTxt → wlAddMany（唯一写盘入口）。
-     导入后：重置 WATCH 行情缓存（下次「刷新查询」全量重拉）+ renderWatch + 状态条如实汇报
-     （写盘失败走 wlSaveFailMsg 话术，绝不给「已加入」的错觉 —— §2026-10-01 纪律）。 */
+  /* ★ §433（2026-12-13 鸿蒙 4.0）：自选 txt/csv 导入链路。
+     链路：手指点「导入TXT」按钮区的原生 input（真实用户手势）→ change/input → FileReader → wlDecodeTxtBuf → wlParseTxt → wlAddMany（唯一写盘入口）。
+     §413 的按钮 JS .click() 保留为兜底（桌面探针 / 输入层未覆盖时），鸿蒙上真正靠原生 input 自身被点击。
+     每一步都往 wlStatus 写可见回执：点按钮 / 选到文件 / 解码字符数 / 落盘结果 —— 让「打不开 / 选不到 / 读不了 / 解析不到」当场可区分。
+     导入后仍重置 WATCH 行情缓存 + renderWatch + 如实汇报写盘（§2026-10-01 纪律）。 */
   var _wlTxtBtn = el('wlTxtImport'), _wlTxtFile = el('wlTxtFile');
   if (_wlTxtBtn && _wlTxtFile) {
-    /* ★ §413（2026-12-10 手机端修复）：按钮点击唤起文件选择器 —— 多通道兜底
-       ① 移动端 WebView 对 value='' 后再 .click() 偶发不弹 → 先 click 再清空（清空只影响「同文件二次选择能否再触发」，不影响本次）；
-       ② 直接把 input 叠在按钮上的点击也透传（pointer-events:none 由按钮统一代理）。 */
+    function _wlTxtStatus(msg) { var s = el('wlStatus'); if (s) s.textContent = msg; }
     _wlTxtBtn.addEventListener('click', function () {
-      try { _wlTxtFile.click(); } catch (eC) { var st0 = el('wlStatus'); if (st0) st0.textContent = '⚠️ 当前浏览器不支持文件选择，请换用系统浏览器'; }
+      _wlTxtStatus('📂 已点「导入TXT」：请在系统文件选择器中选 .txt / .csv；若没弹窗，请用系统浏览器打开本页');
+      try { _wlTxtFile.click(); } catch (eC) { _wlTxtStatus('⚠️ 当前浏览器不支持文件选择，请换用系统浏览器'); }
       setTimeout(function () { try { _wlTxtFile.value = ''; } catch (e1) {} }, 800);   /* 延迟清空，先让本次 change 完整拿到 f */
     });
     var _wlTxtLast = { name: '', size: -1, at: 0 };      /* change + input 双事件去重（同一次选择只处理一次） */
     function _wlTxtImport(f) {
-      if (!f) return;
+      if (!f) { _wlTxtStatus('⚠️ 没拿到文件（文件选择器返回空），请用系统浏览器打开本页重试'); return; }
       var now = Date.now();
       if (_wlTxtLast.name === f.name && _wlTxtLast.size === f.size && now - _wlTxtLast.at < 2500) return;
       _wlTxtLast = { name: f.name, size: f.size, at: now };
       var st = el('wlStatus');
+      var ftype = f.type || '(空MIME)';
+      _wlTxtStatus('📄 已选文件：' + f.name + '（' + ftype + ' · ' + f.size + 'B），正在读取…');
+      if (typeof FileReader === 'undefined') { _wlTxtStatus('⚠️ 当前浏览器不支持 FileReader，请用系统浏览器打开本页'); return; }
       var rd = new FileReader();
       rd.onload = function () {
-        var text = wlDecodeTxtBuf(rd.result);            /* ★ §413：UTF-8/GBK 自适应，替代旧 readAsText(f,'utf-8') */
+        var text = (typeof rd.result === 'string') ? rd.result : wlDecodeTxtBuf(rd.result);  /* 非 ArrayBuffer 结果直接当文本，不再抛错 */
         var list = wlParseTxt(text);
-        if (!list.length) { if (st) st.innerHTML = '⚠️ 文件里没找到 6 位股票代码（' + escapeHtml(f.name) + '，已按 UTF-8 / GBK 两种编码尝试）'; return; }
+        if (!list.length) { if (st) st.innerHTML = '⚠️ 文件里没找到 6 位股票代码（' + escapeHtml(f.name) + ' / ' + escapeHtml(ftype) + ' / ' + f.size + 'B，解码 ' + text.length + ' 字符，已按 UTF-8 / GBK 尝试）'; return; }
         var nameOf = {}; list.forEach(function (x) { if (x.name) nameOf[x.code] = x.name; });
         var r = wlAddMany(list.map(function (x) { return x.code; }), function (c) { return nameOf[c] || c; }, false);
         WATCH.loaded = false; WATCH.results = [];      /* 让「刷新查询」按新名单全量重拉 */
@@ -46404,7 +46410,7 @@ function init() {
           else st.innerHTML = '📄 导入完成：新增 <b>' + r.added + '</b> 只' + (r.dup ? '（跳过已在自选 ' + r.dup + ' 只）' : '') + '，现自选 ' + r.total + ' 只 · 点「刷新查询」加载行情';
         }
       };
-      rd.onerror = function () { if (st) st.textContent = '⚠️ 文件读取失败，请重试'; };
+      rd.onerror = function () { _wlTxtStatus('⚠️ 文件读取失败（' + f.name + ' / ' + ftype + '），请重试或换系统浏览器'); };
       try { rd.readAsArrayBuffer(f); } catch (eR) { rd.onerror(); }
     }
     _wlTxtFile.addEventListener('change', function () {
