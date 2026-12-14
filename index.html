@@ -1397,6 +1397,111 @@
   #view-cat th{background:#0a0f1e;color:var(--muted);font-weight:600;text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
   #view-cat td{padding:6px 9px;border-bottom:1px solid #1a2440;vertical-align:middle}
   #view-cat tr:hover td{background:#ffffff05}
+  /* ==== §438 主线雷达（rd 前缀，2026-12-14）==== */
+  .rdhead{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin:6px 0 4px}
+  .rdhead .rd-date{font-size:21px;font-weight:800}
+  .rdhead .rd-date i{font-style:normal;font-size:12px;color:var(--dim);font-weight:400;margin-left:4px}
+  .rdhead .rd-sub{width:100%;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .rdhead .rd-nav{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .rdhead select.rd-daysel{background:#0a0f1e;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:12px}
+  .rdstrip{display:flex;align-items:stretch;gap:6px;margin:10px 0 14px;flex-wrap:wrap}
+  .rdstop{flex:1;min-width:112px;border:1px solid var(--line);border-radius:9px;background:#0a0f1e;padding:8px 11px;cursor:pointer}
+  .rdstop:hover{border-color:#2b3a55}
+  .rdstop.on{border-color:#2dd4bf88;background:#2dd4bf14}
+  .rdstop .rd-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2dd4bf;margin-right:5px;vertical-align:1px}
+  .rdstop .rd-d{font-size:11px;color:var(--muted)} .rdstop .rd-d i{font-style:normal;color:var(--dim);font-size:10px;margin-left:3px}
+  .rdstop .rd-t{font-size:12.5px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rd-arr{display:flex;align-items:center;color:var(--dim);padding:0 1px}
+  .rd-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .rd-tab.on{border-color:#2dd4bf88;color:#7de8db;background:#2dd4bf18}
+  .rd-cardsec{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;background:#0e1626}
+  .rd-cardsec h3{font-size:14px;margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rd-cardsec h3 .tag{font-size:10px;font-weight:400;color:#0b1020;background:#2dd4bf;border-radius:4px;padding:1px 7px}
+  .rd-cardsec .desc{color:var(--muted);font-size:11.5px;margin-bottom:8px;line-height:1.7}
+  .rd-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .rd-toolbar input{background:#0a0f1e;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12px;width:170px}
+  .rd-toolbar select{background:#0a0f1e;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:12px}
+  .rd-legend{display:flex;gap:14px;font-size:10.5px;color:var(--muted);margin:2px 0 8px;flex-wrap:wrap}
+  .rd-legend i{display:inline-block;width:20px;height:12px;border-radius:3px;margin-right:4px;vertical-align:middle}
+  .rd-scroll{overflow-x:auto}
+  #rdBody table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}
+  #rdBody th{background:#0a0f1e;color:var(--muted);font-weight:600;text-align:center;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}
+  #rdBody th.rd-thday{min-width:64px}
+  #rdBody th.on{color:#7de8db}
+  #rdBody td{padding:5px 6px;border-bottom:1px solid #1a2440;text-align:center}
+  #rdBody td.rd-theme{text-align:left;cursor:pointer;font-weight:700;white-space:nowrap}
+  #rdBody td.rd-theme:hover{color:#7de8db}
+  #rdBody td.rd-theme .tr{font-style:normal;color:var(--dim);font-size:10px;margin-left:5px}
+  #rdBody td.rd-days{text-align:right;color:var(--muted);font-size:11px;white-space:nowrap}
+  .rd-rk b{display:inline-block;min-width:40px;padding:3px 0;border-radius:5px;font-size:11.5px;cursor:default}
+  .rd-rk.r1 b{background:#0f766e;color:#d9fff9;font-weight:800}
+  .rd-rk.r2 b{background:#0f766e77;color:#c9f7ef}
+  .rd-rk.r3 b{background:#0f766e3d;color:#9fe8dd}
+  .rd-rk.dim b{background:#8892b012;color:#4a5878;min-width:18px}
+  .rd-none{color:#2c3854}
+  .rd-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:12px}
+  .rd-card{border:1px solid var(--line);border-radius:11px;background:#0a0f1e;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+  .rd-card .hd{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .rd-card .no{font-size:12px;color:var(--dim);font-weight:800}
+  .rd-card .nm{font-size:14.5px;font-weight:800;cursor:pointer}
+  .rd-card .nm:hover{color:#7de8db}
+  .rd-card .bk{font-size:10px;color:var(--dim)}
+  .rd-card .pct{font-size:21px;font-weight:800;margin-left:auto}
+  .rd-pill{font-size:10px;padding:1px 7px;border-radius:9px;border:1px solid transparent;white-space:nowrap}
+  .rd-pill.qf{background:#ff9f4322;color:#ff9f43;border-color:#ff9f4355}
+  .rd-pill.jq{background:#26c28122;color:#7de8b8;border-color:#26c28155}
+  .rd-tag{font-size:10px;color:var(--dim);border:1px solid var(--line);border-radius:9px;padding:1px 7px;white-space:nowrap}
+  .rd-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;margin:9px 0 4px}
+  .rd-grid .k{font-size:10.5px;color:var(--muted)}
+  .rd-grid .v{font-size:15px;font-weight:800;margin-top:1px}
+  .rd-grid .v small{font-size:10.5px;font-weight:400;margin-left:3px}
+  .rd-roles{border-top:1px dashed #1a2440;padding-top:7px;font-size:12px;line-height:2;margin-top:5px}
+  .rd-roles .lb{display:inline-block;width:36px;color:var(--dim);font-size:10.5px}
+  .rd-roles .rn{cursor:pointer}
+  .rd-roles .rn:hover{color:#7de8db}
+  .rd-evi{background:#111a2e;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11.5px;color:var(--muted);line-height:1.8;margin-top:7px}
+  .rd-more{color:#7de8db;font-size:11.5px;cursor:pointer;margin-top:8px;display:inline-block}
+  .rd-more:hover{text-decoration:underline}
+  .rd-calwrap{overflow-x:auto}
+  .rd-cal{width:100%;border-collapse:collapse;table-layout:fixed;min-width:640px}
+  .rd-cal th{font-size:11px;color:var(--muted);padding:6px 4px;background:transparent}
+  .rd-cal td{border:1px solid #16203a;height:78px;vertical-align:top;padding:5px 7px}
+  .rd-cal td.off{background:#0a0f1e;border-color:transparent}
+  .rd-cal td.today{border-color:#2dd4bf99;background:#2dd4bf0d}
+  .rd-cal td.hastop{cursor:pointer}
+  .rd-cal .dd{font-size:11.5px;color:var(--muted);font-weight:700}
+  .rd-cal .dd i{font-style:normal;color:var(--dim);font-size:9.5px;margin-left:3px}
+  .rd-cal .p1{font-size:10px;margin-left:6px;font-weight:700}
+  .rd-cal .t3{margin-top:4px;font-size:10.5px;line-height:1.75}
+  .rd-cal .t3 .rk{display:inline-block;min-width:15px;height:15px;line-height:15px;text-align:center;border-radius:3px;font-size:9.5px;margin-right:4px;background:#0f766e55;color:#c9f7ef}
+  .rd-cal .t3 .rk.r1{background:#0f766e;color:#d9fff9;font-weight:800}
+  .rd-cal .t3 span.tn{cursor:pointer}
+  .rd-cal .t3 span.tn:hover{color:#7de8db}
+  .rd-modal{position:fixed;left:0;right:0;top:0;bottom:0;background:#000000a8;z-index:999;display:flex;align-items:flex-start;justify-content:center;padding:38px 12px;overflow:auto}
+  .rd-mbox{background:#0d1526;border:1px solid #2b3a55;border-radius:14px;max-width:700px;width:100%;padding:18px 20px;box-shadow:0 10px 40px #000a}
+  .rd-mbox h3{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rd-mbox .x{margin-left:auto;cursor:pointer;color:var(--dim);font-size:14px;border:1px solid var(--line);border-radius:7px;padding:1px 8px}
+  .rd-mbox .x:hover{color:var(--text);border-color:#3a4c6e}
+  .rd-mstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0 4px}
+  .rd-mstats .k{font-size:10.5px;color:var(--muted)}
+  .rd-mstats .v{font-size:16px;font-weight:800;margin-top:1px}
+  .rd-mstats .v small{font-size:10.5px;font-weight:400;margin-left:2px}
+  .rd-mroles{border-top:1px solid #1a2440;margin-top:10px;padding-top:8px;font-size:12px;line-height:2}
+  .rd-mroles .lb{display:inline-block;width:40px;color:var(--dim);font-size:10.5px}
+  .rd-msec{font-size:13px;font-weight:800;margin:14px 0 6px}
+  .rd-mtable{width:100%;border-collapse:collapse;font-size:11.5px}
+  .rd-mtable th{background:#0a0f1e;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .rd-mtable td{padding:5px 8px;border-bottom:1px solid #1a2440}
+  .rd-mtable tr.hit td{background:#2dd4bf08}
+  .rd-mtable tr.clk{cursor:pointer}
+  .rd-mtable tr.clk:hover td{background:#ffffff08}
+  .rd-src{font-size:10.5px;color:var(--dim);line-height:1.9;margin-top:12px;border-top:1px dashed #1a2440;padding-top:9px}
+  .rd-hint{font-size:12px;color:var(--dim);padding:14px 4px;line-height:1.9}
+  .rd-note{font-size:11px;color:var(--dim);margin-top:8px;line-height:1.8}
+  .rd-sumline{font-size:11.5px;color:var(--muted);margin:2px 0 8px}
+  .rd-sumline b{color:#9fe8dd}
+  /* ==== §438 主线雷达 CSS 结束 ==== */
+
 
   /* ==================== ★§356 K线图「TradingView 风格画图工具」(2026-11-21) ====================
      设计约束：① 完全外挂 —— 不改 renderChart 的 SVG 主体逻辑，工具栏/绘制层运行时注入；
@@ -2075,6 +2180,28 @@
   </div>
 
   <div class="view" id="view-cat">
+    <!-- ★ §438 主线雷达（2026-12-14 用户设计稿四视图）：题材轮动地图 / 单日主线卡 / 月历回看 / 板块详情弹窗 -->
+    <div class="card" id="rdCard">
+      <div class="card-title">🛰 主线雷达 —— 题材轮动地图 / 单日主线 / 月历回看（涨停池 × 板块指数 自动聚合）
+        <span style="font-size:11.5px;font-weight:400;color:var(--dim)">口径：① 题材分组键 = 涨停池 hybk（东财行业板块名，与 §258 梯队 / midCluster 同键同尺）② 当日排名 = 题材涨停家数降序 → 最高连板降序 → 题材内涨停股成交额合计降序，前三名记「入选」③ 量价状态（本站口径）：上一交易日有数据时，涨停家数或最高连板回落 = 分歧、否则 = 加强；窗口首日 / 新入选按封板质量兜底（题材内开板家数占比 ≥60% = 分歧，否则 = 加强）④ 角色：龙头 = 最高连板（并列全列）、中军 = 其余成员成交额最大、补涨 = 其余前 2（连板高→成交额大；与 §258 catTierOf 同尺排序）⑤ 板块涨幅 / 成交额 / 成交额环比 = 东财板块指数日K（§板块全景多主机通道），环比对上一交易日。数据链：push2ex 涨停池按历史日期逐日拉取（复用 fetchPool / cleanPool / catNormRow）+ 东财板块指数日K + 行业板块榜（BK 码映射）；取不到一律留白 —，绝不编造。<b>本模块为参考层：不计分、不进四指标打分、不进钉钉推送、不发买卖信号。</b></span></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <button class="btn" id="rdLoadBtn" title="逐日拉取窗口内涨停池（push2ex getTopicZTPool，复用 §258 拉池通道），聚合出轮动地图 / 单日主线 / 月历回看">📥 拉取雷达数据</button>
+        <span style="font-size:12px;color:var(--dim)">窗口</span>
+        <button class="btn ghost rd-win on" data-w="5" title="近 5 个候选交易日（跳周末，空池日自动跳过）">近5日</button>
+        <button class="btn ghost rd-win" data-w="10" title="近 10 个候选交易日">近10日</button>
+        <button class="btn ghost rd-win" data-w="20" title="近 20 个候选交易日（请求较多，耐心等状态条）">近20日</button>
+        <span id="rdStatus" style="font-size:12px;color:var(--dim)"></span>
+      </div>
+      <div class="rd-tabs">
+        <button class="btn ghost rd-tab on" data-v="map" title="题材 × 交易日 排名热力网格：前三名着色，看主线轮动与切换">▦ 轮动地图</button>
+        <button class="btn ghost rd-tab" data-v="day" title="当日涨停家数前三的题材卡片：家数 / 高度 / 板块涨幅 / 成交额环比 / 龙头中军补涨 / 复盘依据">▤ 单日卡片</button>
+        <button class="btn ghost rd-tab" data-v="cal" title="月历视图：每日前三题材 + 榜首板块涨幅，点题材名看详情">🗓 月历回看</button>
+      </div>
+      <div id="rdStrip"></div>
+      <div id="rdBody"><div class="rd-hint">切到本页不自动跑。点「📥 拉取雷达数据」逐日取窗口内涨停池（东财 push2ex），聚合出题材轮动地图；窗口可切 近5日 / 近10日 / 近20日。板块涨幅与成交额来自东财板块指数日K（多主机通道），取不到时相关格留白 —。</div></div>
+      <div id="rdModal"></div>
+    </div>
+
     <div class="card">
       <div class="card-title">🔗 涨停催化溯源 · 跟风作战 —— 消息时间戳 → 三分类 → 五维打分 → 题材梯队 → 跟风作战
         <span style="font-size:11.5px;font-weight:400;color:var(--dim)">口径：① 消息时间早于首次封板 30 分钟以上 = <b style="color:var(--up)">真催化</b>；±30 分钟内 = <b style="color:var(--gold)">共振</b>；涨停之后才出消息 = <b style="color:var(--dim)">蹭车</b>（剔除）② 五维打分（可计量性/兑现时点/业绩弹性/稀缺性/可持续跟踪，各 0~2 分）：≥7=A 级、4~6=B 级、≤3=C 级；备注命中「澄清/减持/立案/问询/质押」→ 一票否决强制 C ③ 梯队按连板高度→首封时间→成交额排序 ④ <b>只做跟风不打板</b>：竞价低吸或分时回踩，试错仓 ≤7% ⑤ 三条死线：龙头断板 / 板块涨停家数衰减 / 澄清减持一票否决。<b>本页为参考层：不计分、不进四指标打分、不进钉钉推送、不发买卖信号</b>。消息时间戳与评分为手工录入，存本机 localStorage 按日期累积。</span></div>
@@ -49018,6 +49145,710 @@ init();
 try{ wbbHostInit(); }catch(eWHI){ }
 try{ p8Bind(); }catch(eP8){ }
 try{ catBind(); }catch(eCAT){ }
+
+/* ============================================================================
+   ★§438 (2026-12-14) 涨停催化工作区 · 主线雷达（轮动地图 / 单日卡片 / 月历回看 / 板块详情弹窗）
+   ----------------------------------------------------------------------------
+   定位（与 §258 参考层同纪律）：不计分、不进四指标打分、不进钉钉推送、不发买卖信号。
+   数据链（全部真实通道，取不到留白 —，绝不编造）：
+     ① 涨停池：push2ex getTopicZTPool 按历史日期逐日拉取（复用 fetchPool/cleanPool/catNormRow，
+        与 §258 拉池同源同尺）；池行自带 hybk（东财行业板块名，常截 4 字）为题材分组键；
+        雷达侧另存 zdp（涨幅）/fund（封单）用于详情明细表（不回写 catNormRow，零侵入 §258）。
+     ② 板块指数日K：secEmBoardKline（多主机）→ 历史每日 板块涨幅% + 成交额(亿) + 成交额环比。
+     ③ 板块名单：secBoardList()（东财行业板块榜 m:90+t:2）做 hybk 截断名 → BK 码 → 全名映射。
+   纯函数（vm 单测）：rdThemeStatsOf / rdRankOf / rdStateOf / rdStreakOf / rdRolesOf /
+     rdEvidenceOf / rdAmtHuan / rdCalOf / rdMapModelOf / rdPrevOf / rdIso / rdMMDD / rdWeekOf。
+   会话缓存：RD.kl（BK 日K 10 分钟 TTL）；本地缓存：RD_LS 按日持久化涨停池（历史日不可变）。
+   ============================================================================ */
+var RD_LS = 'bwork_radar_pool_v1';
+var RD = { win: 5, view: 'map', days: [], pools: {}, stats: {}, rank: {},
+  loaded: false, loading: false, sel: null, calY: null, calM: null,
+  byCode: {}, byName: {}, namesP: null, kl: {}, klTs: {}, q: '', sort: 'days', _mk: null };
+
+/* ---- 纯函数：日期工具（RD.days 口径 = 8 位 YYYYMMDD，与 CAT.day / midTradingDates 同尺） ---- */
+function rdIso(d8) { var s = String(d8 || ''); return /^\d{8}$/.test(s) ? s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) : s; }
+function rdMMDD(d8) { var p = rdIso(d8).split('-'); return p.length === 3 ? (+p[1]) + '/' + (+p[2]) : rdIso(d8); }
+function rdIsoCn(d8) { var p = rdIso(d8).split('-'); return p.length === 3 ? (+p[0]) + '年' + (+p[1]) + '月' + (+p[2]) + '日' : rdIso(d8); }
+function rdWeekOf(d8) { var p = rdIso(d8).split('-'); return p.length === 3 ? '周' + '日一二三四五六'[new Date(+p[0], +p[1] - 1, +p[2]).getDay()] : ''; }
+
+/* ---- 纯函数：题材日统计（分组键 hybk，与 midCluster / catNormRow 同键同尺） ----
+   返回 { hybk: { n, lbcMax, amt, zbcN, members } }；members 已按 catTierOf 排序（连板↓首封↑成交额↓）。 */
+function rdThemeStatsOf(rows) {
+  var m = {};
+  (rows || []).forEach(function (x) {
+    var k = String(x.hybk || '未分类').trim() || '未分类';
+    var g = m[k] || (m[k] = { n: 0, lbcMax: 0, amt: 0, zbcN: 0, members: [] });
+    g.n++;
+    g.lbcMax = Math.max(g.lbcMax, x.lbc || 1);
+    g.amt += (+x.amount || 0);
+    if ((+x.zbc || 0) > 0) g.zbcN++;
+    g.members.push(x);
+  });
+  Object.keys(m).forEach(function (k) {
+    m[k].members = catTierOf(m[k].members.slice());
+    m[k].amt = Math.round(m[k].amt / 1e8 * 100) / 100;   /* 元 → 亿，保留 2 位 */
+  });
+  return m;
+}
+
+/* ---- 纯函数：当日题材排名（涨停家数↓ → 最高连板↓ → 题材内涨停成交额合计↓），rank 从 1 起 ---- */
+function rdRankOf(stats) {
+  var arr = Object.keys(stats || {}).map(function (k) {
+    var g = stats[k];
+    return { k: k, n: g.n, lbcMax: g.lbcMax, amt: g.amt, zbcN: g.zbcN, members: g.members };
+  }).sort(function (a, b) { return b.n - a.n || b.lbcMax - a.lbcMax || b.amt - a.amt; });
+  arr.forEach(function (x, i) { x.rank = i + 1; });
+  return arr;
+}
+
+/* ---- 纯函数：量价状态（本站口径，模块头 ③）----
+   cur / prev = { n, lbcMax, zbcN }；prev 为 null（窗口首日）或 prev.n = 0（新入选）走封板质量兜底：
+   题材内开板家数占比 ≥60%（烂板多）→ 分歧，否则 → 加强；有对比时家数或高度回落 → 分歧。 */
+function rdStateOf(cur, prev) {
+  if (!cur || !cur.n) return null;
+  if (!prev || !prev.n) return (cur.zbcN * 10 >= cur.n * 6 && cur.n > 1) ? '分歧' : '加强';
+  if (cur.n < prev.n || cur.lbcMax < prev.lbcMax) return '分歧';
+  return '加强';
+}
+
+/* ---- 纯函数：连续入选天数（flags 时间升序布尔数组，从末尾向前数连续 true） ---- */
+function rdStreakOf(flags) {
+  var c = 0, i = (flags || []).length - 1;
+  while (i >= 0 && flags[i]) { c++; i--; }
+  return c;
+}
+
+/* ---- 纯函数：题材角色（与 §258 catTierOf 同尺）----
+   龙头 = 最高连板（并列全列；纯首板日取排序首位）；中军 = 其余中成交额最大；补涨 = 其余再取前 2。 */
+function rdRolesOf(members) {
+  var arr = (members || []).slice();
+  if (!arr.length) return { lead: [], mid: null, sup: [] };
+  var maxL = arr.reduce(function (m, x) { return Math.max(m, x.lbc || 1); }, 1);
+  var lead = arr.filter(function (x) { return maxL > 1 ? (x.lbc || 1) === maxL : x === arr[0]; });
+  var rest = arr.filter(function (x) { return lead.indexOf(x) < 0; })
+    .sort(function (a, b) { return (b.amount || 0) - (a.amount || 0) || (b.lbc || 1) - (a.lbc || 1); });
+  var mid = rest.length ? rest[0] : null;
+  var sup = rest.slice(1, 3);
+  return { lead: lead, mid: mid, sup: sup };
+}
+
+/* ---- 纯函数：成交额环比（bd = { amt, amtPrev } 亿元；缺对比日 → null） ---- */
+function rdAmtHuan(bd) {
+  if (!bd || bd.amt == null || !isFinite(bd.amt) || !bd.amtPrev || !isFinite(bd.amtPrev) || bd.amtPrev <= 0) return null;
+  return (bd.amt - bd.amtPrev) / bd.amtPrev * 100;
+}
+
+/* ---- 纯函数：复盘依据（只拼真实数字成句，缺项跳过，绝不编造） ---- */
+function rdEvidenceOf(name, cur, prev, bd) {
+  var parts = [];
+  if (cur && cur.n) {
+    var dn = (prev && prev.n != null) ? (cur.n >= prev.n ? '+' : '') + (cur.n - prev.n) + ' 家' : '';
+    parts.push(name + '今日涨停 ' + cur.n + ' 家' + (dn ? '（较上一交易日 ' + dn + '）' : ''));
+    var roles = rdRolesOf(cur.members);
+    if (cur.lbcMax > 1) parts.push('最高 ' + cur.lbcMax + ' 连板' + (roles.lead.length ? '（' + roles.lead.map(function (x) { return x.n; }).join('、') + '）' : ''));
+    if (cur.zbcN > 0) parts.push('盘中开板 ' + cur.zbcN + ' 家');
+  }
+  if (bd) {
+    if (bd.pct != null && isFinite(bd.pct)) parts.push('板块指数 ' + fpct(bd.pct));
+    if (bd.amt != null && isFinite(bd.amt)) {
+      var h = rdAmtHuan(bd);
+      parts.push('成交额 ' + bd.amt.toFixed(2) + ' 亿' + (h != null ? '（环比 ' + (h >= 0 ? '+' : '') + h.toFixed(2) + '%）' : ''));
+    }
+  }
+  return parts.join('；');
+}
+
+/* ---- 纯函数：上一交易日该题材的排名项（题材缺涨停 → n=0 哨兵；窗口首日 → null） ---- */
+function rdPrevOf(k, d8) {
+  var idx = RD.days.indexOf(d8);
+  if (idx <= 0) return null;
+  var pd = RD.days[idx - 1];
+  var px = (RD.rank[pd] || []).filter(function (y) { return y.k === k; })[0];
+  return px || { k: k, rank: 99, n: 0, lbcMax: 0, amt: 0, zbcN: 0, members: [] };
+}
+
+/* ---- 纯函数：月历格（周一为首列，只展示周一~周五；周六/周日不渲染；has = 该日有池数据） ---- */
+function rdCalOf(y, m) {
+  var off = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+  var nD = new Date(y, m, 0).getDate();
+  var cells = [];
+  for (var i = 0; i < off; i++) cells.push(null);
+  for (var d = 1; d <= nD; d++) {
+    if ((new Date(y, m - 1, d).getDay() + 6) % 7 > 4) continue;   /* 周六/周日不展示（设计稿口径） */
+    var d8 = '' + y + ('0' + m).slice(-2) + ('0' + d).slice(-2);
+    var has = RD.days.indexOf(d8) >= 0;
+    cells.push({ d8: d8, d: d, has: has, top3: has ? (RD.rank[d8] || []).slice(0, 3) : [], pct1: null });
+  }
+  var mm = ('0' + m).slice(-2);
+  return { y: y, m: m, cells: cells, inMonth: RD.days.some(function (x) { return x.slice(0, 6) === '' + y + mm; }) };
+}
+
+/* ---- 纯函数：轮动地图模型（窗口内；rows 只含曾入选前三的题材，total = 出现过涨停的题材总数） ---- */
+function rdMapModelOf() {
+  var themes = {};
+  RD.days.forEach(function (d) {
+    (RD.rank[d] || []).forEach(function (x) {
+      var t = themes[x.k] || (themes[x.k] = { k: x.k, ranks: {}, ds: [], in3: 0 });
+      t.ranks[d] = { rank: x.rank, n: x.n, lbcMax: x.lbcMax };
+      t.ds.push(d);
+      if (x.rank <= 3) t.in3++;
+    });
+  });
+  var rows = Object.keys(themes).map(function (k) {
+    var t = themes[k];
+    t.lastDay = t.ds[t.ds.length - 1];
+    t.lastRank = t.ranks[t.lastDay].rank;
+    var r3 = t.ds.filter(function (d) { return t.ranks[d].rank <= 3; });
+    t.trend = r3.length >= 2 ? (t.ranks[r3[0]].rank > t.ranks[r3[r3.length - 1]].rank ? 'up' : (t.ranks[r3[0]].rank < t.ranks[r3[r3.length - 1]].rank ? 'down' : 'flat')) : '';
+    return t;
+  }).filter(function (t) { return t.in3 > 0; });
+  rows.sort(function (a, b) {
+    return b.in3 - a.in3 || (a.lastDay < b.lastDay ? 1 : a.lastDay > b.lastDay ? -1 : 0) || a.lastRank - b.lastRank || (a.k < b.k ? -1 : 1);
+  });
+  return { rows: rows, total: Object.keys(themes).length };
+}
+
+/* ---- 状态 / 数据链 ---- */
+function rdStatus(s) { var e = el('rdStatus'); if (e) e.textContent = s || ''; }
+
+function rdFetchDay(d) {
+  return fetchPool('getTopicZTPool', d, 'fbt:asc').then(function (p) {
+    p = cleanPool(p || []);
+    if (p.length) {
+      /* 雷达侧扩展字段：zdp 涨幅 / fund 封单（详情明细表用）；不回写 catNormRow，零侵入 §258 */
+      RD.pools[d] = p.map(function (x) {
+        var r = catNormRow(x);
+        r.zdp = (x.zdp != null && isFinite(+x.zdp)) ? +x.zdp : null;
+        r.fund = (x.fund != null && isFinite(+x.fund)) ? +x.fund : null;
+        return r;
+      });
+      if (RD.days.indexOf(d) < 0) RD.days.push(d);
+    }
+    return p.length;
+  }).catch(function () { return 0; });
+}
+
+function rdRebuild() {
+  RD.stats = {}; RD.rank = {};
+  RD.days.forEach(function (d) {
+    var st = rdThemeStatsOf(RD.pools[d]);
+    RD.stats[d] = st;
+    RD.rank[d] = rdRankOf(st);
+  });
+  RD.days.sort();
+}
+
+function rdNameMaps() {
+  if (RD.namesP) return RD.namesP;
+  RD.namesP = secBoardList().then(function (list) {
+    var byCode = {}, byName = {};
+    (list || []).forEach(function (b) {
+      if (!b || !b.f12 || !b.f14) return;
+      byCode[b.f12] = b.f14;
+      var cur = byName[b.f14];
+      if (!cur || String(b.f12).length < String(cur).length) byName[b.f14] = b.f12;
+    });
+    RD.byCode = byCode; RD.byName = byName;
+    return { byCode: byCode, byName: byName };
+  }).catch(function () { RD.namesP = null; return { byCode: {}, byName: {} }; });
+  return RD.namesP;
+}
+
+/* hybk 截断名 → BK 码：精确 → 互为前缀（全名最短者优先）→ null（留白） */
+function rdBkOf(name) {
+  var m = RD.byName || {};
+  if (m[name]) return m[name];
+  var best = null;
+  Object.keys(m).forEach(function (full) {
+    if (full.indexOf(name) === 0 || name.indexOf(full) === 0) {
+      if (!best || full.length < best.length) best = full;
+    }
+  });
+  return best ? m[best] : null;
+}
+function rdFullName(k) { var bk = rdBkOf(k); return (bk && RD.byCode[bk]) ? RD.byCode[bk] : k; }
+
+function rdKline(bk) {
+  if (!bk) return Promise.resolve(null);
+  if (RD.kl[bk] && Date.now() - (RD.klTs[bk] || 0) < 600000) return Promise.resolve(RD.kl[bk]);
+  return secEmBoardKline(bk, 45).then(function (r) {
+    var byDate = {}, arr = (r && r.klines) || [];
+    for (var i = 0; i < arr.length; i++) {
+      var k = arr[i], pr = arr[i - 1];
+      byDate[k.date] = {
+        pct: pr ? (k.close / pr.close - 1) * 100 : null,
+        amt: (k.amount != null && isFinite(k.amount)) ? k.amount / 1e8 : null,
+        amtPrev: (pr && pr.amount != null && isFinite(pr.amount)) ? pr.amount / 1e8 : null
+      };
+    }
+    RD.kl[bk] = byDate; RD.klTs[bk] = Date.now();
+    return byDate;
+  }).catch(function () { RD.kl[bk] = {}; RD.klTs[bk] = Date.now(); return {}; });
+}
+
+/* bd = 该题材 d8 当日的板块指数口径 { pct, amt, amtPrev }；无 BK 映射 / 无K线 → null（留白） */
+function rdBdOf(k, d8) {
+  var bk = rdBkOf(k);
+  var hit = bk && RD.kl[bk] ? RD.kl[bk][rdIso(d8)] : null;
+  return hit ? { pct: hit.pct, amt: hit.amt, amtPrev: hit.amtPrev } : null;
+}
+
+/* 异步补齐 K 线（串行、10 分钟缓存）；fresh>0 才回调重渲染，避免死循环 */
+function rdEnrich(ks, done) {
+  var bks = [];
+  (ks || []).forEach(function (k) { var b = rdBkOf(k); if (b && bks.indexOf(b) < 0) bks.push(b); });
+  var fresh = 0, i = 0;
+  (function step() {
+    if (i >= bks.length) { if (fresh > 0 && done) setTimeout(done, 0); return; }
+    var b = bks[i], before = RD.klTs[b] || 0;
+    rdKline(b).then(function () { if ((RD.klTs[b] || 0) !== before) fresh++; i++; step(); });
+  })();
+}
+
+/* ---- 主拉取 ---- */
+function rdLoad() {
+  if (RD.loading) return;
+  RD.loading = true; RD.loaded = true;
+  rdStatus('⏳ 逐日拉取近 ' + RD.win + ' 个候选交易日涨停池（push2ex）…');
+  var dates = midTradingDates(RD.win);
+  RD.days = RD.days.filter(function (d) { return dates.indexOf(d) >= 0; });
+  Object.keys(RD.pools).forEach(function (d) { if (dates.indexOf(d) < 0) delete RD.pools[d]; });  /* 窗口收敛，控 LS 体积 */
+  (function step(i) {
+    if (i >= dates.length) {
+      RD.loading = false;
+      rdRebuild();
+      if (!RD.days.length) { rdStatus('⚠️ 候选交易日均未取到涨停池（非交易日 / 接口异常，可稍后重试）'); rdRender(); return; }
+      if (!RD.sel || RD.days.indexOf(RD.sel) < 0) RD.sel = RD.days[RD.days.length - 1];
+      var p = rdIso(RD.sel).split('-'); RD.calY = +p[0]; RD.calM = +p[1];
+      rdNameMaps().then(function () {
+        rdRender();
+        rdStatus('✅ 主线雷达就绪：' + RD.days.length + ' 个交易日（' + rdMMDD(RD.days[0]) + ' ～ ' + rdMMDD(RD.days[RD.days.length - 1]) + '）');
+        rdSaveLs();
+      });
+      return;
+    }
+    rdFetchDay(dates[i]).then(function () { step(i + 1); });
+  })(0);
+}
+
+/* ---- 本地缓存（历史日不可变；当日盘后数据下次「拉取」覆盖） ---- */
+function rdSaveLs() { lsSet(RD_LS, { win: RD.win, days: RD.days, pools: RD.pools }); }
+function rdLoadLs() {
+  var c = lsGet(RD_LS, null);
+  if (!c || !c.days || !c.days.length) return false;
+  RD.win = c.win || RD.win;
+  RD.days = c.days.slice().sort();
+  RD.pools = c.pools || {};
+  rdRebuild();
+  RD.loaded = true;
+  RD.sel = RD.days[RD.days.length - 1];
+  var p = rdIso(RD.sel).split('-'); RD.calY = +p[0]; RD.calM = +p[1];
+  rdNameMaps().then(function () {
+    rdRender();
+    rdStatus('（已载入本地缓存 ' + RD.days.length + ' 个交易日，点「📥 拉取雷达数据」刷新）');
+  });
+  return true;
+}
+
+/* ---- 渲染公共 ---- */
+function rdPctHtml(v) {
+  if (v == null || isNaN(v)) return '<span style="color:var(--dim)">—</span>';
+  return '<b style="color:' + (v > 0 ? 'var(--up)' : (v < 0 ? 'var(--down)' : 'var(--muted)')) + '">' + fpct(v) + '</b>';
+}
+function rdHeadHtml() {
+  if (!RD.days.length) return '';
+  var d = RD.sel, idx = RD.days.indexOf(d);
+  var top = (RD.rank[d] || [])[0];
+  var t3 = (RD.rank[d] || []).slice(0, 3);
+  var totN = (RD.rank[d] || []).reduce(function (s, x) { return s + x.n; }, 0);
+  var solo = t3.length && t3[0].n * 2 > totN;
+  var sub = [];
+  if (idx > 0 && top) {
+    var ptop = (RD.rank[RD.days[idx - 1]] || [])[0];
+    sub.push(ptop && ptop.k !== top.k ? '榜首由 ' + ptop.k + ' 转为 ' + top.k : '榜首 ' + top.k + ' 连任');
+    var cont = 0, fresh = 0, pk = {};
+    (RD.rank[RD.days[idx - 1]] || []).slice(0, 3).forEach(function (x) { pk[x.k] = 1; });
+    t3.forEach(function (x) { if (pk[x.k]) cont++; else fresh++; });
+    sub.push(cont + ' 个题材连续入选，' + fresh + ' 个新入选或回流');
+  }
+  var opts = RD.days.map(function (dd) {
+    return '<option value="' + dd + '"' + (dd === d ? ' selected' : '') + '>' + rdMMDD(dd) + ' ' + rdWeekOf(dd) + '</option>';
+  }).join('');
+  return '<div class="rdhead"><div style="min-width:0">'
+    + '<div class="rd-date">' + rdIsoCn(d) + ' <i>' + rdWeekOf(d) + '</i> <span class="rd-tag" title="口径：榜首题材涨停家数 × 2 &gt; 当日全部涨停家数 → 单线独大，否则多线轮动">' + (solo ? '单线独大' : '多线轮动') + '</span></div>'
+    + (sub.length ? '<div class="rd-sub">' + esc(sub.join(' · ')) + '</div>' : '')
+    + '</div><div class="rd-nav">'
+    + '<button class="btn ghost rd-dnav" data-dir="-1" title="上一交易日"' + (idx <= 0 ? ' disabled style="opacity:.4"' : '') + '>‹</button>'
+    + '<select class="rd-daysel" id="rdDaySel">' + opts + '</select>'
+    + '<button class="btn ghost rd-dnav" data-dir="1" title="下一交易日"' + (idx >= RD.days.length - 1 ? ' disabled style="opacity:.4"' : '') + '>›</button>'
+    + '<button class="btn ghost" id="rdDayLatest" title="跳到最近交易日">最新</button>'
+    + '</div></div>';
+}
+function rdStripHtml() {
+  if (!RD.days.length) return '';
+  var ds = RD.days.slice(-5), h = '<div class="rdstrip">';
+  ds.forEach(function (d, i) {
+    var top = (RD.rank[d] || [])[0];
+    h += '<div class="rdstop' + (d === RD.sel ? ' on' : '') + '" data-rdday="' + d + '" title="点选该交易日">'
+      + '<span class="rd-dot"></span><span class="rd-d">' + rdMMDD(d) + ' <i>' + rdWeekOf(d) + '</i></span>'
+      + '<div class="rd-t">' + (top ? esc(top.k) : '—') + '</div></div>'
+      + (i < ds.length - 1 ? '<div class="rd-arr">›</div>' : '');
+  });
+  return h + '</div>';
+}
+function rdRender() {
+  var body = el('rdBody'); if (!body) return;
+  if (!RD.loaded || !RD.days.length) {
+    el('rdStrip').innerHTML = '';
+    body.innerHTML = '<div class="rd-hint">' + (RD.loaded
+      ? '⚠️ 窗口内未取到任何涨停池数据（非交易日 / 接口异常）。可稍后重试「📥 拉取雷达数据」。'
+      : '切到本页不自动跑。点「📥 拉取雷达数据」逐日取窗口内涨停池（东财 push2ex），聚合出题材轮动地图；窗口可切 近5日 / 近10日 / 近20日。板块涨幅与成交额来自东财板块指数日K（多主机通道），取不到时相关格留白 —。') + '</div>';
+    return;
+  }
+  el('rdStrip').innerHTML = rdHeadHtml() + rdStripHtml();
+  if (RD.view === 'map') rdRenderMap();
+  else if (RD.view === 'day') rdRenderDay();
+  else rdRenderCal();
+}
+
+/* ---- 视图①：轮动地图 ---- */
+function rdTrendMark(t) {
+  if (t.trend === 'up') return '<i class="tr" title="入选排名走强（窗口内首末名次对比）">↗</i>';
+  if (t.trend === 'down') return '<i class="tr" title="入选排名走弱（窗口内首末名次对比）">↘</i>';
+  if (t.trend === 'flat') return '<i class="tr" title="排名持平">→</i>';
+  return '';
+}
+function rdRenderMap() {
+  var body = el('rdBody');
+  var mdl = rdMapModelOf();
+  var q = String(RD.q || '').trim();
+  var rows = q ? mdl.rows.filter(function (t) { return t.k.indexOf(q) >= 0 || rdFullName(t.k).indexOf(q) >= 0; }) : mdl.rows;
+  if (RD.sort === 'rank') rows = rows.slice().sort(function (a, b) { return a.lastRank - b.lastRank || (a.lastDay < b.lastDay ? 1 : -1); });
+  var h = '<div class="rd-cardsec"><h3>▦ 题材轮动 <span class="tag">前三名着色</span>'
+    + '<span style="font-weight:400;color:var(--dim);font-size:11.5px">窗口内出现涨停题材共 ' + mdl.total + ' 个，曾入选前三 ' + mdl.rows.length + ' 个</span></h3>'
+    + '<div class="rd-toolbar"><input id="rdQ" placeholder="筛选题材或板块" value="' + esc(RD.q) + '">'
+    + '<select id="rdSort"><option value="days"' + (RD.sort === 'days' ? ' selected' : '') + '>按入选天数</option>'
+    + '<option value="rank"' + (RD.sort === 'rank' ? ' selected' : '') + '>按最近排名</option></select></div>'
+    + '<div class="rd-legend"><span><i style="background:#0f766e"></i>第 1 名</span><span><i style="background:#0f766e77"></i>第 2 名</span>'
+    + '<span><i style="background:#0f766e3d"></i>第 3 名</span><span><i style="background:#8892b012"></i>未入选</span></div>'
+    + '<div class="rd-scroll"><table><thead><tr><th style="text-align:left">题材 / 排名</th>';
+  RD.days.forEach(function (d) { h += '<th class="rd-thday' + (d === RD.sel ? ' on' : '') + '">' + rdMMDD(d) + '<br><span style="font-weight:400;color:var(--dim)">' + rdWeekOf(d) + '</span></th>'; });
+  h += '<th>入选</th></tr></thead><tbody>';
+  if (!rows.length) h += '<tr><td colspan="' + (RD.days.length + 2) + '" style="color:var(--dim);padding:14px">无匹配题材</td></tr>';
+  rows.forEach(function (t) {
+    h += '<tr><td class="rd-theme" data-rdtheme="' + esc(t.k) + '" data-rdday="' + t.lastDay + '">' + esc(t.k) + rdTrendMark(t) + '</td>';
+    RD.days.forEach(function (d) {
+      var r = t.ranks[d];
+      if (!r) { h += '<td class="rd-none">·</td>'; return; }
+      if (r.rank <= 3) {
+        h += '<td class="rd-rk r' + r.rank + '" title="' + esc(t.k) + ' ' + rdMMDD(d) + '：涨停 ' + r.n + ' 家 · 最高 ' + r.lbcMax + ' 连板"><b>' + r.rank + '</b></td>';
+      } else {
+        h += '<td class="rd-rk dim" title="' + esc(t.k) + ' ' + rdMMDD(d) + '：涨停 ' + r.n + ' 家（未入前三）"><b>·</b></td>';
+      }
+    });
+    h += '<td class="rd-days">' + t.in3 + ' 天</td></tr>';
+  });
+  h += '</tbody></table></div>'
+    + '<div class="rd-note">排名 = 当日题材涨停家数（并列按最高连板 → 题材内涨停成交额合计）；↗↘ = 窗口内入选名次走强 / 走弱。<b>点题材名打开板块详情弹窗</b>；格子悬停看当日家数与高度。窗口内题材共 ' + mdl.total + ' 个，只列曾入选前三的 ' + mdl.rows.length + ' 个。</div></div>';
+  body.innerHTML = h;
+  var qi = el('rdQ');
+  if (qi) qi.addEventListener('input', function () {
+    RD.q = qi.value; rdRenderMap();
+    var q2 = el('rdQ');
+    if (q2) { q2.focus(); try { q2.setSelectionRange(q2.value.length, q2.value.length); } catch (eS) {} }
+  });
+  var si = el('rdSort');
+  if (si) si.addEventListener('change', function () { RD.sort = si.value; rdRenderMap(); });
+}
+
+/* ---- 视图②：单日卡片 ---- */
+function rdDayTop3Of(d8) {
+  var idx = RD.days.indexOf(d8);
+  return (RD.rank[d8] || []).slice(0, 3).map(function (x) {
+    var prev = idx > 0 ? rdPrevOf(x.k, d8) : null;
+    var flags = RD.days.slice(0, idx + 1).map(function (dd) {
+      var r = (RD.rank[dd] || []).filter(function (y) { return y.k === x.k; })[0];
+      return r ? r.rank <= 3 : false;
+    });
+    return {
+      k: x.k, rank: x.rank, n: x.n, lbcMax: x.lbcMax, amt: x.amt, zbcN: x.zbcN, members: x.members,
+      prev: prev, dN: (prev && prev.n != null) ? x.n - prev.n : null,
+      state: rdStateOf(x, prev),
+      streak: rdStreakOf(flags),
+      isNew: !!(prev && prev.n === 0)
+    };
+  });
+}
+function rdTagOf(t) {
+  if (t.isNew) return '新入选';
+  if (t.streak >= 2) return '连续 ' + t.streak + ' 日入选';
+  return '';
+}
+function rdRolesLines(t) {
+  var r = rdRolesOf(t.members);
+  function names(arr) {
+    return arr.length ? arr.map(function (x) {
+      return '<span class="rn" data-rdcode="' + esc(x.c) + '" title="' + esc(x.n) + ' ' + esc(x.c) + ' · ' + (x.lbc || 1) + ' 连板 · 首封 ' + catMinStr(x.fbt) + '">' + esc(x.n) + '</span>';
+    }).join('、') : '<span style="color:var(--dim)">—</span>';
+  }
+  return '<div class="rd-roles">'
+    + '<div><span class="lb">龙头</span>' + names(r.lead) + '</div>'
+    + '<div><span class="lb">中军</span>' + (r.mid ? '<span class="rn" data-rdcode="' + esc(r.mid.c) + '" title="' + esc(r.mid.n) + ' ' + esc(r.mid.c) + ' · 成交额 ' + ((r.mid.amount || 0) / 1e8).toFixed(2) + ' 亿">' + esc(r.mid.n) + '</span>' : '<span style="color:var(--dim)">—</span>') + '</div>'
+    + '<div><span class="lb">补涨</span>' + names(r.sup) + '</div></div>';
+}
+function rdRenderDay() {
+  var body = el('rdBody');
+  var d = RD.sel;
+  var t3 = rdDayTop3Of(d);
+  var h = '<div class="rd-cardsec"><h3>▤ ' + rdMMDD(d) + ' ' + rdWeekOf(d) + ' · 当日主线 <span class="tag">涨停家数前三</span>'
+    + '<span style="margin-left:auto;font-weight:400;color:var(--dim);font-size:11px">点击题材名查看详情</span></h3>';
+  if (!t3.length) { body.innerHTML = h + '<div class="rd-hint">该日无涨停池数据。</div></div>'; return; }
+  h += '<div class="rd-cards">';
+  t3.forEach(function (t) {
+    var bd = rdBdOf(t.k, d);
+    var huan = rdAmtHuan(bd);
+    var tag = rdTagOf(t);
+    h += '<div class="rd-card"><div class="hd">'
+      + '<span class="no">' + ('0' + t.rank).slice(-2) + '</span>'
+      + '<span class="nm" data-rdtheme="' + esc(t.k) + '" data-rdday="' + d + '">' + esc(t.k) + '</span>'
+      + (t.state ? '<span class="rd-pill ' + (t.state === '加强' ? 'jq' : 'qf') + '">' + t.state + '</span>' : '')
+      + (tag ? '<span class="rd-tag">' + tag + '</span>' : '')
+      + '<span class="pct">' + rdPctHtml(bd ? bd.pct : null) + '</span></div>'
+      + '<div style="font-size:10px;color:var(--dim);text-align:right">' + esc(rdFullName(t.k)) + (rdBkOf(t.k) ? ' · ' + rdBkOf(t.k) : '') + '</div>'
+      + '<div class="rd-grid">'
+      + '<div><div class="k">涨停家数</div><div class="v">' + t.n + (t.dN != null && t.dN !== 0 ? ' <small style="color:' + (t.dN > 0 ? 'var(--up)' : 'var(--down)') + '">' + (t.dN > 0 ? '+' : '') + t.dN + '</small>' : '') + '</div></div>'
+      + '<div><div class="k">连板高度</div><div class="v">' + t.lbcMax + ' 板</div></div>'
+      + '<div><div class="k">成交额 / 亿</div><div class="v">' + (bd && bd.amt != null ? bd.amt.toFixed(2) : '—') + '</div></div>'
+      + '<div><div class="k">成交额环比</div><div class="v">' + rdPctHtml(huan) + '</div></div>'
+      + '</div>'
+      + rdRolesLines(t)
+      + '<div class="rd-evi">' + (rdEvidenceOf(t.k, t, t.prev, bd) || '暂无可披露数据（涨停池 / 板块指数未取到）。') + '</div>'
+      + '<span class="rd-more" data-rdtheme="' + esc(t.k) + '" data-rdday="' + d + '">涨停明细与历史记录 ›</span></div>';
+  });
+  h += '</div><div class="rd-note">板块涨幅 / 成交额 = 东财板块指数日K（板块口径，非题材内涨停股合计）；环比对上一交易日。角色与状态口径见模块头说明；点「涨停明细与历史记录」看逐票明细与历次入选。</div></div>';
+  body.innerHTML = h;
+  rdEnrich(t3.map(function (t) { return t.k; }), rdRender);
+}
+
+/* ---- 视图③：月历回看 ---- */
+function rdRenderCal() {
+  var body = el('rdBody');
+  var cal = rdCalOf(RD.calY, RD.calM);
+  var firstData = RD.days.length ? rdIso(RD.days[0]) : '';
+  var lastData = RD.days.length ? rdIso(RD.days[RD.days.length - 1]) : '';
+  var mStr = RD.calY + '-' + ('0' + RD.calM).slice(-2);
+  var canPrev = !!firstData && firstData.slice(0, 7) < mStr;
+  var canNext = !!lastData && lastData.slice(0, 7) > mStr;
+  var h = '<div class="rd-cardsec"><h3>🗓 ' + RD.calY + ' 年 ' + RD.calM + ' 月 <span class="tag">每日前三题材</span>'
+    + '<span style="margin-left:auto;display:flex;gap:6px">'
+    + '<button class="btn ghost rd-cnav" data-dir="-1"' + (canPrev ? '' : ' disabled style="opacity:.4"') + ' title="上一月（仅在有数据月份间）">‹</button>'
+    + '<button class="btn ghost rd-cnav" data-dir="1"' + (canNext ? '' : ' disabled style="opacity:.4"') + ' title="下一月（仅在有数据月份间）">›</button></span></h3>'
+    + '<div class="rd-calwrap"><table class="rd-cal"><thead><tr><th>周一</th><th>周二</th><th>周三</th><th>周四</th><th>周五</th></tr></thead><tbody>';
+  cal.cells.forEach(function (c, i) {
+    if (i % 5 === 0) h += '<tr>';
+    if (!c) { h += '<td class="off"></td>'; }
+    else {
+      var top1 = c.top3[0];
+      var bd1 = top1 ? rdBdOf(top1.k, c.d8) : null;
+      h += '<td class="' + (c.d8 === RD.sel ? 'today ' : '') + (c.top3.length ? 'hastop' : '') + '" data-rdday="' + (c.has ? c.d8 : '') + '">'
+        + '<span class="dd">' + c.d + (c.has ? '<i>' + rdWeekOf(c.d8) + '</i>' : '') + '</span>'
+        + (bd1 && bd1.pct != null ? '<span class="p1">' + rdPctHtml(bd1.pct) + '</span>' : '');
+      if (c.top3.length) {
+        h += '<div class="t3">';
+        c.top3.forEach(function (x) {
+          h += '<div><span class="rk' + (x.rank === 1 ? ' r1' : '') + '">' + x.rank + '</span><span class="tn" data-rdtheme="' + esc(x.k) + '" data-rdday="' + c.d8 + '">' + esc(x.k) + '</span></div>';
+        });
+        h += '</div>';
+      }
+      h += '</td>';
+    }
+    if (i % 5 === 4) h += '</tr>';
+  });
+  h += '</tbody></table></div>'
+    + '<div class="rd-note">日期旁为榜首题材的板块指数涨幅（灰格 = 无记录）；每天按排名展示前三题材。<b>点题材名看详情弹窗，点日期格切换单日卡片。</b>周六 / 周日不展示；月导航只在有数据的月份间可点。</div></div>';
+  body.innerHTML = h;
+  var ks = [];
+  cal.cells.forEach(function (c) { if (c && c.top3[0] && ks.indexOf(c.top3[0].k) < 0) ks.push(c.top3[0].k); });
+  rdEnrich(ks, rdRender);
+}
+
+/* ---- 弹窗：板块详情 ---- */
+function rdMembersTable(members) {
+  var h = '<table class="rd-mtable"><thead><tr><th>代码</th><th>名称</th><th>涨幅</th><th>连板</th><th>封单 / 亿</th><th>成交额 / 亿</th><th>开板</th></tr></thead><tbody>';
+  (members || []).forEach(function (x) {
+    h += '<tr><td style="color:var(--dim)">' + esc(x.c) + '</td><td><b>' + esc(x.n) + '</b></td>'
+      + '<td>' + rdPctHtml(x.zdp) + '</td>'
+      + '<td>' + (x.lbc || 1) + ' 板</td>'
+      + '<td>' + (x.fund != null ? (x.fund / 1e8).toFixed(2) : '—') + '</td>'
+      + '<td>' + ((x.amount || 0) / 1e8).toFixed(2) + '</td>'
+      + '<td>' + ((x.zbc || 0) > 0 ? x.zbc + ' 次' : '—') + '</td></tr>';
+  });
+  return h + '</tbody></table>';
+}
+function rdHistTable(k, hist, curDay) {
+  if (!hist.length) return '<div class="rd-hint">窗口内无入选记录。</div>';
+  var h = '<table class="rd-mtable"><thead><tr><th>交易日</th><th>排名</th><th>涨停 / 高度</th><th>板块涨幅</th><th>量价状态</th></tr></thead><tbody>';
+  hist.forEach(function (x) {
+    var prev = rdPrevOf(k, x.day);
+    var st = rdStateOf(x, prev);
+    var bd = rdBdOf(k, x.day);
+    h += '<tr class="clk' + (x.day === curDay ? ' hit' : '') + '" data-rdhistday="' + x.day + '" title="切到该日详情">'
+      + '<td>' + rdIsoCn(x.day) + '</td>'
+      + '<td>第 ' + x.rank + '</td>'
+      + '<td>' + x.n + ' / ' + x.lbcMax + '</td>'
+      + '<td>' + rdPctHtml(bd ? bd.pct : null) + '</td>'
+      + '<td>' + (st ? '<span class="rd-pill ' + (st === '加强' ? 'jq' : 'qf') + '">' + st + '</span>' : '—') + '</td></tr>';
+  });
+  return h + '</tbody></table>';
+}
+function rdMNames(arr) {
+  return arr.length ? arr.map(function (x) {
+    return '<span class="rn" data-rdcode="' + esc(x.c) + '" title="' + esc(x.n) + ' ' + esc(x.c) + ' · ' + (x.lbc || 1) + ' 连板 · 成交额 ' + ((x.amount || 0) / 1e8).toFixed(2) + ' 亿">' + esc(x.n) + ' <span style="color:var(--dim);font-size:10px">' + esc(x.c) + '</span></span>';
+  }).join('、') : '<span style="color:var(--dim)">—</span>';
+}
+function rdModalHtml(k, d8) {
+  var idx = RD.days.indexOf(d8);
+  var cur = (RD.rank[d8] || []).filter(function (x) { return x.k === k; })[0];
+  if (!cur) return '<div class="rd-mbox"><h3>' + esc(k) + '<span class="x" data-rdclose="1">✕</span></h3><div class="rd-hint">' + rdMMDD(d8) + ' 无该题材涨停记录。</div></div>';
+  var prev = idx > 0 ? rdPrevOf(k, d8) : null;
+  var bd = rdBdOf(k, d8);
+  var huan = rdAmtHuan(bd);
+  var full = rdFullName(k), bk = rdBkOf(k);
+  var roles = rdRolesOf(cur.members);
+  var state = rdStateOf(cur, prev);
+  var sub2 = prev ? (prev.n === 0 ? '新入选' : (prev.rank === 1 ? '延续 · 昨日第 1' : '昨日第 ' + prev.rank)) : '窗口首日，无对比';
+  var i2 = idx;
+  var streak = rdStreakOf(RD.days.slice(0, i2 + 1).map(function (dd) {
+    var r = (RD.rank[dd] || []).filter(function (y) { return y.k === k; })[0];
+    return r ? r.rank <= 3 : false;
+  }));
+  var tag = rdTagOf({ isNew: !!(prev && prev.n === 0), streak: streak });
+  var hist = [];
+  RD.days.forEach(function (dd) {
+    var x = (RD.rank[dd] || []).filter(function (y) { return y.k === k; })[0];
+    if (x) hist.push({ day: dd, k: k, rank: x.rank, n: x.n, lbcMax: x.lbcMax, amt: x.amt, zbcN: x.zbcN, members: x.members });
+  });
+  var h = '<div class="rd-mbox"><h3>' + esc(full) + (full !== k ? ' <span style="font-size:11px;color:var(--dim);font-weight:400">池键 ' + esc(k) + '</span>' : '')
+    + '<span class="x" data-rdclose="1">✕</span></h3>'
+    + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 2px">'
+    + '<b style="font-size:13px">' + rdIsoCn(d8) + ' · 第 ' + cur.rank + ' 名</b>'
+    + (state ? '<span class="rd-pill ' + (state === '加强' ? 'jq' : 'qf') + '">' + state + '</span>' : '')
+    + (tag ? '<span class="rd-tag">' + tag + '</span>' : '')
+    + '<button class="btn ghost" style="margin-left:auto" data-rdgo="' + d8 + '">查看当日 ›</button></div>'
+    + '<div style="font-size:10.5px;color:var(--dim)">' + sub2 + (bk ? ' · ' + esc(full) + ' ' + bk : '') + '</div>'
+    + '<div style="font-size:22px;font-weight:800;margin:8px 0 2px">' + rdPctHtml(bd ? bd.pct : null) + '</div>'
+    + '<div class="rd-mstats">'
+    + '<div><div class="k">涨停家数</div><div class="v">' + cur.n + (prev && prev.n != null && cur.n !== prev.n ? ' <small style="color:' + (cur.n > prev.n ? 'var(--up)' : 'var(--down)') + '">' + (cur.n > prev.n ? '+' : '') + (cur.n - prev.n) + '</small>' : '') + '</div></div>'
+    + '<div><div class="k">连板高度</div><div class="v">' + cur.lbcMax + ' 板</div></div>'
+    + '<div><div class="k">成交额 / 亿</div><div class="v">' + (bd && bd.amt != null ? bd.amt.toFixed(2) : '—') + '</div></div>'
+    + '<div><div class="k">成交额环比</div><div class="v">' + rdPctHtml(huan) + '</div></div>'
+    + '</div>'
+    + '<div class="rd-mroles">'
+    + '<div><span class="lb">龙头</span>' + rdMNames(roles.lead) + '</div>'
+    + '<div><span class="lb">中军</span>' + (roles.mid ? rdMNames([roles.mid]) : '<span style="color:var(--dim)">—</span>') + '</div>'
+    + '<div><span class="lb">补涨</span>' + rdMNames(roles.sup) + '</div>'
+    + '</div>'
+    + '<div class="rd-msec">复盘依据</div>'
+    + '<div class="rd-evi">' + (rdEvidenceOf(k, cur, prev, bd) || '暂无可披露数据（涨停池 / 板块指数未取到）。') + '</div>'
+    + '<div class="rd-msec">收盘涨停明细</div>'
+    + rdMembersTable(cur.members)
+    + '<div style="font-size:11px;color:var(--muted);margin-top:6px">比较日 ' + (prev && prev.n ? rdMMDD(RD.days[idx - 1]) + '：涨停 ' + prev.n + ' 家 · 最高 ' + prev.lbcMax + ' 板 · 题材内成交 ' + prev.amt.toFixed(2) + ' 亿' : '上一交易日该题材无涨停（新入选 / 窗口首日）') + '</div>'
+    + '<div class="rd-msec">历次入选 <span style="font-weight:400;font-size:10.5px;color:var(--dim)">窗口内共 ' + hist.length + ' 天 · 点行切换</span></div>'
+    + rdHistTable(k, hist, d8)
+    + '<div class="rd-src"><b>数据来源</b>：涨停池 = 东财 push2ex getTopicZTPool（按池日）；板块涨幅 / 成交额 / 环比 = 东财板块指数日K（多主机通道，未取到留白 —）；题材分组 = 涨停池 hybk（东财行业板块名，常截 4 字，映射全名仅供参考）。排名 / 状态 / 角色口径见模块头。</div></div>';
+  return h;
+}
+function rdModalShow(k, d8) {
+  if (!d8 || RD.days.indexOf(d8) < 0) d8 = RD.sel;
+  RD._mk = k;
+  var m = el('rdModal'); if (!m) return;
+  m.innerHTML = '<div class="rd-modal" data-rdback="1">' + rdModalHtml(k, d8) + '</div>';
+  rdEnrich([k], function () {
+    if (m.querySelector('.rd-mbox')) m.innerHTML = '<div class="rd-modal" data-rdback="1">' + rdModalHtml(k, d8) + '</div>';
+  });
+}
+function rdModalClose() { var m = el('rdModal'); if (m) m.innerHTML = ''; }
+
+/* ---- 事件绑定（委托 + 幂等守卫） ---- */
+function rdBind() {
+  if (RD._bound) return;
+  RD._bound = true;
+  var lb = el('rdLoadBtn'); if (lb) lb.addEventListener('click', rdLoad);
+  document.querySelectorAll('#rdCard .rd-win').forEach(function (b) {
+    b.addEventListener('click', function () {
+      RD.win = +b.getAttribute('data-w') || 5;
+      document.querySelectorAll('#rdCard .rd-win').forEach(function (x) { x.classList.toggle('on', x === b); });
+      rdLoad();
+    });
+  });
+  document.querySelectorAll('#rdCard .rd-tab').forEach(function (b) {
+    b.addEventListener('click', function () {
+      RD.view = b.getAttribute('data-v') || 'map';
+      document.querySelectorAll('#rdCard .rd-tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+      rdRender();
+    });
+  });
+  var strip = el('rdStrip');
+  if (strip) strip.addEventListener('click', function (ev) {
+    var stop = ev.target && ev.target.closest ? ev.target.closest('.rdstop') : null;
+    if (stop) { RD.sel = stop.getAttribute('data-rdday'); rdRender(); return; }
+    var nav = ev.target && ev.target.closest ? ev.target.closest('.rd-dnav') : null;
+    if (nav && !nav.disabled) {
+      var idx = RD.days.indexOf(RD.sel) + (+nav.getAttribute('data-dir') || 0);
+      if (idx >= 0 && idx < RD.days.length) { RD.sel = RD.days[idx]; rdRender(); }
+      return;
+    }
+    if (ev.target && ev.target.id === 'rdDayLatest') { RD.sel = RD.days[RD.days.length - 1]; rdRender(); }
+  });
+  if (strip) strip.addEventListener('change', function (ev) {
+    if (ev.target && ev.target.id === 'rdDaySel') { RD.sel = ev.target.value || RD.sel; rdRender(); }
+  });
+  var body = el('rdBody');
+  if (body) body.addEventListener('click', function (ev) {
+    var tn = ev.target && ev.target.closest ? ev.target.closest('[data-rdtheme]') : null;
+    if (tn) { rdModalShow(tn.getAttribute('data-rdtheme'), tn.getAttribute('data-rdday')); return; }
+    var cell = ev.target && ev.target.closest ? ev.target.closest('td[data-rdday]') : null;
+    if (cell && cell.getAttribute('data-rdday') && RD.view === 'cal') {
+      RD.sel = cell.getAttribute('data-rdday'); rdRender(); return;
+    }
+    var cnav = ev.target && ev.target.closest ? ev.target.closest('.rd-cnav') : null;
+    if (cnav && !cnav.disabled) {
+      var m = RD.calM + (+cnav.getAttribute('data-dir') || 0), y = RD.calY;
+      if (m < 1) { m = 12; y--; }
+      if (m > 12) { m = 1; y++; }
+      RD.calY = y; RD.calM = m; rdRenderCal();
+      return;
+    }
+    var code = ev.target && ev.target.closest ? ev.target.closest('[data-rdcode]') : null;
+    if (code) {
+      var c = code.getAttribute('data-rdcode');
+      if (c && typeof goDiag === 'function') { try { goDiag(c); } catch (eJ) {} }
+    }
+  });
+  var modal = el('rdModal');
+  if (modal) modal.addEventListener('click', function (ev) {
+    if (ev.target && (ev.target.getAttribute('data-rdclose') || ev.target.getAttribute('data-rdback'))) { rdModalClose(); return; }
+    var go = ev.target && ev.target.closest ? ev.target.closest('[data-rdgo]') : null;
+    if (go) {
+      RD.sel = go.getAttribute('data-rdgo'); RD.view = 'day';
+      document.querySelectorAll('#rdCard .rd-tab').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-v') === 'day'); });
+      rdModalClose(); rdRender(); return;
+    }
+    var hi = ev.target && ev.target.closest ? ev.target.closest('[data-rdhistday]') : null;
+    if (hi && RD._mk) { rdModalShow(RD._mk, hi.getAttribute('data-rdhistday')); return; }
+    var code2 = ev.target && ev.target.closest ? ev.target.closest('[data-rdcode]') : null;
+    if (code2) {
+      var c2 = code2.getAttribute('data-rdcode');
+      if (c2 && typeof goDiag === 'function') { try { goDiag(c2); } catch (eJ2) {} }
+    }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') rdModalClose();
+  });
+  rdLoadLs();
+}
+try{ rdBind(); }catch(eRD){ }
+
 
 /* ============================================================================
    ★§356 (2026-11-21) K线图「TradingView 风格画图工具」外挂模块
