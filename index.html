@@ -4,6 +4,7 @@
 <meta charset="UTF-8" data-page-node-id="j0O32AiV36oIrIzyjq6pgP">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="CZmkthTVR2aYx74KK43HKq">
 <title>A股板块全景 · 个股生命周期阶段判断工作台</title>
+<script src="ifind_ind_map.js"></script><!-- ★§443 iFinD 同花顺行业+概念映射（会话桥增量生产 · 与涨停台同一文件；文件缺失=空映射全站回落东财口径） -->
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root {
@@ -154,6 +155,17 @@
   table.batch-table > tbody > tr > td.mono, table.batch-table > tr > td.mono { font-family:ui-monospace,Consolas,monospace;white-space:nowrap; }
   /* 板块卡片上的阶段信息行 */
   .bcard .bc-stage { margin-top:6px;padding-top:6px;border-top:1px dashed rgba(51,65,85,.6);
+  /* ★ §442 自建板块：编辑器弹层 + 卡片编辑按钮 */
+  #cusModal { position:fixed; inset:0; background:rgba(6,10,22,.72); z-index:9999; display:none; align-items:center; justify-content:center; }
+  #cusModal .cus-box { width:min(560px,92vw); background:#121a2e; border:1px solid #33507e; border-radius:12px; padding:16px 18px; box-shadow:0 18px 60px rgba(0,0,0,.55); }
+  #cusModal .cus-head { display:flex; align-items:center; justify-content:space-between; font-size:15px; font-weight:800; color:#cfe1ff; margin-bottom:12px; }
+  #cusModal .cus-x { background:none; border:none; color:#8ea0c0; font-size:16px; cursor:pointer; padding:2px 6px; }
+  #cusModal .cus-l { display:block; font-size:12px; color:#8ea0c0; margin:10px 0 4px; }
+  #cusModal textarea { resize:vertical; line-height:1.7; }
+  #cusModal .cus-foot { display:flex; align-items:center; justify-content:space-between; margin-top:14px; }
+  .bcard .cus-edit { background:rgba(124,111,232,.14); border:1px solid rgba(124,111,232,.5); color:#b9aff5; border-radius:6px;
+    font-size:11px; padding:1px 7px; cursor:pointer; margin-left:6px; }
+  .bcard .cus-edit:hover { background:rgba(124,111,232,.3); }
     font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap; }
   .bcard .bc-stage .dim { color:var(--dim);margin-left:auto; }
   .bcard .bc-stage.hit { border-top-style:solid;border-top-color:rgba(96,165,250,.45); }
@@ -1567,7 +1579,10 @@
           <button data-t="concept" class="on" data-page-node-id="V4PmUaVYnBks4nLQm2bl4H">概念板块</button>
           <button data-t="industry" data-page-node-id="E7kyg4YHW5ombVJcu4ChEf">行业板块</button>
           <button data-t="region" data-page-node-id="WQU4cdWhIUXXZqorl0nRDG">地域板块</button>
+          <!-- ★§442 自建板块：localStorage bwork_custom_boards，不受行情通道影响 -->
+          <button data-t="custom" title="自建板块（§442）：本机自维护的板块清单——新建板块 + 手动输入/批量粘贴股票代码，点开走完整成分股分析链；数据存 localStorage，不受行情接口通道影响">⭐ 自建</button>
         </div>
+        <button class="btn ghost" id="cusNew" onclick="cusEditorOpen()" title="新建自建板块（§442）：输入板块名 + 粘贴股票代码，数据存本机 localStorage">➕ 新建板块</button>
         <select class="ctl" id="bsort" data-page-node-id="jFbUbBc4NRFpL0wb2SKiLR">
           <option value="chgDesc" data-page-node-id="5LVQtNSVPu77xrY5BZCHxJ">涨幅 ↓</option>
           <option value="chgAsc" data-page-node-id="P6szVXwtKs1Pelif45aSxH">涨幅 ↑</option>
@@ -1648,6 +1663,7 @@
       <button class="btn ghost" id="wlCyGate" title="长阳不破闸门（独立闸门）：只显示「近 8 根K内出现长阳（阳线 ∧ 涨幅≥5% ∧ 量≥前5日均量×1.5 ∧ 实体占比≥60%）∧ 之后每根收盘 ≥ 长阳开盘价 ∧ 整理段缩量（日均量 ≤ 长阳量×50%）∧ 回踩深度 ≤ 实体一半」的股票（BARSLAST 回溯最近长阳日；末根放量收阳突破整理段高点 = confirm 相位同样通过；日K不足 6 根判未判定）。与 🎯/🩸/J拐头/MA5/ST多头/5日线口诀/回踩MA20 七闸互不互斥 —— 可单独开，也可多闸同开叠加；未判定行隐藏并在状态条如实披露。先点「刷新查询」再开闸最准，再点一次关闭。">⛳ 长阳不破</button>
       <button class="btn ghost" id="wlMbGate" title="📶 MACD布林闸门（第十闸门·主升浪共振）：只显示「布林中轨(MA20)向上 ∧ 收盘站上中轨 ∧ MACD 零轴上方金叉（DIF/DEA 双线零上，金叉在最近 3 根 K 内）∧ 红柱伸长 ∧ 温和放量（量≥前5日均量×1.2）」的股票（MACD 定方向、布林中轨定位置、量能验证 —— 方案A 主升浪共振买点；0 轴下金叉=超跌反弹不过闸；日K不足 40 根判未判定）。与 🎯/🩸/J拐头/MA5/ST多头/5日线口诀/回踩MA20/长阳不破/底分型 九闸互不互斥 —— 可单独开，也可多闸同开叠加；未判定行隐藏并在状态条如实披露。先点「刷新查询」再开闸最准，再点一次关闭。">📶 MACD布林</button>
       <button class="btn ghost" id="wlAdxGate" title="📐 ADX趋势闸门（第十一闸门）：只显示「ADX(14) &gt; 25（Wilder 平滑，趋势强度确认）∧ +DI &gt; −DI（多头方向占优）∧ KDJ J &lt; 80（未超买，不追高）」的股票（ADX/DI Wilder 14 自算：TR/+DM/−DM 平滑 → DI → DX → ADX；连续一字板 TR=0 判未判定；日K不足 29 根或 J 不可判判未判定）。与 🎯/🩸/J拐头/MA5/ST多头/5日线口诀/回踩MA20/长阳不破/底分型/MACD布林 十闸互不互斥 —— 可单独开，也可多闸同开叠加；未判定行隐藏并在状态条如实披露。先点「刷新查询」再开闸最准，再点一次关闭。">📐 ADX趋势</button>
+      <button class="btn ghost" id="wlTorGate" title="🔥 换手率闸门（第十二闸门）：只显示「当日换手率 &gt; 7%（严格大于）」的股票（换手 = 实时快照 ind.turnover，东财 f8 口径，与「换手」列 / 🎯 选股闸门第③条 / K线换手过热背景带同尺同源）。与另十一闸互不互斥 —— 可单独开，也可多闸同开叠加；未判定行隐藏并在状态条如实披露。先点「刷新查询」再开闸最准，再点一次关闭。">🔥 换手率</button>
       <button class="btn ghost" id="wlDfxGate" title="🔻 底分型闸门（第九闸门）：只显示「K2 双最低底分型（K2 低点为三根最低 ∧ K2 高点为三根最低）∧ K3 阳线 ∧ 收盘突破底分型上沿（=K1 最高价）∧ 温和放量（量≥前5日均量×1.2）∧ MA5 向上 ∧ 收盘站上 MA5」的股票（最强档=跳空高开破上沿 / 次强档=高开于K2实体中点上方破上沿；一般档/较弱档/中继形态不过闸 —— 中继防套五维过滤的量能/均线维已内置；日K不足 8 根判未判定）。与 🎯/🩸/J拐头/MA5/ST多头/5日线口诀/回踩MA20/长阳不破 八闸互不互斥 —— 可单独开，也可多闸同开叠加；未判定行隐藏并在状态条如实披露。先点「刷新查询」再开闸最准，再点一次关闭。">🔻 底分型</button>
       <!-- ★ §423（2026-12-12 用户要求「增加一个候选池工作区，自选股工作区闸门筛选出的股票后，批量删除候选池」）：自选「📥 加入候选池」—— 把当前闸门过滤后的过闸股票批量加入「🗂 候选池」工作区（至少一闸开启，多闸 AND 叠加；未判定行不入池并如实报数；重复入池去重，首次入池时间保留） -->
       <button class="btn ghost" id="wlPoolAdd" title="加入候选池：把「当前开着的闸门过滤后」的过闸股票批量加入「🗂 候选池」工作区（至少开启一个闸门；多闸同开取 AND 叠加结果，与自选表过滤完全同源同序）。未判定行（未查询/分析失败/缺数据）不入池并在状态栏如实报数；重复入池自动去重，只更新涨幅与闸门来源，首次入池时间保留。先点「刷新查询」再开闸最准。">📥 加入候选池</button>
@@ -1847,6 +1863,7 @@
         <button class="btn ghost" id="ztpCyGate" title="长阳不破闸门（独立闸门）：只显示「近 8 根K内出现长阳（阳线 ∧ 涨幅≥5% ∧ 量≥前5日均量×1.5 ∧ 实体占比≥60%）∧ 之后每根收盘 ≥ 长阳开盘价 ∧ 整理段缩量（日均量 ≤ 长阳量×50%）∧ 回踩深度 ≤ 实体一半」的股票（BARSLAST 回溯最近长阳日；末根放量收阳突破整理段高点 = confirm 相位同样通过；日K不足 6 根判未判定）。与 🎯/🩸/J拐头/MA5/ST多头/5日线口诀/回踩MA20 七闸互不互斥 —— 可单独开，也可多闸同开叠加；未判定行隐藏、统计条如实披露数量 —— 先点「▶ 分析全部」再开闸最准。再点一次关闭。">⛳ 长阳不破</button>
         <button class="btn ghost" id="ztpMbGate" title="📶 MACD布林闸门（第十闸门·主升浪共振）：只显示「布林中轨(MA20)向上 ∧ 收盘站上中轨 ∧ MACD 零轴上方金叉（DIF/DEA 双线零上，金叉在最近 3 根 K 内）∧ 红柱伸长 ∧ 温和放量（量≥前5日均量×1.2）」的股票（MACD 定方向、布林中轨定位置、量能验证 —— 方案A 主升浪共振买点；0 轴下金叉=超跌反弹不过闸；日K不足 40 根判未判定）。与 🎯/🩸/J拐头/MA5/ST多头/5日线口诀/回踩MA20/长阳不破/底分型 九闸互不互斥 —— 可单独开，也可多闸同开叠加；未判定行隐藏并在状态条如实披露。先点「▶ 分析全部」再开闸最准。再点一次关闭。">📶 MACD布林</button>
         <button class="btn ghost" id="ztpAdxGate" title="📐 ADX趋势闸门（第十一闸门）：只显示「ADX(14) &gt; 25 ∧ +DI &gt; −DI ∧ KDJ J &lt; 80（未超买）」的股票（Wilder ADX(14) 自算；连续一字板 TR=0 判未判定；日K不足 29 根或 J 不可判判未判定）。与另十闸互不互斥 —— 可单独开，也可多闸同开叠加；未判定行隐藏并在状态条如实披露。先点「▶ 分析全部」再开闸最准。再点一次关闭。">📐 ADX趋势</button>
+        <button class="btn ghost" id="ztpTorGate" title="🔥 换手率闸门（第十二闸门）：只显示「当日换手率 &gt; 7%（严格大于）」的股票（换手 = 实时快照 r.qt.turnover，东财 f8 批量报价口径，与「换手」列同尺同源）。与另十一闸互不互斥 —— 可单独开，也可多闸同开叠加；未判定行隐藏并在状态条如实披露。先点「▶ 分析全部」再开闸最准。再点一次关闭。">🔥 换手率</button>
         <button class="btn ghost" id="ztpDfxGate" title="🔻 底分型闸门（第九闸门）：只显示「K2 双最低底分型（K2 低点为三根最低 ∧ K2 高点为三根最低）∧ K3 阳线 ∧ 收盘突破底分型上沿（=K1 最高价）∧ 温和放量（量≥前5日均量×1.2）∧ MA5 向上 ∧ 收盘站上 MA5」的股票（最强档=跳空高开破上沿 / 次强档=高开于K2实体中点上方破上沿；一般档/较弱档/中继形态不过闸 —— 中继防套五维过滤的量能/均线维已内置；日K不足 8 根判未判定）。与 🎯/🩸/J拐头/MA5/ST多头/5日线口诀/回踩MA20/长阳不破 八闸互不互斥 —— 可单独开，也可多闸同开叠加；未判定行隐藏并在状态条如实披露。先点「▶ 分析全部」再开闸最准。再点一次关闭。">🔻 底分型</button>
         <button class="btn ghost" id="ztpClear" title="清空本页这些股票的分析缓存（板块详情里的同一批股票会一起回到「待分析」）" data-page-node-id="qOSi0ckZzVuRDksxkoIudv">清空分析结果</button>
         <button class="btn ghost" id="ztpWlAdd" disabled style="opacity:.5" title="把表格里勾选的股票批量加入「★ 自选」（已在自选里的会自动跳过；顺序与表格一致）" data-page-node-id="uD4o2hdIsqxQWGQFtEacJB">⭐ 批量加自选</button>
@@ -2150,6 +2167,7 @@
         <button class="btn ghost" id="pickCyGate" title="长阳不破闸门（独立开关，与 🎯/🩸/MA5/ST多头/5日线口诀/回踩MA20 互不互斥，可多闸同开叠加）：只留「近 8 根K内出现长阳（阳线 ∧ 涨幅≥5% ∧ 量≥前5日均量×1.5 ∧ 实体占比≥60%）∧ 之后每根收盘 ≥ 长阳开盘价 ∧ 整理段缩量（日均量 ≤ 长阳量×50%）∧ 回踩深度 ≤ 实体一半」的股票（BARSLAST 回溯最近长阳日；末根放量收阳突破整理段高点 = confirm 相位同样通过；日K不足 6 根判未判定；未判定行不入选股表，统计行三类如实报数。先跑完一轮选股再开闸最准；再点一次关闭恢复全量。">⛳ 长阳不破</button>
         <button class="btn ghost" id="pickMbGate" title="📶 MACD布林闸门（第十闸门·主升浪共振）：只显示「布林中轨(MA20)向上 ∧ 收盘站上中轨 ∧ MACD 零轴上方金叉（DIF/DEA 双线零上，金叉在最近 3 根 K 内）∧ 红柱伸长 ∧ 温和放量（量≥前5日均量×1.2）」的股票（MACD 定方向、布林中轨定位置、量能验证 —— 方案A 主升浪共振买点；0 轴下金叉=超跌反弹不过闸；日K不足 40 根判未判定）。与 🎯/🩸/J拐头/MA5/ST多头/5日线口诀/回踩MA20/长阳不破/底分型 九闸互不互斥 —— 可单独开，也可多闸同开叠加；未判定行隐藏并在状态条如实披露。先跑完一轮选股再开闸最准；再点一次关闭恢复全量。">📶 MACD布林</button>
         <button class="btn ghost" id="pickAdxGate" title="📐 ADX趋势闸门（第十一闸门）：只显示「ADX(14) &gt; 25 ∧ +DI &gt; −DI ∧ KDJ J &lt; 80（未超买）」的股票（Wilder ADX(14) 自算；连续一字板 TR=0 判未判定；日K不足 29 根或 J 不可判判未判定）。与另十闸互不互斥 —— 可单独开，也可多闸同开叠加；未判定行隐藏并在状态条如实披露。先跑完一轮选股再开闸最准；再点一次关闭恢复全量。">📐 ADX趋势</button>
+        <button class="btn ghost" id="pickTorGate" title="🔥 换手率闸门（第十二闸门）：只显示「当日换手率 &gt; 7%（严格大于）」的股票（换手 = 实时快照 ind.turnover，东财 f8 口径，与「换手」列同尺同源）。与另十一闸互不互斥 —— 可单独开，也可多闸同开叠加；未判定行隐藏并在状态条如实披露。先跑完一轮选股再开闸最准；再点一次关闭恢复全量。">🔥 换手率</button>
         <button class="btn ghost" id="pickDfxGate" title="🔻 底分型闸门（第九闸门）：只显示「K2 双最低底分型（K2 低点为三根最低 ∧ K2 高点为三根最低）∧ K3 阳线 ∧ 收盘突破底分型上沿（=K1 最高价）∧ 温和放量（量≥前5日均量×1.2）∧ MA5 向上 ∧ 收盘站上 MA5」的股票（最强档=跳空高开破上沿 / 次强档=高开于K2实体中点上方破上沿；一般档/较弱档/中继形态不过闸 —— 中继防套五维过滤的量能/均线维已内置；日K不足 8 根判未判定）。与 🎯/🩸/J拐头/MA5/ST多头/5日线口诀/回踩MA20/长阳不破 八闸互不互斥 —— 可单独开，也可多闸同开叠加；未判定行隐藏并在状态条如实披露。先跑完一轮选股再开闸最准；再点一次关闭恢复全量。">🔻 底分型</button>
         <span class="pick-status" id="pickStatus" style="color:var(--dim);font-size:12px" data-page-node-id="RhBKGNlvnVX1IpOAAXgXDk"></span>
       </div>
@@ -2260,6 +2278,7 @@
         <button class="btn ghost" id="poolcGDfx" title="🔻 底分型闸门（池内）：K2 双最低底分型 ∧ K3 阳线 ∧ 收盘突破底分型上沿 ∧ 温和放量 ∧ MA5 向上站上；与自选 🔻 同源同尺（diFenXingOf 单一真源）。与其它闸互不互斥可叠加；未判定行隐藏并如实报数。再点一次关闭。">🔻 底分型</button>
         <button class="btn ghost" id="poolcGMb" title="📶 MACD布林闸门（池内）：布林中轨向上 ∧ 收盘站上中轨 ∧ MACD 零轴上方金叉（近3根内）∧ 红柱伸长 ∧ 温和放量（≥前5日均量×1.2）；与自选 📶 同源同尺（macdBollOf 单一真源）。与其它闸互不互斥可叠加；未判定行隐藏并如实报数。再点一次关闭。">📶 MACD布林</button>
         <button class="btn ghost" id="poolcGAdx" title="📐 ADX趋势闸门（池内）：ADX(14) &gt; 25 ∧ +DI &gt; −DI ∧ KDJ J &lt; 80（未超买）；与自选 📐 同源同尺（adxDiOf 单一真源）。与其它闸互不互斥可叠加；未判定行隐藏并如实报数。再点一次关闭。">📐 ADX趋势</button>
+        <button class="btn ghost" id="poolcGTor" title="🔥 换手率闸门（池内）：当日换手率 &gt; 7%（严格大于）；与自选 🔥 同源同尺（torGateOf 单一真源）。与其它闸互不互斥可叠加；未判定行隐藏并如实报数。再点一次关闭。">🔥 换手率</button>
         <button class="btn ghost" id="poolcGRun" title="对池内全部股票重跑一遍闸门判定（轻量分析：日K 260 根 + 实时快照，与自选 evaluateOne 同源同尺；判定结果缓存 10 分钟，到期自动重跑）">🔄 重跑闸门</button>
         <button class="btn ghost" id="poolcGOff" title="关闭全部池内闸门，恢复全量列表（不动池数据与自选开关）">🔒 全关</button>
         <span id="poolcGateStat" style="font-size:12px;color:var(--dim)"></span>
@@ -2818,6 +2837,14 @@ function wlSyncBoot() {
 // 板块列表（内存 2 分钟缓存 + 本地 6 小时兜底缓存）
 var __boardCache = {};
 async function getBoards(type) {
+  /* ★§442 自建板块：直接读 localStorage，不走网络 / 缓存 / 东财降级链 */
+  if (type === 'custom') {
+    return cusBoards().map(function (b) {
+      return { code: b.code, name: b.name, index: null, chg: null, flow: null,
+        upCount: null, downCount: null, amount: null,
+        leadName: '', leadCode: '', leadChg: null, leadDownName: '', leadDownCode: '' };
+    });
+  }
   var c = __boardCache[type];
   if (c && Date.now() - c.ts < 120000) return c.list;
   // 本机 push2 家族被整体拦截时，单次要等所有主机 fetch+JSONP 各 9s 超时（约 1 分钟）才失败；
@@ -3259,6 +3286,7 @@ async function bstockRequoteRows(rows) {
     s.amp = qt.amplitude;
     s.turnover = qt.turnover || s.turnover;
     s.volRatio = qt.volRatioQuote;
+    s.name = qt.name || s.name;   /* ★§446 名称回填（腾讯快照 a[1]），CUS 行占位代码被真实名称覆盖 */
     s.mktCap = qt.totalMarket ? qt.totalMarket * 1e8 : s.mktCap;
     s.floatCap = qt.floatMarket ? qt.floatMarket * 1e8 : s.floatCap;
   });
@@ -3266,6 +3294,24 @@ async function bstockRequoteRows(rows) {
 }
 
 async function getBoardStocks(bk, bkName) {
+  /* ★§442 自建板块：成分名单直接来自用户维护的 bwork_custom_boards；
+     行情经 bstockRequoteRows 现拉腾讯快照覆盖（与同日缓存复用同一通道），openBoard 全链自动工作 */
+  if (/^CUS\d+$/.test(String(bk || ''))) {
+    var cb = cusBoardsOf(bk);
+    var codes = (cb && cb.stocks) ? cb.stocks.slice() : [];
+    if (!codes.length) return [];
+    var rows = codes.map(function (c) {
+      var p6 = pad6(c);
+      var sym = /^(4|8|92)/.test(p6) ? ('bj' + p6) : (/^6/.test(p6) ? ('sh' + p6) : ('sz' + p6));  /* 与 emListAll 分支同段位规则 */
+      return { code: p6, sym: sym, name: p6, price: null, chg: null, amount: null, amp: null,
+        turnover: null, volRatio: null, mktCap: null, floatCap: null, flow: null,
+        gain60: null, gainYtd: null, industry: '' };
+    });
+    try { await bstockRequoteRows(rows); } catch (eCQ) {}
+    window.__BSTOCK_SRC = 'custom';
+    window.__BSTOCK_SRC_TS = null;
+    return rows;
+  }
   var ck = BSTOCK_LS_KEY + bk;
   try {
     var r = await emListAll('b:' + bk + '+f:!50', STOCK_FIELDS, { maxPages: 5 });
@@ -17113,6 +17159,64 @@ function buildResultHTML(quote, ind, sr, compact, source, actv, cap, rec, open8,
 
 /* --------------- 单只/批量分析（板块内直接给 sym，省掉名称解析请求）--------------- */
 // ctx：板块上下文（板块热度/板块内排名/板块中期强度），用于辨识度评级的题材绑定维度
+/* ==================================================================
+   ★ §443（2026-12-15 用户确认「增量会话桥」）：同花顺 iFinD 行业/概念口径助手
+   与涨停台 §429/§434 同一份实现（会话桥：盘后在会话里说「更新同花顺行业映射」→
+   iFinD MCP 批量查 → 重写 ifind_ind_map.js → 页面 Ctrl+F5）。增量映射（当前 120 只涨停池股），
+   未映射股一律回落东财原链 —— 回落行为与接入前完全一致。
+   显示层专用：行业列 / 排序 / 导出用 thsGnLabel || thsIndLabel || 东财；
+   f.sec 与 F20 风险行业黑名单保持东财 F10 口径不变（词表精确匹配，换尺会静默失配漏筛）。
+   ================================================================== */
+var GN_BLACKLIST = {
+  '融资融券':1,'转融券标的':1,'沪股通':1,'深股通':1,
+  '国企改革':1,'西部大开发':1,'共同富裕示范区':1,'长三角一体化':1,'京津冀一体化':1,
+  '粤港澳大湾区':1,'一带一路':1,'数字经济':1,'专精特新':1,'新型工业化':1,'新型城镇化':1,
+  '人民币贬值受益':1,'人民币升值受益':1,'高股息精选':1,'独角兽概念':1,
+  '参股银行':1,'参股券商':1,'参股保险':1,'参股期货':1,
+  '同花顺漂亮100':1,'茅指数':1,'宁组合':1,'物联网':1,
+  '摘帽':1,'ST板块':1,'举牌':1,'高送转':1,'低价股':1,'破净股':1,'百元股':1,'微盘股':1
+};
+var GN_SUB_BLACK = ['样本股','成份股','国企改革','预增','预减','扭亏','次新股','股权转让','股权激励','并购重组','借壳'];
+function gnBlack(v) {
+  var s = String(v == null ? '' : v).trim();
+  if (!s) return true;
+  if (GN_BLACKLIST[s]) return true;
+  for (var i = 0; i < GN_SUB_BLACK.length; i++) { if (s.indexOf(GN_SUB_BLACK[i]) >= 0) return true; }
+  return false;
+}
+function thsIndOf(code) {
+  try {
+    var k = String(code == null ? '' : code).replace(/^(sh|sz|bj)/i, '');
+    if (!k) return null;
+    var m = (typeof IFIND_IND_MAP === 'object' && IFIND_IND_MAP) ? IFIND_IND_MAP : null;
+    if (!m) return null;
+    var e = m[k] || m[String(code)] || null;
+    if (!e || typeof e !== 'object') return null;
+    return { l1: String(e.l1 || ''), l2: String(e.l2 || ''), l3: String(e.l3 || '') };
+  } catch (eT) { return null; }
+}
+function thsIndLabel(code) {
+  var t = thsIndOf(code);
+  if (!t) return null;
+  return t.l3 || t.l2 || t.l1 || null;
+}
+function thsGnOf(code) {
+  try {
+    var k = String(code == null ? '' : code).replace(/^(sh|sz|bj)/i, '');
+    if (!k) return null;
+    var m = (typeof IFIND_IND_MAP === 'object' && IFIND_IND_MAP) ? IFIND_IND_MAP : null;
+    if (!m) return null;
+    var e = m[k] || m[String(code)] || null;
+    if (!e || !e.gn || !e.gn.length) return null;
+    return e.gn;
+  } catch (eG) { return null; }
+}
+function thsGnLabel(code) {
+  var g = thsGnOf(code);
+  if (!g) return null;
+  for (var i = 0; i < g.length; i++) { if (!gnBlack(g[i])) return g[i]; }
+  return null;
+}
 async function analyzeStock(stock, ctx) {
   var wait = throttleReq(200);                       // 全局限速，避免触发行情站风控
   if (wait > 0) await sleep(wait);
@@ -17162,8 +17266,12 @@ async function analyzeStock(stock, ctx) {
     try { var prof8 = await fetchEMProfile(stock.sym); if (prof8 && prof8.industry) secName = prof8.industry; } catch (eSec) {}
   }
   if (secName) { try { __SEC_OF[stock.code] = secName; } catch (eSecC) {} }
+  /* ★§443 同花顺口径（显示层）：主概念（黑名单剔除·iFind 原序首个）优先 → THS 三级行业 → null（回落东财）。
+     f.sec / F20 保持东财口径不变；映射未覆盖的股 secThs = null，显示层自动回落东财。 */
+  var secThs = null;
+  try { secThs = (typeof thsGnLabel === 'function') ? (thsGnLabel(stock.code) || thsIndLabel(stock.code) || null) : null; } catch (eThs) { secThs = null; }
   return { ok: true, token: stock.code, code: stock.code, sym: stock.sym, name: quote.name || stock.name,
-    quote: quote, ind: ind, sr: sr, actv: actv, gstats: gstats, cap: cap, rec: rec, open8: open8, m5: m5keep, sec: secName,
+    quote: quote, ind: ind, sr: sr, actv: actv, gstats: gstats, cap: cap, rec: rec, open8: open8, m5: m5keep, sec: secName, secEm: secName, secThs: secThs,
     ma5: computeMA5Strategy(ind), kdj: kdjState(ind.klines), source: data.source, ts: Date.now() };
 }
 
@@ -17932,6 +18040,7 @@ var ST = {
   dfxGateOn: false,      /* ★ §424（2026-12-12）：第九闸门「🔻 底分型」开关（K2双最低分型∧K3阳线∧收盘突破K1最高价(上沿)∧温和放量≥前5日均量×1.2∧MA5向上∧站上MA5；中继防套过滤；diFenXingOf 单一真源） */
   mbGateOn: false,       /* ★ §425（2026-12-12）：第十闸门「📶 MACD布林」开关（布林中轨MA20向上∧收盘站上中轨∧MACD零轴上方金叉≤3根内∧红柱伸长∧温和放量≥前5日均量×1.2；主升浪共振；macdBollOf 单一真源） */
   adxGateOn: false,      /* ★ §432（2026-12-13）：第十一闸门「📐 ADX趋势」开关（ADX(14)>25 ∧ +DI>−DI ∧ J<80 未超买；Wilder ADX 自算；adxDiOf 单一真源） */
+  torGateOn: false,      /* ★ §439（2026-12-15）：第十二闸门「🔥 换手率」开关（当日换手率 > 7% 严格大于；ind.turnover 实时快照通道；torGateOf 单一真源） */
   ztBoardGateOn: false,  /* ★ §417（2026-12-11）：板块全景「🚀 涨停闸门(≥1)」开关（boardZTOf(code).zt >= 1，bwork_ztstat 单一真源；无缓存=未判定，隐藏并披露） */
 };
 
@@ -18363,6 +18472,14 @@ function sortBoards(list) {
 }
 
 function renderMarketStrip(list) {
+  /* ★§442 自建板块：无板块级行情，统计条换口径说明（不冒充 0） */
+  if (ST.btype === 'custom') {
+    el('mktStrip').innerHTML =
+      '<div class="cell"><span>自建板块</span><b>' + list.length + '</b></div>' +
+      '<div class="cell"><span>数据存放</span><b style="color:var(--dim)">本机 localStorage</b></div>' +
+      '<div class="cell"><span>行情</span><b style="color:var(--dim)">点开板块现拉腾讯快照</b></div>';
+    return;
+  }
   var up = 0, down = 0, flat = 0, flow = 0, flowN = 0;
   list.forEach(function (b) {
     if (b.chg > 0) up++; else if (b.chg < 0) down++; else flat++;
@@ -18400,7 +18517,7 @@ function renderStageStockTable() {
   var rowsAll = stageStockRows(k, kw);
   /* ★ §401（2026-11-28 用户要求）：闸门开时只留四条全过；未判定行隐藏并由统计条三类如实披露（纪律同 §397/§398）
      ★ §403（2026-11-28）/ 2026-12-03 改：第二闸门「🩸 超跌股」同款过滤（昨日 J < 10 ∧ 今日 J > 昨日 J；DEV5 已去掉）；与 🎯 闸门互斥独立（开一自动关另） */
-  var gatePend = 0, osPend = 0, jPendS = 0, ma5PendS = 0, stBullPendS = 0, yzPendS = 0, pbPendS = 0, cyPendS = 0, dfxPendS = 0, mbPendS = 0, adxPendS = 0;   /* ★ §420-§425：5日线口诀 / 回踩MA20 / 长阳不破 / 底分型 / MACD布林 闸门未判定计数 */
+  var gatePend = 0, osPend = 0, jPendS = 0, ma5PendS = 0, stBullPendS = 0, yzPendS = 0, pbPendS = 0, cyPendS = 0, dfxPendS = 0, mbPendS = 0, adxPendS = 0, torPendS = 0;   /* ★ §420-§425：5日线口诀 / 回踩MA20 / 长阳不破 / 底分型 / MACD布林 闸门未判定计数 */
   var rows = rowsAll;
   if (ST.gateOn || ST.osGateOn || ST.jGateOn || ST.ma5GateOn || ST.stBullGateOn) {
     rows = rowsAll.filter(function (r) {
@@ -18466,7 +18583,13 @@ function renderStageStockTable() {
         if (axg.ok) ok11 = true;
         else { ok11 = false; if (axg.na) adxPendS++; }
       }
-      return ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9 && ok10 && ok11;
+      var ok12 = true;
+      if (ST.torGateOn) {                                /* ★ §439 换手率闸门：当日换手率 > 7% 严格大于（ind.turnover 与「换手」列同尺）；与另十一闸独立 AND 叠加 */
+        var trg = stTorGateJudge(ST.results[r.code], r);
+        if (trg.ok) ok12 = true;
+        else { ok12 = false; if (trg.na) torPendS++; }
+      }
+      return ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9 && ok10 && ok11 && ok12;
     });
   }
   var poolN = Object.keys(ST.stageStocks || {}).length;   /* 已判定股票池：用户据此判断样本够不够 */
@@ -18516,6 +18639,9 @@ function renderStageStockTable() {
     /* ★ §432：选阶段清单「ADX趋势闸门」第十一闸门（与成分股 stAdxGate 双按钮同步；判定 adxDiOf 单一真源） */
     '<button class="bs-btn" id="stAdxGateS" onclick="stAdxGateToggle()"' + (ST.adxGateOn ? ' style="color:#4fc3f7;border-color:#4fc3f7"' : '') +
     ' title="' + ADX_TITLE + '">' + (ST.adxGateOn ? '🚪 关闭ADX趋势' : '📐 ADX趋势') + '</button>' +
+    /* ★ §439：选阶段清单「换手率闸门」第十二闸门（与成分股 stTorGate 双按钮同步；判定 torGateOf 单一真源） */
+    '<button class="bs-btn" id="stTorGateS" onclick="stTorGateToggle()"' + (ST.torGateOn ? ' style="color:#fbc02d;border-color:#fbc02d"' : '') +
+    ' title="' + TOR_TITLE + '">' + (ST.torGateOn ? '🚪 关闭换手率' : '🔥 换手率') + '</button>' +
     /* ★ §424：选阶段清单「底分型闸门」第九闸门（与成分股 stDfxGate 双按钮同步；判定 diFenXingOf 单一真源） */
     '<button class="bs-btn" id="stDfxGateS" onclick="stDfxGateToggle()"' + (ST.dfxGateOn ? ' style="color:#ba68c8;border-color:#ba68c8"' : '') +
     ' title="' + ST_TITLE + '">' + (ST.dfxGateOn ? '🚪 关闭底分型' : '🔻 底分型') + '</button>' +
@@ -18534,31 +18660,32 @@ function renderStageStockTable() {
     stDfxGateStatHtml(rowsAll) +                   /* ★ §424：底分型闸门披露追加 */
     stMbGateStatHtml(rowsAll) +                    /* ★ §425：MACD布林闸门披露追加 */
     stAdxGateStatHtml(rowsAll) +                   /* ★ §432：ADX趋势闸门披露追加 */
+    stTorGateStatHtml(rowsAll) +                   /* ★ §439：换手率闸门披露追加 */
     '</span></div>';
 
   if (!rows.length) {
-    if ((ST.gateOn || ST.osGateOn || ST.jGateOn || ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) && rowsAll.length) {
+    if ((ST.gateOn || ST.osGateOn || ST.jGateOn || ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) && rowsAll.length) {
       var _gd = (ST.gateOn ? '🎯 闸门四条 = ST多头 ∧ MA20&gt;MA60 ∧ 换手&gt;7% ∧ 成交额&gt;5亿' : '') +
-        (ST.gateOn && (ST.osGateOn || ST.jGateOn || ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) ? '；' : '') +
+        (ST.gateOn && (ST.osGateOn || ST.jGateOn || ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) ? '；' : '') +
         (ST.osGateOn ? '🩸 超跌闸门 = 昨日 J &lt; 10 ∧ 今日 J &gt; 昨日 J' : '') +
-        (ST.osGateOn && (ST.jGateOn || ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) ? '；' : '') +
+        (ST.osGateOn && (ST.jGateOn || ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) ? '；' : '') +
         (ST.jGateOn ? '📈 J拐头闸门 = 昨日 J &lt; 90 ∧ 今日 J &gt; 昨日 J' : '') +
-        (ST.jGateOn && (ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) ? '；' : '') +
+        (ST.jGateOn && (ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) ? '；' : '') +
         (ST.ma5GateOn ? '📈 站上MA5闸门 = 昨收 &lt; MA5 ∧ 今收 &gt; 昨收 ∧ 今收 &gt; MA5' : '') +
-        (ST.ma5GateOn && (ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) ? '；' : '') +
+        (ST.ma5GateOn && (ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) ? '；' : '') +
         (ST.stBullGateOn ? '🚀 ST多头闸门 = SuperTrend（ATR14×3）末根多头' : '') +
-        (ST.stBullGateOn && (ST.yzGateOn || ST.pbGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) ? '；' : '') +
+        (ST.stBullGateOn && (ST.yzGateOn || ST.pbGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) ? '；' : '') +
         (ST.yzGateOn ? '🔥 5日线口诀闸门 = 开盘 &lt; MA5 ∧ 收盘 &gt; MA5 ∧ 涨幅 &gt; 5% ∧ 放量（量≥前5日均量×1.5）' : '') +
-        (ST.yzGateOn && (ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) ? '；' : '') +
+        (ST.yzGateOn && (ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) ? '；' : '') +
         (ST.pbGateOn ? '⚓ 回踩MA20闸门 = 20日线向上 ∧ 回踩进±2%区间 ∧ D1/D2 收盘站上 ∧ 缩量（&lt;20日均量×70%）' : '') +
-        (ST.pbGateOn && (ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) ? '；' : '') +
+        (ST.pbGateOn && (ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) ? '；' : '') +
         (ST.cyGateOn ? '⛳ 长阳不破闸门 = 近8根K内长阳（阳线 ∧ 涨幅≥5% ∧ 放量1.5× ∧ 实体≥60%）∧ 收盘不破长阳开盘 ∧ 整理段缩量 ∧ 浅回踩' : '') +
         (ST.dfxGateOn ? '🔻 底分型闸门 = K2双最低分型 ∧ K3阳线 ∧ 收盘破上沿(K1.h) ∧ 温和放量≥5日均量×1.2 ∧ MA5向上且站上' : '') +
-        (ST.mbGateOn ? '📶 MACD布林闸门 = 中轨(MA20)向上 ∧ 站上中轨 ∧ MACD零轴上方金叉(≤3根) ∧ 红柱伸长 ∧ 温和放量≥5日均量×1.2' : '') + (ST.adxGateOn ? '📐 ADX趋势闸门 = ADX(14) &gt; 25 ∧ +DI &gt; −DI ∧ J &lt; 80（未超买）' : '');
+        (ST.mbGateOn ? '📶 MACD布林闸门 = 中轨(MA20)向上 ∧ 站上中轨 ∧ MACD零轴上方金叉(≤3根) ∧ 红柱伸长 ∧ 温和放量≥5日均量×1.2' : '') + (ST.adxGateOn ? '📐 ADX趋势闸门 = ADX(14) &gt; 25 ∧ +DI &gt; −DI ∧ J &lt; 80（未超买）' : '') + (ST.torGateOn ? '🔥 换手率闸门 = 当日换手率 &gt; 7%（严格大于）' : '');
       el('boardGridWrap').innerHTML = head + '<div class="empty-state"><div class="icon">🚪</div>' +
         '<p>闸门已开：0 只通过</p>' +
         '<p style="font-size:12px;color:#5d6788;margin-top:8px;line-height:1.9">' + _gd + '（与涨停池 / 自选闸门同款同源）。' +
-        ((gatePend || osPend || jPendS || ma5PendS || stBullPendS || yzPendS || pbPendS || cyPendS || dfxPendS || mbPendS) ? '本清单 ' + rowsAll.length + ' 只里 <b style="color:#ffb74d">' + (gatePend + osPend + jPendS + ma5PendS + stBullPendS + yzPendS + pbPendS + cyPendS + dfxPendS + mbPendS) + ' 只未判定</b>（未查询 / 分析失败 / 缺日K / 缺实时报价），点「🔍 扫描阶段」或分析一次即可补齐判定。' : '本清单 ' + rowsAll.length + ' 只全部已判定但不符合闸门条件。') + '</p></div>';
+        ((gatePend || osPend || jPendS || ma5PendS || stBullPendS || yzPendS || pbPendS || cyPendS || dfxPendS || mbPendS || adxPendS || torPendS) ? '本清单 ' + rowsAll.length + ' 只里 <b style="color:#ffb74d">' + (gatePend + osPend + jPendS + ma5PendS + stBullPendS + yzPendS + pbPendS + cyPendS + dfxPendS + mbPendS + adxPendS + torPendS) + ' 只未判定</b>（未查询 / 分析失败 / 缺日K / 缺实时报价），点「🔍 扫描阶段」或分析一次即可补齐判定。' : '本清单 ' + rowsAll.length + ' 只全部已判定但不符合闸门条件。') + '</p></div>';
       return;
     }
     el('boardGridWrap').innerHTML = head + '<div class="empty-state"><div class="icon">🧭</div>' +
@@ -18716,13 +18843,26 @@ function renderBoardGrid() {
         '</p></div>';
       return;
     }
+    if (ST.btype === 'custom' && !kw) {
+      /* ★§442 自建板块空态：引导新建（数据存本机，不受行情通道影响） */
+      el('boardGridWrap').innerHTML = '<div class="empty-state"><div class="icon">⭐</div><p>还没有自建板块</p>' +
+        '<p style="font-size:12px;color:#5d6788;margin-top:8px;line-height:1.9">点上方「➕ 新建板块」：输入板块名 + 粘贴股票代码（每行一个 6 位代码，可带名称备注）。' +
+        '<br>数据存本机 localStorage —— 不受行情接口通道影响；点开板块即现拉腾讯快照行情并自动分析（阶段分布 / 广度 / 涨停家数随之点亮）。</p></div>';
+      return;
+    }
     el('boardGridWrap').innerHTML = '<div class="empty-state"><div class="icon">🔍</div><p>没有匹配「' + escapeHtml(kw) + '」的板块</p></div>';
     return;
   }
-  var cards = arr.map(function (b) {
-    var c = (b.chg === null || b.chg === 0) ? 'flat' : (b.chg > 0 ? 'up' : 'down');
-    var col = (b.chg === null || b.chg === 0) ? '#5d6788' : (b.chg > 0 ? 'var(--up)' : 'var(--down)');
-    var lead = b.leadName ? ('<em>' + escapeHtml(b.leadName) + '</em> ' + (b.leadChg === null ? '' : fmtPct(b.leadChg))) : '—';
+    var cards = arr.map(function (b) {
+    var isCus442 = /^CUS\d+$/.test(b.code);
+    var c = isCus442 ? 'flat' : ((b.chg === null || b.chg === 0) ? 'flat' : (b.chg > 0 ? 'up' : 'down'));
+    var col = isCus442 ? '#7c6fe8' : ((b.chg === null || b.chg === 0) ? '#5d6788' : (b.chg > 0 ? 'var(--up)' : 'var(--down)'));
+    /* ★§442 自建板块卡：行情列不冒充（chg 无板块级行情），显示成分数 + ✎ 编辑入口 */
+    var isCus = /^CUS\d+$/.test(b.code);
+    var cusB = isCus ? cusBoardsOf(b.code) : null;
+    var lead = isCus
+      ? ('<em>⭐ 手动维护</em> ' + ((cusB && cusB.stocks) ? cusB.stocks.length : 0) + ' 只成分')
+      : (b.leadName ? ('<em>' + escapeHtml(b.leadName) + '</em> ' + (b.leadChg === null ? '' : fmtPct(b.leadChg))) : '—');
     var so = boardStageOf(b.code, b.name);
     var stageLine;
     if (!so) stageLine = '<div class="bc-stage"><span class="na">阶段 未分析</span></div>';
@@ -18735,8 +18875,9 @@ function renderBoardGrid() {
        备用通道广度补齐（boardBreadthBackfill）patch 单卡时用**同一份** HTML（同一份数只写一处，
        防两处模板漂移），不再用闭包内联。 */
     return '<div class="bcard" data-bk="' + b.code + '" data-bn="' + escapeHtml(b.name) + '" data-bc="' + (b.chg === null ? '' : b.chg) + '" style="border-left-color:' + col + '">' +
-      '<div class="bc-top"><span class="bc-name">' + escapeHtml(b.name) + '</span>' +
-      '<span class="bc-chg ' + c + '">' + fmtPct(b.chg || 0) + '</span></div>' +
+      '<div class="bc-top"><span class="bc-name">' + (isCus442 ? '⭐ ' : '') + escapeHtml(b.name) +
+      (isCus442 ? '<button class="cus-edit" data-cus="' + b.code + '" title="编辑自建板块（重命名 / 加减成分 / 删除）">✎ 编辑</button>' : '') + '</span>' +
+      '<span class="bc-chg ' + c + '">' + (isCus442 ? '自定义' : fmtPct(b.chg || 0)) + '</span></div>' +
       boardBreadthMidHtml(b) +
       '<div class="bc-bot">领涨 ' + lead + '</div>' +
       stageLine +
@@ -18837,6 +18978,76 @@ async function boardBreadthBackfill() {
     (okN < targets.length ? '（' + (targets.length - okN) + ' 个拉不到成分，如实留白）' : ''));
 }
 
+/* ==================================================================
+   ★ §442 自建板块（2026-12-15 用户确认完整版）：
+   新建/重命名/删除板块 + 单个输入/批量粘贴代码 + 点开走完整成分股分析链。
+   存储 bwork_custom_boards（localStorage）= [{code:'CUS1', name, stocks:['603186',...], ts}]
+   —— 板块宇宙不再受行情接口通道影响（§441 新浪回落宇宙塌缩的根治路径）。
+   行情：getBoardStocks CUS 特判现拉腾讯快照（bstockRequoteRows 同一通道）；openBoard 全链自动工作。
+   ================================================================== */
+var CUS_KEY = 'bwork_custom_boards';
+function cusBoards() { var l = lsGet(CUS_KEY, []); return Array.isArray(l) ? l : []; }
+function cusSaveList(l) { return lsSetEvict(CUS_KEY, l); }
+function cusBoardsOf(code) { var b = cusBoards().filter(function (x) { return x.code === code; })[0]; return b || null; }
+function cusNextCode() { var mx = 0; cusBoards().forEach(function (b) { var m = /^CUS(\d+)$/.exec(b.code || ''); if (m) mx = Math.max(mx, +m[1]); }); return 'CUS' + (mx + 1); }
+/* 成分输入解析：每行一个，抓行内首个 6 位数字（支持「603186 华正新材」「sh603186」等写法）；
+   首位须为 0/3/4/6/8/9（沪深北 A 股段位）；重复自动去重；无法解析的行如实回报（不静默丢弃）。 */
+function cusParseInput(txt) {
+  var out = [], bad = [], seen = {};
+  String(txt || '').split(/\n+/).forEach(function (line) {
+    var t = line.trim(); if (!t) return;
+    var m = t.match(/\d{6}/);
+    if (!m || !/^[034689]/.test(m[0])) { bad.push(t.slice(0, 24)); return; }
+    var code = pad6(m[0]);
+    if (seen[code]) return; seen[code] = 1;
+    out.push(code);
+  });
+  return { codes: out, bad: bad };
+}
+var CUS_EDIT = { code: null };
+function cusEditorOpen(code) {
+  CUS_EDIT.code = code || null;
+  var m = el('cusModal'); if (!m) return;
+  var b = code ? cusBoardsOf(code) : null;
+  m.innerHTML = '<div class="cus-box">' +
+    '<div class="cus-head"><span>' + (code ? '✎ 编辑自建板块' : '➕ 新建自建板块') + '</span><button class="cus-x" onclick="cusEditorClose()">✕</button></div>' +
+    '<label class="cus-l">板块名称（自拟，如：半导体）</label>' +
+    '<input id="cusName" class="ctl" style="width:100%" value="' + (b ? escapeHtml(b.name) : '') + '">' +
+    '<label class="cus-l">成分股（每行一个 6 位代码，可带名称备注如「603186 华正新材」；重复自动去重，无法识别的行会如实提示）</label>' +
+    '<textarea id="cusStocks" class="ctl" style="width:100%;height:180px" placeholder="603186 华正新材\n002371 北方华创\n300782 卓胜微">' + (b ? escapeHtml((b.stocks || []).join('\n')) : '') + '</textarea>' +
+    (code ? '<button class="btn ghost" onclick="cusEditorDelete()" style="margin-top:10px;color:#ff8a80">🗑 删除整个板块</button>' : '') +
+    '<div class="cus-foot"><span id="cusMsg" style="color:#ffb74d;font-size:11.5px"></span>' +
+    '<button class="btn" onclick="cusEditorSave()">💾 保存</button></div></div>';
+  m.style.display = 'flex';
+  try { var n = el('cusName'); if (n) n.focus(); } catch (eF) { }
+}
+function cusEditorClose() { var m = el('cusModal'); if (m) { m.style.display = 'none'; m.innerHTML = ''; } }
+function cusEditorSave() {
+  var name = (el('cusName') ? el('cusName').value : '').trim();
+  var p = cusParseInput(el('cusStocks') ? el('cusStocks').value : '');
+  var msg = el('cusMsg');
+  if (!name) { if (msg) msg.textContent = '板块名称必填'; return; }
+  if (!p.codes.length) { if (msg) msg.textContent = '至少需要 1 个有效 6 位代码（未识别 ' + p.bad.length + ' 行：' + p.bad.slice(0, 2).join(' / ') + '）'; return; }
+  var l = cusBoards();
+  var code = CUS_EDIT.code || cusNextCode();
+  var ex = l.filter(function (x) { return x.code === code; })[0];
+  if (ex) { ex.name = name; ex.stocks = p.codes; ex.ts = Date.now(); }
+  else l.push({ code: code, name: name, stocks: p.codes, ts: Date.now() });
+  cusSaveList(l);
+  cusEditorClose();
+  cusRefreshCustomTab();
+}
+function cusEditorDelete() {
+  if (!CUS_EDIT.code) return;
+  cusSaveList(cusBoards().filter(function (x) { return x.code !== CUS_EDIT.code; }));
+  cusEditorClose();
+  cusRefreshCustomTab();
+}
+function cusRefreshCustomTab() {
+  /* 保存后自动切到「⭐ 自建」tab 并重渲（复用 btypeSeg 既有委托：点按钮 = 切 tab + 清搜索 + loadBoardList） */
+  if (ST.btype === 'custom') { delete __boardCache.custom; loadBoardList(false); }
+  else { var btn = document.querySelector('#btypeSeg button[data-t="custom"]'); if (btn) btn.click(); }
+}
 async function loadBoardList(force) {
   el('boardGridWrap').innerHTML = '<div class="loading"><div class="spinner"></div><p>正在加载板块列表…</p></div>';
   el('mktStrip').innerHTML = '';
@@ -18852,11 +19063,18 @@ async function loadBoardList(force) {
     maybeAutoScanStages();                            /* ★§412 每天首次自动补阶段 */
     var stale = window.__BOARD_STALE;
     if (stale) {
+      var staleSina = list && list.length && list[0] && list[0]._src === 'sina';   /* ★§441 缓存是否来自新浪宇宙 */
       el('mktStrip').innerHTML = '<div class="tip-box" style="width:100%">⚠️ 实时接口暂时不可用，当前显示的是本地缓存（' +
-        new Date(stale).toLocaleString('zh-CN') + '）。点击「刷新实时」重试。</div>' + el('mktStrip').innerHTML;
+        new Date(stale).toLocaleString('zh-CN') + '）。点击「刷新实时」重试。' +
+        (staleSina ? '<br>★§441 <b style="color:#ffb74d">⚠️ 这份缓存来自新浪备用通道（覆盖极小：半导体、存储芯片等行业 / 概念分类均不在内）</b>，' +
+          '东财恢复后自动切回全量，或 <button class="btn ghost" onclick="retryEmBoards()">↻ 重试东财通道</button>。' : '') +
+        '</div>' + el('mktStrip').innerHTML;
     } else if (window.__BOARD_SRC === 'sina') {
       el('mktStrip').innerHTML = '<div class="tip-box" style="width:100%">ℹ️ 东财实时接口被本机网络拦截，板块列表来自<b>新浪财经备用通道</b>' +
         '（含涨跌幅/成交额/领涨股；主力净流入取自<b>新浪板块资金流</b>，与东财口径可能有小幅差异）。点开板块后成分股自动按板块名解析东财 BK 码走 F10 降级链。' +
+        '★§441 <b style="color:#ffb74d">⚠️ 板块宇宙不完整</b>：新浪备用分类体系与东财不同、覆盖极小（东财板块宇宙实测：行业 <b>496</b> 个 / 概念 <b>576</b> 个；新浪行业仅 49 个旧分类、名称完全一致的仅 7 个；新浪概念 172 个分类里<b>没有任何半导体 / 芯片 / 存储 / 封测相关分类</b>）—— ' +
+        '<b>半导体、电池、光伏设备、证券、白酒、存储芯片、光刻机</b> 等绝大多数板块不在其中，<b>属通道降级而非数据删除</b>；' +
+        '东财恢复后自动刷新（每 3 分钟）即切回全量，也可 <button class="btn ghost" onclick="retryEmBoards()">↻ 重试东财通道</button>。' +
         '<div id="bbTip326" style="margin-top:4px"></div></div>' + el('mktStrip').innerHTML;
       /* ★ §326：备用通道下异步串行批量补齐 涨/跌、涨停/跌停 家数（渐进 patch 单卡，不阻塞列表首绘） */
       boardBreadthBackfill();
@@ -18912,6 +19130,16 @@ function maybeAutoScanStages() {
   } catch (e) {}
 }
 
+/* ★ §441（2026-12-15）：东财通道手动重试出口 —— 清「东财不可用」5 分钟窗口 + 主机 30s 冷却，立即全量重拉。
+   背景：东财 3 主机全失败时窗口内直接走新浪备用（49 个旧分类，缺东财 496 板块中的 489 个，
+   半导体 BK1036 等全不在），此前没有任何手动重试东财的出口；本函数只开出口，不改自动冷却节奏。 */
+function retryEmBoards(){
+  try {
+    window.__BOARD_EM_DOWN = 0;
+    __emHostDown = {};
+    loadBoardList(true);
+  } catch (eRB) { }
+}
 /* ===== ★ 2026-09-30（用户要求）：板块全景 · 交易时间每 3 分钟自动刷新一次 =====
    仿 WATCH_AUTO 的 setInterval 1 秒 tick 模式；三重门：交易时段（inTrading）/ 页面在前台 /
    板块视图处于 on。离开视图或收盘后自动挂起，回来重新起算 180 秒倒计时。 */
@@ -27704,7 +27932,7 @@ function detailRowHTML(code) {
 function stockRowHTML(s) {
   /* ★ §401 / §412：闸门开时过闸行左侧绿条高亮（与涨停池/自选 gate-pass 同款样式；判定有 r.__ztpGate 缓存，便宜） */
   var _gr = ST.results[s.code];
-  var _gp = !!((ST.gateOn && _gr && stGateJudge(_gr, s).ok) || (ST.jGateOn && _gr && stJGateJudge(_gr, s).ok) || (ST.ma5GateOn && _gr && stMa5GateJudge(_gr, s).ok) || (ST.stBullGateOn && _gr && stStBullGateJudge(_gr, s).ok) || (ST.yzGateOn && _gr && stYzMa5GateJudge(_gr, s).ok) || (ST.pbGateOn && _gr && stPbGateJudge(_gr, s).ok) || (ST.cyGateOn && _gr && stCyGateJudge(_gr, s).ok) || (ST.dfxGateOn && _gr && stDfxGateJudge(_gr, s).ok) || (ST.mbGateOn && _gr && stMbGateJudge(_gr, s).ok) || (ST.adxGateOn && _gr && stAdxGateJudge(_gr, s).ok));
+  var _gp = !!((ST.gateOn && _gr && stGateJudge(_gr, s).ok) || (ST.jGateOn && _gr && stJGateJudge(_gr, s).ok) || (ST.ma5GateOn && _gr && stMa5GateJudge(_gr, s).ok) || (ST.stBullGateOn && _gr && stStBullGateJudge(_gr, s).ok) || (ST.yzGateOn && _gr && stYzMa5GateJudge(_gr, s).ok) || (ST.pbGateOn && _gr && stPbGateJudge(_gr, s).ok) || (ST.cyGateOn && _gr && stCyGateJudge(_gr, s).ok) || (ST.dfxGateOn && _gr && stDfxGateJudge(_gr, s).ok) || (ST.mbGateOn && _gr && stMbGateJudge(_gr, s).ok) || (ST.adxGateOn && _gr && stAdxGateJudge(_gr, s).ok) || (ST.torGateOn && _gr && stTorGateJudge(_gr, s).ok));
   return '<tr class="batch-row' + (ST.rowOpen[s.code] ? ' open' : '') + (_gp ? ' gate-pass' : '') + '" data-code="' + s.code + '">' + rowCells(s, { selMode: 1 }) + '</tr>' +
     (ST.rowOpen[s.code] ? detailRowHTML(s.code) : '');
 }
@@ -29185,6 +29413,7 @@ function renderDetailBody() {
     if (ST.dfxGateOn && !stDfxGateJudge(ST.results[s.code], s).ok) return false; /* ★ §424：第九闸门「🔻 底分型」(K2双最低分型 ∧ K3阳线 ∧ 收盘破上沿 ∧ 温和放量 ∧ MA5向上且站上)，与另八闸独立 AND 叠加 */
     if (ST.mbGateOn && !stMbGateJudge(ST.results[s.code], s).ok) return false; /* ★ §425：第十闸门「📶 MACD布林」(中轨向上 ∧ 站上中轨 ∧ 零轴上方金叉≤3根 ∧ 红柱伸长 ∧ 温和放量)，与另九闸独立 AND 叠加 */
     if (ST.adxGateOn && !stAdxGateJudge(ST.results[s.code], s).ok) return false; /* ★ §432：第十一闸门「📐 ADX趋势」(ADX(14)>25 ∧ +DI>−DI ∧ J<80 未超买)，与另十闸独立 AND 叠加 */
+    if (ST.torGateOn && !stTorGateJudge(ST.results[s.code], s).ok) return false; /* ★ §439：第十二闸门「🔥 换手率」(当日换手率 > 7% 严格大于)，与另十一闸独立 AND 叠加 */
     var r = ST.results[s.code];
     /* ★§402 ST多空筛选（2026-11-28 用户指令）：bull=SuperTrend 末根 dir===1（与「ST多空」列同尺）
        bear=dir===-1 · na=缺日K/未起算/异常 → 如实归「未判定」，不硬猜方向。旧 capf/recf/actvf 三段筛选已随行下线。 */
@@ -29322,7 +29551,7 @@ function renderDetailBody() {
     var failed = d.stocks.filter(function (s) { var r = ST.results[s.code]; return r && !r.ok; });
     /* ★ §401：闸门开时未判定（待分析/失败）行隐藏 —— 数量走 stGateStatHtml 的「未判定」披露；全空时见下方空态引导
        ★ §403：超跌闸门开启时同款处理（osGateStatHtml 披露） */
-    if (ST.gateOn || ST.osGateOn || ST.jGateOn || ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) { pending = []; failed = []; }
+    if (ST.gateOn || ST.osGateOn || ST.jGateOn || ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) { pending = []; failed = []; }
     if (pending.length) {
       body += '<tr class="group-head"><td colspan="21">⏳ 待分析 / 分析中' +
         '<span class="g-tip">点击「开始分析」继续（当前范围内尚未判定的股票）</span>' +
@@ -29335,8 +29564,8 @@ function renderDetailBody() {
     }
     if (!stat.done && !pending.length) {
       body += '<tr><td colspan="21" style="color:var(--dim);text-align:center;padding:26px">' +
-        ((ST.gateOn || ST.osGateOn || ST.jGateOn || ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn)
-          ? ((ST.gateOn ? '🎯 选股闸门' : '') + (ST.gateOn && (ST.osGateOn || ST.jGateOn || ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) ? ' + ' : '') + (ST.osGateOn ? '🩸 超跌闸门' : '') + (ST.osGateOn && (ST.jGateOn || ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) ? ' + ' : '') + (ST.jGateOn ? '📈 J拐头闸门' : '') + (ST.jGateOn && (ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) ? ' + ' : '') + (ST.ma5GateOn ? '📈 站上MA5闸门' : '') + (ST.ma5GateOn && (ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) ? ' + ' : '') + (ST.stBullGateOn ? '🚀 ST多头闸门' : '') + (ST.stBullGateOn && (ST.yzGateOn || ST.pbGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) ? ' + ' : '') + (ST.yzGateOn ? '🔥 5日线口诀闸门' : '') + (ST.yzGateOn && (ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) ? ' + ' : '') + (ST.pbGateOn ? '⚓ 回踩MA20闸门' : '') + (ST.pbGateOn && (ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) ? ' + ' : '') + (ST.cyGateOn ? '⛳ 长阳不破闸门' : '') + (ST.cyGateOn && (ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn) ? ' + ' : '') + (ST.dfxGateOn ? '🔻 底分型闸门' : '') + (ST.dfxGateOn && ST.mbGateOn ? ' + ' : '') + (ST.mbGateOn ? '📶 MACD布林闸门' : '') + (ST.mbGateOn && ST.adxGateOn ? ' + ' : '') + (ST.adxGateOn ? '📐 ADX趋势闸门' : '') + '已开，但本板块还没有任何已判定股票 —— 先点上方「开始分析」补齐判定，未判定行在闸门开启时不显示')
+        ((ST.gateOn || ST.osGateOn || ST.jGateOn || ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn)
+          ? ((ST.gateOn ? '🎯 选股闸门' : '') + (ST.gateOn && (ST.osGateOn || ST.jGateOn || ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) ? ' + ' : '') + (ST.osGateOn ? '🩸 超跌闸门' : '') + (ST.osGateOn && (ST.jGateOn || ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) ? ' + ' : '') + (ST.jGateOn ? '📈 J拐头闸门' : '') + (ST.jGateOn && (ST.ma5GateOn || ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) ? ' + ' : '') + (ST.ma5GateOn ? '📈 站上MA5闸门' : '') + (ST.ma5GateOn && (ST.stBullGateOn || ST.yzGateOn || ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) ? ' + ' : '') + (ST.stBullGateOn ? '🚀 ST多头闸门' : '') + (ST.stBullGateOn && (ST.yzGateOn || ST.pbGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) ? ' + ' : '') + (ST.yzGateOn ? '🔥 5日线口诀闸门' : '') + (ST.yzGateOn && (ST.pbGateOn || ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) ? ' + ' : '') + (ST.pbGateOn ? '⚓ 回踩MA20闸门' : '') + (ST.pbGateOn && (ST.cyGateOn || ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) ? ' + ' : '') + (ST.cyGateOn ? '⛳ 长阳不破闸门' : '') + (ST.cyGateOn && (ST.dfxGateOn || ST.mbGateOn || ST.adxGateOn || ST.torGateOn) ? ' + ' : '') + (ST.dfxGateOn ? '🔻 底分型闸门' : '') + (ST.dfxGateOn && ST.mbGateOn ? ' + ' : '') + (ST.mbGateOn ? '📶 MACD布林闸门' : '') + (ST.mbGateOn && ST.adxGateOn ? ' + ' : '') + (ST.adxGateOn ? '📐 ADX趋势闸门' : '') + (ST.adxGateOn && ST.torGateOn ? ' + ' : '') + (ST.torGateOn ? '🔥 换手率闸门' : '') + '已开，但本板块还没有任何已判定股票 —— 先点上方「开始分析」补齐判定，未判定行在闸门开启时不显示')
           : '暂无数据') + '</td></tr>';
     }
   }
@@ -29383,6 +29612,9 @@ function renderBoardDetail() {
     /* ★ §432：板块成分股「ADX趋势闸门」第十一闸门（与 stAdxGateS 双按钮同步；判定 adxDiOf 单一真源） */
     '<button class="btn ghost" id="stAdxGate" onclick="stAdxGateToggle()"' + (ST.adxGateOn ? ' style="color:#4fc3f7;border-color:#4fc3f7"' : '') +
     ' title="' + ADX_TITLE + '">' + (ST.adxGateOn ? '🚪 关闭ADX趋势' : '📐 ADX趋势') + '</button>' +
+    /* ★ §439：成分股「换手率闸门」第十二闸门（与选阶段 stTorGateS 双按钮同步；判定 torGateOf 单一真源） */
+    '<button class="btn ghost" id="stTorGate" onclick="stTorGateToggle()"' + (ST.torGateOn ? ' style="color:#fbc02d;border-color:#fbc02d"' : '') +
+    ' title="' + TOR_TITLE + '">' + (ST.torGateOn ? '🚪 关闭换手率' : '🔥 换手率') + '</button>' +
     /* ★ §424：板块成分股「底分型闸门」第九闸门（与 stDfxGateS 双按钮同步；判定 diFenXingOf 单一真源） */
     '<button class="btn ghost" id="stDfxGate" onclick="stDfxGateToggle()"' + (ST.dfxGateOn ? ' style="color:#ba68c8;border-color:#ba68c8"' : '') +
     ' title="' + ST_TITLE + '">' + (ST.dfxGateOn ? '🚪 关闭底分型' : '🔻 底分型') + '</button>' +
@@ -29983,7 +30215,7 @@ function singleWlAddBatch() {
 /* =========================================================================
    自选列表：自动拉取每只自选股的实时诊断并内联成表格
    ========================================================================= */
-var WATCH = { running: false, runId: 0, results: [], open: {}, loaded: false, lastTs: 0, stageFilter: 'all', ma5Filter: 'all', sel: {}, gateOn: false, osGateOn: false, jGateOn: false, ma5GateOn: false, stBullGateOn: false, yzGateOn: false, pbGateOn: false, cyGateOn: false, dfxGateOn: false, mbGateOn: false, adxGateOn: false };   /* ★ §398 gateOn：选股闸门开=只显四条全过的行；★ §403 osGateOn：第二闸门「🩸 超跌股」；★ §412 jGateOn：J拐头闸门(<90)；★ §414 ma5GateOn：站上MA5闸门，与另三闸互不互斥；★ §416 stBullGateOn：ST多头闸门（SuperTrend 末根多头），与另四闸互不互斥；★ §420 yzGateOn：5日线口诀闸门（开盘<MA5 ∧ 收盘>MA5 ∧ 涨幅>5% ∧ 放量），与另五闸互不互斥；★ §421 pbGateOn：回踩MA20确认闸门（20日线向上 ∧ D1/D2 收盘站上 ∧ 缩量回踩），与另六闸互不互斥；★ §422 cyGateOn：长阳不破闸门（长阳∧收盘≥长阳开盘∧缩量∧浅回踩∧≤8根K），与另七闸互不互斥；★ §424 dfxGateOn：底分型闸门（K2双最低分型∧K3阳线∧收盘破上沿∧温和放量∧MA5向上且站上），与另八闸互不互斥；★ §425 mbGateOn：MACD布林闸门（中轨向上∧站上中轨∧零轴上方金叉≤3根∧红柱伸长∧温和放量），与另九闸互不互斥；★ §432 adxGateOn：ADX趋势闸门（ADX(14)>25 ∧ +DI>−DI ∧ J<80 未超买），与另十闸互不互斥 */
+var WATCH = { running: false, runId: 0, results: [], open: {}, loaded: false, lastTs: 0, stageFilter: 'all', ma5Filter: 'all', sel: {}, gateOn: false, osGateOn: false, jGateOn: false, ma5GateOn: false, stBullGateOn: false, yzGateOn: false, pbGateOn: false, cyGateOn: false, dfxGateOn: false, mbGateOn: false, adxGateOn: false, torGateOn: false };   /* ★ §398 gateOn：选股闸门开=只显四条全过的行；★ §403 osGateOn：第二闸门「🩸 超跌股」；★ §412 jGateOn：J拐头闸门(<90)；★ §414 ma5GateOn：站上MA5闸门，与另三闸互不互斥；★ §416 stBullGateOn：ST多头闸门（SuperTrend 末根多头），与另四闸互不互斥；★ §420 yzGateOn：5日线口诀闸门（开盘<MA5 ∧ 收盘>MA5 ∧ 涨幅>5% ∧ 放量），与另五闸互不互斥；★ §421 pbGateOn：回踩MA20确认闸门（20日线向上 ∧ D1/D2 收盘站上 ∧ 缩量回踩），与另六闸互不互斥；★ §422 cyGateOn：长阳不破闸门（长阳∧收盘≥长阳开盘∧缩量∧浅回踩∧≤8根K），与另七闸互不互斥；★ §424 dfxGateOn：底分型闸门（K2双最低分型∧K3阳线∧收盘破上沿∧温和放量∧MA5向上且站上），与另八闸互不互斥；★ §425 mbGateOn：MACD布林闸门（中轨向上∧站上中轨∧零轴上方金叉≤3根∧红柱伸长∧温和放量），与另九闸互不互斥；★ §432 adxGateOn：ADX趋势闸门（ADX(14)>25 ∧ +DI>−DI ∧ J<80 未超买），与另十闸互不互斥 */
 
 async function runWatchSearch() {
   var a = wlGet();
@@ -30383,6 +30615,7 @@ function watchGateFilteredArr() {
   apply(WATCH.dfxGateOn, wlDfxGateJudge);   /* ★ §424 候选池同源：底分型闸门开启时同样参与 AND 过滤 */
   apply(WATCH.mbGateOn, wlMbGateJudge);     /* ★ §425 候选池同源：MACD布林闸门开启时同样参与 AND 过滤 */
   apply(WATCH.adxGateOn, wlAdxGateJudge);   /* ★ §432 候选池同源：ADX趋势闸门开启时同样参与 AND 过滤 */
+  apply(WATCH.torGateOn, wlTorGateJudge);   /* ★ §439 候选池同源：换手率闸门开启时同样参与 AND 过滤 */
   if (!any) { arr = []; na = 0; bad = 0; }   /* 无闸开启 → 未筛选任何行，如实返回空集 */
   return { rows: arr, any: any, na: na + bad };
 }
@@ -30399,6 +30632,7 @@ function watchGateNamesOn() {
   if (WATCH.dfxGateOn) n.push('🔻底分型');
   if (WATCH.mbGateOn) n.push('📶MACD布林');
   if (WATCH.adxGateOn) n.push('📐ADX趋势');
+  if (WATCH.torGateOn) n.push('🔥换手>7%');
   return n.join('+');
 }
 function poolcHM() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
@@ -30614,7 +30848,8 @@ var POOLC_GATE_DEFS = [
   { k: 'cy',  id: 'poolcGCy',  short: '⛳长阳不破',  judge: function (r) { return wlCyGateJudge(r); } },
   { k: 'dfx', id: 'poolcGDfx', short: '🔻底分型',    judge: function (r) { return wlDfxGateJudge(r); } },
   { k: 'mb',  id: 'poolcGMb',  short: '📶MACD布林', judge: function (r) { return wlMbGateJudge(r); } },
-  { k: 'adx', id: 'poolcGAdx', short: '📐ADX趋势',  judge: function (r) { return wlAdxGateJudge(r); } }
+  { k: 'adx', id: 'poolcGAdx', short: '📐ADX趋势',  judge: function (r) { return wlAdxGateJudge(r); } },
+  { k: 'tor', id: 'poolcGTor', short: '🔥换手>7%',  judge: function (r) { return wlTorGateJudge(r); } }
 ];
 POOLC.gates = (function () { var o = lsGet(POOLC_GKEY); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; })();   /* 池内闸门开关（跨刷新持久） */
 POOLC.ana = {};              /* 判定缓存：code → { r, t }（内存，不落 localStorage —— 与自选分析缓存同口径） */
@@ -30725,7 +30960,7 @@ function watchBatchBody() {
   wlEntryMapBuild();                          /* ★ 2026-10-01：先建 code→entry 映射（本行渲染与 wlpnl 排序共用），再排序 */
   /* ★ §398 闸门：只留四条全过；未判定（含分析失败行）隐藏并计数 —— 统计在 wlGateStatHtml，空态在此披露
      ★ §403 第二闸门「🩸 超跌股」：同款过滤（昨日 J < 10 ∧ 今日 J > 昨日 J；DEV5 已去掉），与🎯闸门互斥独立（开一自动关另） */
-  var gatePend = 0, osPendW = 0, jPendW = 0, ma5PendW = 0, stBullPendW = 0, yzPendW = 0, pbPendW = 0, cyPendW = 0, dfxPendW = 0, mbPendW = 0, adxPendW = 0;   /* ★ §420-§425：5日线口诀 / 回踩MA20 / 长阳不破 / 底分型 / MACD布林 闸门未判定计数 */
+  var gatePend = 0, osPendW = 0, jPendW = 0, ma5PendW = 0, stBullPendW = 0, yzPendW = 0, pbPendW = 0, cyPendW = 0, dfxPendW = 0, mbPendW = 0, adxPendW = 0, torPendW = 0;   /* ★ §420-§425：5日线口诀 / 回踩MA20 / 长阳不破 / 底分型 / MACD布林 闸门未判定计数 */
   if (WATCH.gateOn) {
     arr = arr.filter(function (r) {
       var g = wlGateJudge(r);
@@ -30814,16 +31049,24 @@ function watchBatchBody() {
       return false;
     });
   }
+  if (WATCH.torGateOn) {                                 /* ★ §439 换手率闸门：当日换手率 > 7% 严格大于；与另十一闸独立 AND 叠加 */
+    arr = arr.filter(function (r) {
+      var g = wlTorGateJudge(r);
+      if (g.ok) return true;
+      torPendW++;
+      return false;
+    });
+  }
   if (!arr.length) {
-    if ((WATCH.gateOn || WATCH.osGateOn || WATCH.jGateOn || WATCH.ma5GateOn || WATCH.stBullGateOn || WATCH.yzGateOn || WATCH.pbGateOn || WATCH.cyGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn) && WATCH.results.length) {
-      var _gn = (WATCH.gateOn ? '🎯 选股闸门' : '') + (WATCH.gateOn && (WATCH.osGateOn || WATCH.jGateOn || WATCH.ma5GateOn || WATCH.stBullGateOn || WATCH.yzGateOn || WATCH.pbGateOn || WATCH.cyGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn) ? ' + ' : '') +
-        (WATCH.osGateOn ? '🩸 超跌闸门' : '') + (WATCH.osGateOn && (WATCH.jGateOn || WATCH.ma5GateOn || WATCH.stBullGateOn || WATCH.yzGateOn || WATCH.pbGateOn || WATCH.cyGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn) ? ' + ' : '') +
-        (WATCH.jGateOn ? '📈 J拐头闸门' : '') + (WATCH.jGateOn && (WATCH.ma5GateOn || WATCH.stBullGateOn || WATCH.yzGateOn || WATCH.pbGateOn || WATCH.cyGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn) ? ' + ' : '') + (WATCH.ma5GateOn ? '📈 站上MA5闸门' : '') +
-        (WATCH.ma5GateOn && (WATCH.stBullGateOn || WATCH.yzGateOn || WATCH.pbGateOn || WATCH.cyGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn) ? ' + ' : '') + (WATCH.stBullGateOn ? '🚀 ST多头闸门' : '') +
-        (WATCH.stBullGateOn && (WATCH.yzGateOn || WATCH.pbGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn) ? ' + ' : '') + (WATCH.yzGateOn ? '🔥 5日线口诀闸门' : '') +
-        (WATCH.yzGateOn && (WATCH.pbGateOn || WATCH.cyGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn) ? ' + ' : '') + (WATCH.pbGateOn ? '⚓ 回踩MA20闸门' : '') + (WATCH.pbGateOn && (WATCH.cyGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn) ? ' + ' : '') + (WATCH.cyGateOn ? '⛳ 长阳不破闸门' : '') + (WATCH.cyGateOn && (WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn) ? ' + ' : '') + (WATCH.dfxGateOn ? '🔻 底分型闸门' : '') + (WATCH.dfxGateOn && WATCH.mbGateOn ? ' + ' : '') + (WATCH.mbGateOn ? '📶 MACD布林闸门' : '') + (WATCH.mbGateOn && WATCH.adxGateOn ? ' + ' : '') + (WATCH.adxGateOn ? '📐 ADX趋势闸门' : '');
+    if ((WATCH.gateOn || WATCH.osGateOn || WATCH.jGateOn || WATCH.ma5GateOn || WATCH.stBullGateOn || WATCH.yzGateOn || WATCH.pbGateOn || WATCH.cyGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn || WATCH.torGateOn) && WATCH.results.length) {
+      var _gn = (WATCH.gateOn ? '🎯 选股闸门' : '') + (WATCH.gateOn && (WATCH.osGateOn || WATCH.jGateOn || WATCH.ma5GateOn || WATCH.stBullGateOn || WATCH.yzGateOn || WATCH.pbGateOn || WATCH.cyGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn || WATCH.torGateOn) ? ' + ' : '') +
+        (WATCH.osGateOn ? '🩸 超跌闸门' : '') + (WATCH.osGateOn && (WATCH.jGateOn || WATCH.ma5GateOn || WATCH.stBullGateOn || WATCH.yzGateOn || WATCH.pbGateOn || WATCH.cyGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn || WATCH.torGateOn) ? ' + ' : '') +
+        (WATCH.jGateOn ? '📈 J拐头闸门' : '') + (WATCH.jGateOn && (WATCH.ma5GateOn || WATCH.stBullGateOn || WATCH.yzGateOn || WATCH.pbGateOn || WATCH.cyGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn || WATCH.torGateOn) ? ' + ' : '') + (WATCH.ma5GateOn ? '📈 站上MA5闸门' : '') +
+        (WATCH.ma5GateOn && (WATCH.stBullGateOn || WATCH.yzGateOn || WATCH.pbGateOn || WATCH.cyGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn || WATCH.torGateOn) ? ' + ' : '') + (WATCH.stBullGateOn ? '🚀 ST多头闸门' : '') +
+        (WATCH.stBullGateOn && (WATCH.yzGateOn || WATCH.pbGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn || WATCH.torGateOn) ? ' + ' : '') + (WATCH.yzGateOn ? '🔥 5日线口诀闸门' : '') +
+        (WATCH.yzGateOn && (WATCH.pbGateOn || WATCH.cyGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn || WATCH.torGateOn) ? ' + ' : '') + (WATCH.pbGateOn ? '⚓ 回踩MA20闸门' : '') + (WATCH.pbGateOn && (WATCH.cyGateOn || WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn || WATCH.torGateOn) ? ' + ' : '') + (WATCH.cyGateOn ? '⛳ 长阳不破闸门' : '') + (WATCH.cyGateOn && (WATCH.dfxGateOn || WATCH.mbGateOn || WATCH.adxGateOn || WATCH.torGateOn) ? ' + ' : '') + (WATCH.dfxGateOn ? '🔻 底分型闸门' : '') + (WATCH.dfxGateOn && WATCH.mbGateOn ? ' + ' : '') + (WATCH.mbGateOn ? '📶 MACD布林闸门' : '') + (WATCH.mbGateOn && WATCH.adxGateOn ? ' + ' : '') + (WATCH.adxGateOn ? '📐 ADX趋势闸门' : '') + (WATCH.adxGateOn && WATCH.torGateOn ? ' + ' : '') + (WATCH.torGateOn ? '🔥 换手率闸门' : '');
       return '<tr><td colspan="22" style="color:var(--dim)">' + _gn + '已开：0 只通过' +
-        ((gatePend || osPendW || jPendW || ma5PendW || stBullPendW || yzPendW || pbPendW || cyPendW || dfxPendW || mbPendW || adxPendW) ? '（' + (gatePend + osPendW + jPendW + ma5PendW + stBullPendW + yzPendW + pbPendW + cyPendW + dfxPendW + mbPendW + adxPendW) + ' 只未判定或不符合 —— 未判定 = 未查询 / 分析失败 / 缺实时报价 / 缺日K，点上方「刷新查询」补齐）' : '（自选内全部不符合闸门条件）') + '</td></tr>';
+        ((gatePend || osPendW || jPendW || ma5PendW || stBullPendW || yzPendW || pbPendW || cyPendW || dfxPendW || mbPendW || adxPendW || torPendW) ? '（' + (gatePend + osPendW + jPendW + ma5PendW + stBullPendW + yzPendW + pbPendW + cyPendW + dfxPendW + mbPendW + adxPendW + torPendW) + ' 只未判定或不符合 —— 未判定 = 未查询 / 分析失败 / 缺实时报价 / 缺日K，点上方「刷新查询」补齐）' : '（自选内全部不符合闸门条件）') + '</td></tr>';
     }
     return '';
   }
@@ -30967,6 +31210,7 @@ function renderWatch() {
     gateH += wlDfxGateStatHtml();                  /* ★ §424：底分型闸门披露追加 */
     gateH += wlMbGateStatHtml();                   /* ★ §425：MACD布林闸门披露追加 */
     gateH += wlAdxGateStatHtml();                  /* ★ §432：ADX趋势闸门披露追加 */
+    gateH += wlTorGateStatHtml();                  /* ★ §439：换手率闸门披露追加 */
     if (gateH) st.innerHTML = escapeHtml(st.textContent) + gateH;
   }
   // 统计各阶段数量
@@ -41149,6 +41393,7 @@ var ZTPL = { key: '', loading: false, done: false, rows: [], diag: null,
   dfxGateOn: false,                                      /* ★ §424（2026-12-12）：涨停池「🔻 底分型闸门」（K2双最低分型∧K3阳线∧收盘破上沿∧温和放量∧MA5向上且站上）独立开关；与另八闸互不互斥可叠加；判定单一真源 diFenXingOf */
   mbGateOn: false,                                       /* ★ §425（2026-12-12）：涨停池「📶 MACD布林闸门」（中轨向上∧站上中轨∧零轴上方金叉≤3根∧红柱伸长∧温和放量）独立开关；与另九闸互不互斥可叠加；判定单一真源 macdBollOf */
   adxGateOn: false,                                      /* ★ §432（2026-12-13）：涨停池「📐 ADX趋势闸门」（ADX(14)>25 ∧ +DI>−DI ∧ J<80）独立开关；与另十闸互不互斥可叠加；判定单一真源 adxDiOf */
+  torGateOn: false,                                      /* ★ §439（2026-12-15）：涨停池「🔥 换手率闸门」（当日换手率 > 7% 严格大于）独立开关；与另十一闸互不互斥可叠加；判定单一真源 torGateOf */
   gateOn: false };                                       /* ★ §397 选股闸门：开=只显四条全过的行 */
 
 function ztpoolStatus(msg, err) {
@@ -42587,6 +42832,107 @@ function pickAdxGateStatHtml() {
   return adxGateStatCore(n, pass, pendN);
 }
 /* ==== ADXGATE-END ==== */
+/* ==== TORGATE-BEGIN ==== */
+/* ---------------------------------------------------------------------------
+   ★ §439（2026-12-15 用户指令「所有工作区，增加一个闸门，换手率大于7%」）：第十二闸门「🔥 换手率」
+     判据：当日换手率 > 7%（严格大于）。
+     数据通道单一真源 = ind.turnover（analyzeStock/computeIndicators 实时快照，东财 f8 口径，与「换手」列同尺）；
+     涨停池行走 r.qt.turnover（批量报价 f8 同口径）。与 🎯 选股闸门第③条「换手>7%」（§406）、
+     K线换手过热背景带 KL_TOR_HOT = 7（§408）同线同尺；本闸为独立开关，与另十一闸互不互斥可叠加（AND）。
+     三态纪律：ok=true / ok=false∧na=false（数据齐但不符合）/ na=true（缺实时快照/未分析）绝不混 false。
+     纯参考层：不打分、不发买卖信号、不进钉钉。
+   --------------------------------------------------------------------------- */
+var TOR_GATE_MIN = 7;   /* 换手率闸门阈值（%）：> 7 严格大于（与 §406 选股闸门第③条、§408 KL_TOR_HOT 同线） */
+/* ★ §427 同坑预防：TOR_TITLE 被选阶段清单按钮条引用，定义与引用同 § 落地（文案与判据同口径）。 */
+var TOR_TITLE = '🔥 换手率闸门（第十二闸门）：只显示「当日换手率 &gt; 7%（严格大于）」的股票（换手 = 实时快照 ind.turnover，东财 f8 口径，与「换手」列 / 🎯 选股闸门第③条 / K线换手过热背景带同尺同源）。与 🎯/🩸/J拐头/MA5/ST多头/5日线口诀/回踩MA20/长阳不破/底分型/MACD布林/ADX趋势 十一闸互不互斥可叠加；未判定行隐藏，统计条披露数量。';
+/* 判定核心：接收换手率数值（%），四工作区共用唯一真源 */
+function torGateOf(turn) {
+  var na = (turn == null || !isFinite(turn));
+  return { ok: !na && turn > TOR_GATE_MIN, na: na, tor: na ? null : turn };
+}
+function ztpTorGateJudge(r) { return torGateOf(r && r.qt ? r.qt.turnover : null); }
+function wlTorGateJudge(r) { return torGateOf(r && r.ind && r.ind.turnover != null ? r.ind.turnover : null); }
+function stTorGateJudge(r, s) { return torGateOf(r && r.ind && r.ind.turnover != null ? r.ind.turnover : null); }
+function ztpTorGateToggle() {
+  ZTPL.torGateOn = !ZTPL.torGateOn;
+  var b = el('ztpTorGate');
+  if (b) {
+    b.textContent = ZTPL.torGateOn ? '🚪 关闭换手率' : '🔥 换手率';
+    b.style.color = ZTPL.torGateOn ? '#fbc02d' : '';
+    b.style.borderColor = ZTPL.torGateOn ? '#fbc02d' : '';
+  }
+  ztpoolRenderBody();
+  ztpoolStatus(ZTPL.torGateOn
+    ? '🔥 换手率闸门已开：只显示「当日换手率 > 7%（严格大于）」的股票（与「换手」列同尺；未判定行隐藏，统计条披露数量）'
+    : '已关闭换手率闸门，恢复全量显示');
+}
+function wlTorGateToggle() {
+  WATCH.torGateOn = !WATCH.torGateOn;
+  var b = el('wlTorGate');
+  if (b) {
+    b.textContent = WATCH.torGateOn ? '🚪 关闭换手率' : '🔥 换手率';
+    b.style.color = WATCH.torGateOn ? '#fbc02d' : '';
+    b.style.borderColor = WATCH.torGateOn ? '#fbc02d' : '';
+  }
+  renderWatch();
+}
+function stTorGateToggle() {
+  ST.torGateOn = !ST.torGateOn;
+  ['stTorGate', 'stTorGateS'].forEach(function (id) {
+    var b = el(id);
+    if (b) {
+      b.textContent = ST.torGateOn ? '🚪 关闭换手率' : '🔥 换手率';
+      b.style.color = ST.torGateOn ? '#fbc02d' : '';
+      b.style.borderColor = ST.torGateOn ? '#fbc02d' : '';
+    }
+  });
+  try { renderBoardDetail(); } catch (eTg1) {}
+  try { renderStageStockTable(); } catch (eTg2) {}
+}
+function pickTorGateToggle() {
+  PICK.torGateOn = !PICK.torGateOn;
+  var b = el('pickTorGate');
+  if (b) {
+    b.textContent = PICK.torGateOn ? '🚪 关闭换手率' : '🔥 换手率';
+    b.style.color = PICK.torGateOn ? '#fbc02d' : '';
+    b.style.borderColor = PICK.torGateOn ? '#fbc02d' : '';
+  }
+  if (PICK.phase === 'done') { pickApplyFilter(); pickRender(); }
+}
+/* 三态披露核心（通过 / 未判定 / 已判定不符合如实报数，不静默吞） */
+function torGateStatCore(n, pass, pendN) {
+  var rejN = n - pass - pendN;
+  return ' ｜ <span style="color:#fbc02d;font-weight:700">🔥 换手率闸门已开：通过 <b>' + pass + '</b> / ' + n + '</span>' +
+    (pendN ? ' <span style="color:#ffb74d">（' + pendN + ' 只未判定：未分析/分析失败/缺实时快照）</span>' : '') +
+    (rejN > 0 ? ' <span style="color:var(--dim)">（' + rejN + ' 只已判定不符合）</span>' : '');
+}
+function ztpTorGateStatHtml(n) {
+  if (!ZTPL.torGateOn) return '';
+  var pass = 0, pendN = 0;
+  ZTPL.rows.forEach(function (r) { var g = ztpTorGateJudge(r); if (g.ok) pass++; else if (g.na) pendN++; });
+  return torGateStatCore(n, pass, pendN);
+}
+function wlTorGateStatHtml() {
+  if (!WATCH.torGateOn || !WATCH.loaded) return '';
+  var rs = WATCH.results, n = rs.length, pass = 0, pendN = 0;
+  rs.forEach(function (r) { var g = wlTorGateJudge(r); if (g.ok) pass++; else if (g.na) pendN++; });
+  return torGateStatCore(n, pass, pendN);
+}
+function stTorGateStatHtml(list) {
+  if (!ST.torGateOn || !list || !list.length) return '';
+  var n = list.length, pass = 0, pendN = 0;
+  list.forEach(function (s) { var g = stTorGateJudge(ST.results[s.code], s); if (g.ok) pass++; else if (g.na) pendN++; });
+  return '<span style="margin-left:8px;font-size:12px"><span style="color:#fbc02d;font-weight:700">🔥 换手率闸门已开：通过 <b>' + pass + '</b> / ' + n + '</span>' +
+    (pendN ? ' <span style="color:#ffb74d">（' + pendN + ' 只未判定）</span>' : '') +
+    (n - pass - pendN > 0 ? ' <span style="color:var(--dim)">（' + (n - pass - pendN) + ' 只已判定不符合）</span>' : '') + '</span>';
+}
+function pickTorGateStatHtml() {
+  if (!PICK.torGateOn || PICK.phase !== 'done' || !PICK.uni.length) return '';
+  var n = PICK.uni.length, pass = 0, pendN = 0;
+  PICK.uni.forEach(function (s) { var g = stTorGateJudge(ST.results ? ST.results[s.code] : null, s); if (g.ok) pass++; else if (g.na) pendN++; });
+  return torGateStatCore(n, pass, pendN);
+}
+/* ==== TORGATE-END ==== */
 
 /* ---------------- 列定义（表头 + 表体的唯一事实源） ----------------
    每列：{ k 键, t 标题, src 取数来源, def 默认升序?, noSort 不可排?, tip 补充说明, td 单元格 class, cell(r,i) 内容 } */
@@ -42918,7 +43264,7 @@ function ztpDetailRow(r) {
 }
 function ztpBodyHtml() {
   var rows = ztpSortedRows();
-  var pend = 0, jPend = 0, ma5Pend = 0, stBullPend = 0, yzPend = 0, pbPend = 0, cyPend = 0, dfxPend = 0, mbPend = 0, adxPend = 0;   /* ★ §420-§425：5日线口诀 / 回踩MA20 / 长阳不破 / 底分型 / MACD布林 闸门未判定计数 */
+  var pend = 0, jPend = 0, ma5Pend = 0, stBullPend = 0, yzPend = 0, pbPend = 0, cyPend = 0, dfxPend = 0, mbPend = 0, adxPend = 0, torPend = 0;   /* ★ §420-§425：5日线口诀 / 回踩MA20 / 长阳不破 / 底分型 / MACD布林 闸门未判定计数 */
   if (ZTPL.gateOn) {                                       /* ★ §397 闸门：只留四条全过；未判定计数披露 */
     rows = rows.filter(function (r) {
       var g = ztpGateJudge(r);
@@ -42999,6 +43345,14 @@ function ztpBodyHtml() {
       return false;
     });
   }
+  if (ZTPL.torGateOn) {                                    /* ★ §439 换手率闸门：当日换手率 > 7% 严格大于；与另十一闸独立 AND 叠加 */
+    rows = rows.filter(function (r) {
+      var tg = ztpTorGateJudge(r);
+      if (tg.ok) return true;
+      torPend++;
+      return false;
+    });
+  }
   var h = '';
   rows.forEach(function (r, i) { h += ztpRowHtml(r, i); });
   if (!h && ZTPL.gateOn) {
@@ -43041,6 +43395,10 @@ function ztpBodyHtml() {
     return '<tr><td colspan="' + ZTPL_COLS.length + '" style="color:var(--dim)">📐 ADX趋势闸门已开：0 只通过' +
       (adxPend ? '（' + adxPend + ' 只未判定或不符合 —— 未判定 = 缺日K分析或数据不足，先点「▶ 分析全部」）' : '（池内全部不符合「ADX(14)>25 ∧ +DI>−DI ∧ J<80」）') + '</td></tr>';
   }
+  if (!h && ZTPL.torGateOn) {                              /* ★ §439 换手率闸门空态：未判定（缺实时快照）与已判定不符合分开说清 */
+    return '<tr><td colspan="' + ZTPL_COLS.length + '" style="color:var(--dim)">🔥 换手率闸门已开：0 只通过' +
+      (torPend ? '（' + torPend + ' 只未判定或不符合 —— 未判定 = 缺实时报价，先点「⟳ 重新拉取」）' : '（池内全部不符合「当日换手率 > 7%」）') + '</td></tr>';
+  }
   return h || '<tr><td colspan="' + ZTPL_COLS.length + '" style="color:var(--dim)">无数据</td></tr>';
 }
 function ztpStatHtml() {
@@ -43062,8 +43420,9 @@ function ztpStatHtml() {
     ztpPbGateStatHtml(n) +
     ztpCyGateStatHtml(n) +   /* ★ §422：长阳不破闸门披露追加（保留上一段原文） */
     ztpDfxGateStatHtml(n) +  /* ★ §424：底分型闸门披露追加 */
-    ztpMbGateStatHtml(n);    /* ★ §425：MACD布林闸门披露追加 */
-    ztpAdxGateStatHtml(n);   /* ★ §432：ADX趋势闸门披露追加 */
+    ztpMbGateStatHtml(n) +   /* ★ §425：MACD布林闸门披露追加（★ §439 修复：原误以分号结尾，ADX 披露成死语句） */
+    ztpAdxGateStatHtml(n) +  /* ★ §432：ADX趋势闸门披露追加 */
+    ztpTorGateStatHtml(n);   /* ★ §439：换手率闸门披露追加 */
 }
 /* ★ §397：闸门开启时的统计披露（通过 / 未判定 / 已判定不符合，三类都如实报数，不静默吞） */
 function ztpGateStatHtml(n) {
@@ -43417,6 +43776,7 @@ var PICK = {
   dfxGateOn: false,                  /* ★ §424（2026-12-12）：智能选股「🔻 底分型闸门」独立开关（K2双最低分型∧K3阳线∧收盘破上沿∧温和放量∧MA5向上且站上；与另八闸互不互斥可叠加；判定单一真源 stDfxGateJudge→diFenXingOf） */
   mbGateOn: false,                   /* ★ §425（2026-12-12）：智能选股「📶 MACD布林闸门」独立开关（中轨向上∧站上中轨∧零轴上方金叉≤3根∧红柱伸长∧温和放量；与另九闸互不互斥可叠加；判定单一真源 stMbGateJudge→macdBollOf） */
   adxGateOn: false,                  /* ★ §432（2026-12-13）：智能选股「📐 ADX趋势闸门」独立开关（ADX(14)>25 ∧ +DI>−DI ∧ J<80；与另十闸互不互斥可叠加；判定单一真源 stAdxGateJudge→adxDiOf） */
+  torGateOn: false,                  /* ★ §439（2026-12-15）：智能选股「🔥 换手率闸门」独立开关（当日换手率 > 7% 严格大于；与另十一闸互不互斥可叠加；判定单一真源 stTorGateJudge→torGateOf） */
   rps: null                          /* 板块RPS数据（F12/F13）：{ day, byCode:{code:{bk,rps20,rps60}}, boards:[...], info, missN } */
 };
 var PICK_FS_ALL = 'm:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23';   /* 沪深A股全部（含科创板/创业板） */
@@ -44049,6 +44409,8 @@ function pickFactors(code) {
   f.veto = r.s4kSum ? !!r.s4kSum.veto : false;
   f.vetoWhy = (r.s4kSum && r.s4kSum.vetoWhy) || [];
   f.sec = r.sec || (__SEC_OF ? __SEC_OF[code] : '') || '';
+  /* ★§443 同花顺口径（显示层专用）：f.sec 保持东财口径 —— F20 风险行业黑名单（词表精确匹配）行为零变化 */
+  f.secThs = (r && r.secThs) || null;
   f.price = (r.quote && r.quote.price != null) ? r.quote.price : ((r.ind.price != null) ? r.ind.price : null);
   f.chg = (r.quote && r.quote.changePct != null) ? r.quote.changePct : null;
   f.ztCnt = pickZtCount(r.ind.klines, code, r.name || '');
@@ -44534,6 +44896,16 @@ function pickApplyFilter() {
       if (!g.ok) { s.pass = false; s.why = 'adxgate'; PICK.drop.adxgate = (PICK.drop.adxgate || 0) + 1; }
     });
   }
+  /* ★ §439：🔥 换手率闸门（独立开关，与另十一闸不互斥，多闸同开 = AND 叠加）。
+     判定单一真源 = stTorGateJudge → torGateOf（当日换手率 > 7% 严格大于，ind.turnover 通道）；
+     na → 不混 false，why='torgate' 入淘汰分布。 */
+  if (PICK.torGateOn) {
+    PICK.uni.forEach(function (s) {
+      if (!s.pass) return;                 /* 已被因子/R10/🎯/🩸/MA5/ST多头/5日线口诀/回踩MA20/长阳不破/底分型/MACD布林/ADX趋势闸门淘汰，保留原 why */
+      var g = stTorGateJudge(ST.results ? ST.results[s.code] : null, s);
+      if (!g.ok) { s.pass = false; s.why = 'torgate'; PICK.drop.torgate = (PICK.drop.torgate || 0) + 1; }
+    });
+  }
 }
 function pickStageTag(k) {
   var i = STAGE_KEYS.indexOf(k);
@@ -44916,7 +45288,7 @@ function pickSortVal(s, k) {
   if (!f) return null;
   switch (k) {
     case 'name':   return s.name || '';
-    case 'sec':    return f.sec || null;
+    case 'sec':    return (f.secThs || f.sec) || null;   /* ★§443 同花顺优先（显示/排序） */
     case 'price':  return f.price;
     case 'chg':    return f.chg;
     case 'm5s':    return f.m5s ? f.m5s.max : null;   /* ★ 2026-10-21 §196 F18：按当日最大单根 5 分钟涨幅排序（缺失恒沉底） */
@@ -44993,10 +45365,12 @@ function pickDropTxt() {
     /* ★ §425 📶 MACD布林闸门（中轨向上 ∧ 站上中轨 ∧ 零轴上方金叉≤3根 ∧ 红柱伸长 ∧ 温和放量） */
     mbgate: '📶MACD布林未过',
     /* ★ §432 📐 ADX趋势闸门（ADX(14)>25 ∧ +DI>−DI ∧ J<80 未超买） */
-    adxgate: '📐ADX趋势未过' };
+    adxgate: '📐ADX趋势未过',
+    /* ★ §439 🔥 换手率闸门（当日换手率 > 7% 严格大于） */
+    torgate: '🔥换手率>7%未过' };
   var parts = [];
   ['data', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17', 'F18',
-    'F19', 'F20', 'F21', 'F22', 'F23', 'F24', 'F25', 'F26', 'F27', 'F28', 'F29', 'F30', 'F31', 'F32', 'R10', 'gate', 'osgate', 'ma5gate', 'stbullgate', 'yzgate', 'pbgate', 'cygate', 'dfxgate', 'mbgate', 'adxgate'].forEach(function (k) {
+    'F19', 'F20', 'F21', 'F22', 'F23', 'F24', 'F25', 'F26', 'F27', 'F28', 'F29', 'F30', 'F31', 'F32', 'R10', 'gate', 'osgate', 'ma5gate', 'stbullgate', 'yzgate', 'pbgate', 'cygate', 'dfxgate', 'mbgate', 'adxgate', 'torgate'].forEach(function (k) {
     if (PICK.drop[k]) parts.push((map[k] || k) + ' ' + PICK.drop[k]);
   });
   return parts.length ? parts.join(' · ') : '无';
@@ -45018,7 +45392,7 @@ function pickRender() {
   var stat = '全市场候选 <b>' + n + '</b> 只 ｜ 已分析 ' + okN + '/' + n + (failN ? '（失败 <b style="color:#ff6b6b">' + failN + '</b>）' : '');
   if (done) stat += ' ｜ 选股条件满足 <b style="color:var(--good)">' + sel.length + '</b> 只' +
     ' ｜ <span title="按首个不满足的因子计数（data=未分析或任一因子取不到）">淘汰：' + pickDropTxt() + '</span>' +
-    pickGateStatHtml() + pickOsGateStatHtml() + pickMa5GateStatHtml() + pickStBullGateStatHtml() + pickYzGateStatHtml() + pickPbGateStatHtml() + pickCyGateStatHtml() + pickDfxGateStatHtml() + pickMbGateStatHtml() + pickAdxGateStatHtml();   /* ★ §404/§414/§416/§420/§421/§422/§424/§425/§432：闸门开启时各类如实报数（基于 PICK.uni 全量，与淘汰分布并列披露） */
+    pickGateStatHtml() + pickOsGateStatHtml() + pickMa5GateStatHtml() + pickStBullGateStatHtml() + pickYzGateStatHtml() + pickPbGateStatHtml() + pickCyGateStatHtml() + pickDfxGateStatHtml() + pickMbGateStatHtml() + pickAdxGateStatHtml() + pickTorGateStatHtml();   /* ★ §404/§414/§416/§420/§421/§422/§424/§425/§432：闸门开启时各类如实报数（基于 PICK.uni 全量，与淘汰分布并列披露） */
   h += '<div class="pick-stat" style="font-size:12.5px;color:var(--muted);margin-bottom:10px;line-height:1.9">' + stat + '</div>';
   if (!PICK.started && PICK.phase === 'idle') {
     h += '<div class="card" style="margin-top:12px"><div class="stage-desc">本工作区为「手动选股」：设置上方阈值后，点击 <b>🚀 开始选股</b> 才执行（首次进入不再自动开跑）。选股流水线：① 全市场预筛（沪深A股全量名单，剔除 ST/退市；★ 2026-10-09 由「涨幅榜前 300 ∪ 成交额榜前 200」固定双池改全市场）→ ② 逐股分析（260 根前复权日K，并发 4）→ ③ 选股条件过滤（F1~F7 + F8 流通市值 + F9 成交额 + F10 量比 + F11 波动率 + F14 dev偏离度 + F15 铲斗修正区 + F16 MA20>MA60 + F17 股价 vs MA20（方向可选）+ F18 5分钟强势异动（当日 9:30 起 5 分钟K至少一根涨幅 ≥ 门槛：主板 10cm ≥3% · 双创 20cm ≥4%）+ F12/F13 板块RPS + 10日涨幅排名；F8/F9 取自全市场快照，F10 快照优先·缺→日K近似，F11 需日K（20日日收益率标准差），F14 dev=(现价−MA5)÷MA5（默认 0~6=不追高区），F12/F13 板块RPS 需本地代理 8899（RPS=(1−排名÷总数)×100，新浪行业·市值加权），涨幅排名 分析后过滤）→ ④ 入选表。已分析过的股票复用全局缓存，重跑秒级。</div></div>';
@@ -45056,7 +45430,7 @@ function pickRender() {
            在名字后面给一个显式入口；点它由 30960 行委托转发给 goDiag() 并拦住冒泡（否则会连带展开）。 */
         '<td><span class="caret">' + (open ? '▼' : '▶') + '</span><b>' + escapeHtml(s.name) + '</b> <span style="color:var(--dim);font-family:Consolas,Menlo,monospace;font-size:11.5px">' + s.code + '</span>' +
           '<span class="diag-btn" data-godiag="' + s.code + '" title="打开本页「个股诊断」分析 ' + escapeHtml(s.name) + '（' + s.code + '）">诊断 ↗</span></td>' +
-        '<td>' + (f.sec ? escapeHtml(f.sec) : '<span style="color:var(--dim)">—</span>') + '</td>' +
+        '<td>' + ((f.secThs || f.sec) ? escapeHtml(f.secThs || f.sec) : '<span style="color:var(--dim)">—</span>') + '</td>' +
         '<td class="mono">' + (f.price != null ? f.price.toFixed(2) : '—') + '</td>' +
         '<td class="' + chgCls + '">' + (f.chg != null ? fmtPct(f.chg) : '—') + '</td>' +
         /* ★ 2026-10-21 §196 F18：5 分钟最大单根涨幅 + 触发时刻。零值/缺失不臆造：
@@ -45205,7 +45579,7 @@ function pickReportMd() {
     sel.forEach(function (s) {
       var f = pickFactors(s.code);
       var kdjT = (f.kdj && f.kdj.ok) ? ((f.kdj.signal === 'gold' ? '金叉' : (f.kdj.signal === 'dead' ? '死叉' : (f.kdj.side === 'bull' ? '多头' : '空头'))) + ' K' + Math.round(f.kdj.k)) : '—';
-      L.push('| ' + s.code + ' | ' + s.name + ' | ' + (f.sec || '—') + ' | ' + (f.price != null ? f.price.toFixed(2) : '—') +
+      L.push('| ' + s.code + ' | ' + s.name + ' | ' + ((f.secThs || f.sec) || '—') + ' | ' + (f.price != null ? f.price.toFixed(2) : '—') +
         ' | ' + (f.chg != null ? fmtPct(f.chg) : '—') + ' | ' + (f.m5s ? fmtPct(f.m5s.max) + ' ' + (f.m5s.at || '') : '—') + ' | ' + pickStageTag(f.stage) + ' | ' + kdjT +
         ' | ' + (f.dev != null ? f.dev.toFixed(1) + '%' : '—') + ' | ' + (f.s4k ? f.s4k.total : '—') +
         ' | ' + (f.atr != null ? f.atr.toFixed(1) + '%' : '—') + ' | ' + (f.slope != null ? fmtPct(f.slope) : '—') +
@@ -45334,6 +45708,7 @@ function pickOnEnter() {
   if (el('pickDfxGate')) el('pickDfxGate').addEventListener('click', pickDfxGateToggle);   /* ★ §424：🔻 底分型闸门（独立） */
   if (el('pickMbGate')) el('pickMbGate').addEventListener('click', pickMbGateToggle);   /* ★ §425：📶 MACD布林闸门（独立） */
   if (el('pickAdxGate')) el('pickAdxGate').addEventListener('click', pickAdxGateToggle);   /* ★ §432：📐 ADX趋势闸门（独立） */
+if (el('pickTorGate')) el('pickTorGate').addEventListener('click', pickTorGateToggle);   /* ★ §439：🔥 换手率闸门（独立） */
   if (el('pickStBullGate')) el('pickStBullGate').addEventListener('click', pickStBullGateToggle);   /* ★ §416：🚀 ST多头闸门（独立） */
   /* ★ 2026-10-25 §209：策略预设按钮 */
   var sa = el('pickStratApply');
@@ -45467,6 +45842,9 @@ function init() {
   // 点击板块卡片
   el('boardGridWrap').addEventListener('click', function (e) {
     /* ★ 选了阶段后的「股票清单」：点行 → 个股诊断；点板块名 → 该板块成分股；点按钮 → 切换形态 / 补扫 */
+    /* ★§442 自建板块 ✎ 编辑按钮：拦截冒泡（否则会触发下方 .bcard → openBoard） */
+    var ce = e.target.closest('.cus-edit[data-cus]');
+    if (ce) { e.stopPropagation(); return cusEditorOpen(ce.getAttribute('data-cus')); }
     var lk = e.target.closest('.board-link[data-bkcode]');
     if (lk) { e.stopPropagation(); return openBoard(lk.getAttribute('data-bkcode'), lk.getAttribute('data-bkname'), null); }
     var bm = e.target.closest('[data-bsmode]');
@@ -46482,6 +46860,7 @@ function init() {
   if (el('wlDfxGate')) el('wlDfxGate').addEventListener('click', wlDfxGateToggle);   /* ★ §424：底分型闸门 */
   if (el('wlMbGate')) el('wlMbGate').addEventListener('click', wlMbGateToggle);   /* ★ §425：MACD布林闸门 */
   if (el('wlAdxGate')) el('wlAdxGate').addEventListener('click', wlAdxGateToggle);   /* ★ §432：ADX趋势闸门 */
+if (el('wlTorGate')) el('wlTorGate').addEventListener('click', wlTorGateToggle);   /* ★ §439：换手率闸门 */
   if (el('wlStBullGate')) el('wlStBullGate').addEventListener('click', wlStBullGateToggle);   /* ★ §416：ST多头闸门 */
   el('wlClear').addEventListener('click', function () {
     if (!wlGet().length) return;
@@ -46752,6 +47131,7 @@ function init() {
   if (el('ztpDfxGate')) el('ztpDfxGate').addEventListener('click', ztpDfxGateToggle);   /* ★ §424：底分型闸门 */
   if (el('ztpMbGate')) el('ztpMbGate').addEventListener('click', ztpMbGateToggle);   /* ★ §425：MACD布林闸门 */
   if (el('ztpAdxGate')) el('ztpAdxGate').addEventListener('click', ztpAdxGateToggle);   /* ★ §432：ADX趋势闸门 */
+if (el('ztpTorGate')) el('ztpTorGate').addEventListener('click', ztpTorGateToggle);   /* ★ §439：换手率闸门 */
   if (el('ztpStBullGate')) el('ztpStBullGate').addEventListener('click', ztpStBullGateToggle);   /* ★ §416：ST多头闸门 */
   /* 2026-09-22 批量加自选：加自选 / 清空勾选 */
   if (el('ztpWlAdd')) el('ztpWlAdd').addEventListener('click', ztpWlAddSelected);
@@ -50402,5 +50782,6 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
 
 
 </script>
+<div id="cusModal" title=""></div>
 </body>
 </html>
