@@ -2327,7 +2327,7 @@
   <!-- ======================= 视图：候选池（★ §423） ======================= -->
   <div class="view" id="view-poolc">
     <div class="card">
-      <div class="card-title">🗂 候选池 —— 自选工作区闸门筛选出的股票沉淀池
+      <div class="card-title">🗂 候选池
         <span style="font-size:11.5px;font-weight:400;color:var(--dim)">口径：到「⭐ 自选」工作区先点「刷新查询」→ 开启至少一个闸门（🎯/🩸/📈J/📈MA5/🚀/🔥/⚓/⛳ 可多闸叠加）→ 点「📥 加入候选池」，把<b>当前闸门过滤后的过闸股票</b>批量入池（未判定行不入池并如实报数；重复入池自动去重，只更新名称/涨幅/闸门来源，首次入池时间保留）。点击股票名跳「个股诊断」。<b>本页已内置自选全套 10 闸门（🔓 池内闸门行）—— 开闸对池内股票跑同源判定并过滤显示，判定缓存 10 分钟，开关独立于自选、互不影响「📥 加入候选池」</b>。<b>本页只做候选池与状态描述，不生成买卖信号；买卖仍以四指标打分为唯一依据</b>。数据存本机 localStorage，跨日累积。</span></div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
         <span id="poolcSum" style="font-size:12.5px"></span>
@@ -2340,7 +2340,7 @@
            开闸对**池内股票**跑同源判定（轻量分析：日K 260 根 + 实时快照，与自选 evaluateOne 同源同尺，免 open8/m5 重活），
            多闸 AND 叠加、顺序与自选过滤链完全一致；三态纪律同自选（未判定绝不混 false）；开关独立于自选，互不影响「📥 加入候选池」。 -->
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <span style="font-size:12px;color:var(--dim)">🔓 池内闸门（与自选同源同尺；多闸 AND 叠加，只留全过行）：</span>
+        <span style="font-size:12px;color:var(--dim)">🔓 池内闸门：</span>
         <button class="btn ghost" id="poolcGSt" title="🎯 选股闸门（池内）：四条全过才显示 —— ① SuperTrend 多头 ② MA20 &gt; MA60 ③ 换手 &gt; 7% ④ 成交额 &gt; 5亿；与自选 🎯 同源同尺（ztpGateJudge 单一真源）。开启后对池内股票逐只判定，只留全过行；未判定行（未跑/分析失败/日K不足）隐藏并如实报数。再点一次关闭。">🎯 选股闸门</button>
         <button class="btn ghost" id="poolcGOs" title="🩸 超跌闸门（池内）：昨日 J &lt; 10 ∧ 今日 J &gt; 昨日 J（J 超卖拐头）；与自选 🩸 同源同尺（kdjSeries 单一事实源）。与 🎯 互斥独立（开一个自动关另一个）；未判定行隐藏并如实报数。再点一次关闭。">🩸 超跌闸门</button>
         <button class="btn ghost" id="poolcGJ" title="📈 J拐头闸门（池内）：昨日 KDJ J &lt; 90 ∧ 今日 J &gt; 昨日 J；与自选 📈J 同源同尺（jTurnGateOf 单一真源）。与其它闸互不互斥可叠加；未判定行隐藏并如实报数。再点一次关闭。">📈 J拐头闸门(&lt;90)</button>
@@ -2363,10 +2363,7 @@
     </div>
   </div>
 
-<div class="notice" data-page-node-id="OYFk8K5tLFczacF2SEgK2V">
-    辨识度评级、生命周期阶段、股性激活判定、主力资金参与度均基于个股 K线 / 均线 / 量能 / 成交额 / 流通市值 / 板块热度等真实数据计算；解禁减持与部分财务合规数据未接入（报告中已逐项标注，分数偏保守）；大盘情绪周期、板块 S/A/B/C/D 分级需外部数据补充。<br data-page-node-id="RCruCGDAmrkfQIMc5Zs84S">
-    所有阈值为经验参考值，不构成任何投资建议。股市有风险，入市需谨慎。
-  </div></div>
+<div class="notice" data-page-node-id="OYFk8K5tLFczacF2SEgK2V">股市有风险，入市需谨慎。</div></div>
 
 <script>
 /* =========================================================================
@@ -16794,8 +16791,10 @@ function faTopRender(code, pack, snap, base) {
     '<span class="fa-pit">' + escapeHtml(j.pit) + '</span>' +
     '<span class="fa-snap">' + escapeHtml(snap || j.snap) + '</span>' +
     (missN ? '<span class="fa-missing">' + missN + ' 项无结构化源 · 自动留白</span>' : '') +
+    '<span class="fa-acts">' +
     '<span class="fa-edit" data-fa-detail="' + escapeHtml(code) + '" title="查看全部自动字段、来源与口径">ⓘ 详情</span>' +
     '<span class="fa-edit" data-fa-refresh="' + escapeHtml(code) + '" title="清除当日缓存并重新自动取数">↻ 重取</span>' +
+    '</span>' +
     '</span>';
 }
 function faTopPlaceholder(code, snap, base, err) {
@@ -16813,8 +16812,10 @@ function faTopPlaceholder(code, snap, base, err) {
     /* ★ 2026-11-07 §277-FIX：占位态（自动取数中 / 未取到）曾只放「↻ 重取」，没有「ⓘ 详情」，
        用户在这两种状态下点「基本面」整片区域都毫无反应 → 报障「基本面详情点击没反应」。
        详情面板 faPanelHtml 已有 !p 的「尚未取到数据」只读分支，占位态常驻详情按钮即可闭环。 */
+    '<span class="fa-acts">' +
     '<span class="fa-edit" data-fa-detail="' + escapeHtml(code) + '" title="查看自动取数状态、来源与口径">ⓘ 详情</span>' +
     '<span class="fa-edit" data-fa-refresh="' + escapeHtml(code) + '" title="重新自动取数">↻ 重取</span>' +
+    '</span>' +
     '</span>';
 }
 function faTopHtml(code, quote, ind) {
@@ -17064,43 +17065,87 @@ function buildResultHTML(quote, ind, sr, compact, source, actv, cap, rec, open8,
   try { kdjq = kdjFullJudge(ind.klines, { press: (srp && srp.R && isFinite(srp.R.v)) ? srp.R.v : null }); } catch (eKdjq) { kdjq = null; }
 
   var html = '';
-  html += '<div class="card"><div class="stock-head">' +
-    '<div><div class="name">' + escapeHtml(name) +
-    '<span class="code">' + escapeHtml(quote.code) + '</span>' +
-    '<span class="board">' + ind.board.label + ' · 涨停' + ind.board.zt + '%</span>' +
-    (actv && actv.boardName ? '<span class="board-link" data-bkcode="' + (actv.boardCode || '') + '" data-bkname="' + escapeHtml(actv.boardName) + '" title="点击查看板块成分股">🏷 ' + escapeHtml(actv.boardName) + '</span>' : '') +
-    /* 紧跟行业名之后：dev 偏离度实时数值（颜色 + 字号随档位变化） */
-    renderDevTop(ind) +
-    /* 顶部同步显示「开盘八法」结论（形态 + 全天预判） */
-    renderOpen8Top(open8) +
-    /* 顶部同步显示 12 维复盘结论（三闸门灯 + 多空计数 + 位置档 + 一句话；完整依据在下方卡片） */
-    renderD12Top(d12) +
-    /* 顶部同步显示「四指标打分」结论（趋势 → 总分 → 操作指令；2026-09-25 用户要求与 12 维一起显示） */
-    renderS4kTop(s4kR) +
-    /* 顶部同步显示「距买点天数」（2026-09-26 用户要求：错过买点后，一眼知道离买点几天了） */
-    renderS4kBuyAgeTop(s4kBuy) +
-    /* 顶部同步显示「波浪阶段」（2026-09-28 用户要求：纯描述当前处于哪个浪，不给买卖建议） */
-    renderWaveTop(wave) +
-    /* 顶部同步显示「支撑压力与盈亏比」（2026-09-28 用户要求：现价买入的空间测算，顶部一眼可见） */
-    renderSrpTop(srp) +
-    /* 顶部同步显示「KDJ 金叉质量评价」（2026-09-30 用户要求：六维量化打分 + 硬性黑名单，顶部一眼可见） */
-    renderKdjqTop(kdjq) +
-    /* ★ 2026-11-06（用户要求）：顶部同步显示「RPS60」（涨停台 tdPanel §266-268 同口径移植；
-       仅信息展示，不参与四指标打分；快照未就绪时占位异步补齐，代理未运行如实「未取到」） */
-    srRpsTopHtml(quote && quote.code) +
-    /* ★ 2026-11-07 §277（用户要求「在这个区域给出基本面信息」）：结论条第 8 行「基本面风控门禁」。
-       与上方 7 行并列同款；只做 0-1 型硬约束提示，不参与四指标打分 / 买卖信号 / 钉钉推送；
-       全部自动取数、按公告披露日 PIT 记录、不绑逐根 K 线；无结构化源自动留白。 */
-    faTopHtml(quote && quote.code, quote, ind) +
-    '</div>' +
-    (quote.code ? '<button type="button" class="wl-btn' + (wlHas(quote.code) ? ' on' : '') + '" data-code="' + escapeHtml(quote.code) + '" data-name="' + escapeHtml(name) + '" title="加入 / 移出自选列表">' + (wlHas(quote.code) ? '★ 已自选' : '☆ 加自选') + '</button>' : '') +
-    '</div>' +
-    '<div class="px"><div class="now ' + chgCls + '">' + ind.price.toFixed(2) + '</div>' +
-    '<div class="chg ' + chgCls + '">' + fmtPct(ind.chgToday) + '</div></div>' +
-    '<div class="meta-line">数据来源：' + escapeHtml(source || '腾讯行情') + ' · 更新 ' + upd +
-    ' · 换手率 ' + fmtN(ind.turnover) + '% · 振幅 ' + ind.amplitude.toFixed(2) + '%' +
-    ' · 量能倍数 ' + ind.volRatio.toFixed(2) + '</div>' +
-    '</div></div>';
+  /* v6（2026-12-25）详情页重排：股票身份与行情只在头部出现一次；统计并入头部；诊断结论降噪为「速览」。
+     后续策略卡只保留动作/依据/执行清单，不再重复 name/code/px/行业/KV。 */
+  var _atrTop = null;
+  try {
+    var _klAt = ind.klines || [], _iAt = _klAt.length - 1, _sumAt = 0, _nAt = 0;
+    for (var _mAt = _iAt - 13; _mAt <= _iAt; _mAt++) {
+      if (_mAt < 1) continue;
+      var _pcAt = _klAt[_mAt - 1].close;
+      _sumAt += Math.max(_klAt[_mAt].high - _klAt[_mAt].low, Math.abs(_klAt[_mAt].high - _pcAt), Math.abs(_klAt[_mAt].low - _pcAt));
+      _nAt++;
+    }
+    var _aAt = _nAt > 0 ? _sumAt / _nAt : 0;
+    if (_aAt > 0 && ind.price > 0) _atrTop = _aAt / ind.price * 100;
+  } catch (eAtrTop) { _atrTop = null; }
+  var _volTop = (quote.volRatioQuote != null ? quote.volRatioQuote : ind.volRatio);
+  /* 大额显示为万亿，避免 1.9 万亿的票在 5 列统计格里被省略号截断 */
+  var _fmtBigTop = function (v) {
+    if (v == null || !isFinite(v)) return '—';
+    var a = Math.abs(v);
+    if (a >= 1e12) return (v / 1e12).toFixed(2) + '万亿';
+    return fmtAmtYuan(v);
+  };
+  var _amtTop = (quote.amount != null && isFinite(quote.amount)) ? _fmtBigTop(quote.amount * 1e4) : '—';
+  var _fmTop = (quote.floatMarket != null && isFinite(quote.floatMarket)) ? _fmtBigTop(quote.floatMarket * 1e8) : '—';
+  var _turnTop = (ind.turnover != null && isFinite(ind.turnover)) ? fmtN(ind.turnover) + '%' : '—';
+  var _shStat = function (k, v) {
+    return '<div class="sh-stat"><span class="sh-stat-k">' + k + '</span><span class="sh-stat-v">' + v + '</span></div>';
+  };
+  var _rpsTopHtml = srRpsTopHtml(quote && quote.code);
+  /* 四指标行内的「回吐」读数在顶部速览里单独一行，避免在操作指令后折行成孤字 */
+  var _s4kTopOut = renderS4kTop(s4kR) || '';
+  var _s4kHtLine = '';
+  var _s4kHtM = _s4kTopOut.match(/<span class="s4k-ht"[^>]*>([\s\S]*?)<\/span>/);
+  if (_s4kHtM) {
+    _s4kHtLine = '<div class="lc-s4k-ht">' + _s4kHtM[1] + '</div>';
+    _s4kTopOut = _s4kTopOut.replace(/<span class="s4k-ht"[\s\S]*?<\/span>/, '');
+  }
+  html += '<div class="card lc-detail-card">';
+  html += '<div class="stock-head">' +
+      '<div class="sh-hero">' +
+        '<div class="sh-id">' +
+          '<div class="sh-name"><span class="name">' + escapeHtml(name) + '</span>' +
+            '<span class="code">' + escapeHtml(quote.code) + '</span></div>' +
+          '<div class="sh-tags">' +
+            '<span class="board">' + ind.board.label + ' · 涨停' + ind.board.zt + '%</span>' +
+            (actv && actv.boardName ? '<span class="board-link" data-bkcode="' + (actv.boardCode || '') + '" data-bkname="' + escapeHtml(actv.boardName) + '" title="点击查看板块成分股">🏷 ' + escapeHtml(actv.boardName) + '</span>' : '') +
+            renderDevTop(ind) +
+            renderOpen8Top(open8) +
+          '</div>' +
+        '</div>' +
+        '<div class="px"><div class="now ' + chgCls + '">' + ind.price.toFixed(2) + '</div>' +
+          '<div class="chg ' + chgCls + '">' + fmtPct(ind.chgToday) + '</div></div>' +
+      '</div>' +
+      '<div class="sh-stats">' +
+        _shStat('换手', _turnTop) +
+        _shStat('量比', (_volTop != null && isFinite(_volTop)) ? fmtN(_volTop) : '—') +
+        _shStat('成交额', _amtTop) +
+        _shStat('流通市值', _fmTop) +
+        _shStat('ATR14', (_atrTop != null && isFinite(_atrTop)) ? fmtN(_atrTop) + '%' : '—') +
+      '</div>' +
+      '<div class="sh-foot">' +
+        '<span class="meta-line">数据来源：' + escapeHtml(source || '腾讯行情') + ' · 更新 ' + upd + '</span>' +
+        (quote.code ? '<button type="button" class="wl-btn' + (wlHas(quote.code) ? ' on' : '') + '" data-code="' + escapeHtml(quote.code) + '" data-name="' + escapeHtml(name) + '" title="加入 / 移出自选列表">' + (wlHas(quote.code) ? '★ 已自选' : '☆ 加自选') + '</button>' : '') +
+      '</div>' +
+    '</div>';
+  html += '<div class="lc-brief">' +
+      '<div class="lc-brief-hd"><span class="lc-brief-title">核心诊断</span><span class="lc-brief-sub">先看结论 · 完整依据见下方明日策略</span></div>' +
+      '<div class="lc-brief-list">' +
+        '<div class="lc-brow lc-brow-s4k">' + _s4kTopOut + _s4kHtLine + '</div>' +
+        '<div class="lc-brow lc-brow-d12">' + renderD12Top(d12) + '</div>' +
+        '<div class="lc-brow lc-brow-buy">' + renderS4kBuyAgeTop(s4kBuy) + '</div>' +
+        '<div class="lc-chips">' +
+          renderWaveTop(wave) +
+          renderSrpTop(srp) +
+          renderKdjqTop(kdjq) +
+          (_rpsTopHtml ? '<span class="lc-chip-rps">' + _rpsTopHtml + '</span>' : '') +
+        '</div>' +
+        '<div class="lc-brow lc-brow-fa">' + faTopHtml(quote && quote.code, quote, ind) + '</div>' +
+      '</div>' +
+    '</div>';
+  html += '</div>';
 
   // 阶段路线图：4 大阶段 × 每阶段 3 个子阶段，高亮当前所处子阶段
   var fam = sr.family || stageFamilyOf(sr.stage);
@@ -31478,7 +31523,7 @@ function poolcRender() {
       (fi.pendN ? ' <span style="color:#ffb74d">（' + fi.pendN + ' 只未判定）</span>' : '') +
       (fi.rejN ? ' <span style="color:var(--dim)">（' + fi.rejN + ' 只已判定不符合）</span>' : '') +
       ' <span style="color:var(--dim)">（点击股票名跳「个股诊断」）</span>' + (POOLC.gates && POOLC.gates.rd ? rdPoolcTierTxt455(a) : '')
-    : '🗂 候选池 <b>' + a.length + '</b> 只 <span style="color:var(--dim)">（存本机 localStorage，跨日累积；点击股票名跳「个股诊断」）</span>';
+    : '🗂 候选池 <b>' + a.length + '</b> 只 <span style="color:var(--dim)">（点击股票名查看个股诊断）</span>';
   if (!a.length) {
     body.innerHTML = fi.on
       ? '<div class="empty-state"><div class="icon">🔓</div><p>闸门[' + gnames + ']过滤后 0 只通过（候选池共 ' + fi.total + ' 只：' + fi.pendN + ' 只未判定 / ' + fi.rejN + ' 只不符合）—— 点「🔄 重跑闸门」刷新判定，或关闸恢复全量</p></div>'
@@ -53827,8 +53872,9 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
     var tdate = _digits(q.date || (ind.klines.length ? ind.klines[ind.klines.length - 1].date : '')).slice(0, 8);
 
     var h = '<div class="sb-card">';
-    /* 头部 */
-    h += '<div class="sb-hd">'
+    /* v6：身份/行情/行业在详情顶部已展示，内嵌态只留数据日与操作按钮；
+       独立运行（无详情头部）时 .sb-idrow 仍显示，保持独立可用。 */
+    h += '<div class="sb-hd sb-idrow">'
       + '<span class="sb-name">' + _esc(q.name || r.name || '') + '</span>'
       + '<span class="sb-code">' + _esc(r.code || '') + '</span>'
       + '<span class="sb-px" style="color:' + chgCol + '">' + _px(ind.price) + '</span>'
@@ -53836,11 +53882,16 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
       + '<span class="sb-code">· 数据日 ' + _esc(tdate || '—') + '</span>'
       + (c.industry ? sbChip(c.industry, '#8fb0ff') : '')
       + (sec && sec.hit ? sbChip('概念 ' + sec.name, '#c792ea') : '')
-      + '<span style="margin-left:auto"></span>'
-      + '<button class="sb-btn sb-act-editgn" title="同花顺里该股的概念归属与本卡不符时点这里修正（逗号分隔，第一项=主概念；只存本机，留空=恢复默认）">✏️ 修正概念</button>'
-      + '<button class="sb-btn sb-act-copy">📋 复制策略文本</button>'
-      + '<button class="sb-btn sb-act-close">✕ 收起</button>'
       + '</div>';
+    var tdateFmt = tdate.length === 8 ? (tdate.slice(0, 4) + '-' + tdate.slice(4, 6) + '-' + tdate.slice(6, 8)) : (tdate || '—');
+    h += '<div class="sb-tools">'
+      + '<span class="sb-tools-k">数据日 ' + _esc(tdateFmt) + '</span>'
+      + '<span class="sb-tools-sp"></span>'
+      + '<button class="sb-btn sb-act-editgn" title="同花顺里该股的概念归属与本卡不符时点这里修正（逗号分隔，第一项=主概念；只存本机，留空=恢复默认）">✏️ 修正概念</button>'
+      + '<button class="sb-btn sb-act-copy" title="复制明日策略全文（含诊断依据与分时段执行清单）">📋 复制</button>'
+      + '<button class="sb-btn sb-act-close" title="收起今日策略卡">✕ 收起</button>'
+      + '</div>';
+    /* 独立运行时保留下方 5 个行情块；内嵌到「生命周期台」详情时由 CSS 隐藏（顶部已统一展示） */
     h += '<div class="sb-kv" style="margin-top:8px">'
       + '<div class="sb-lv"><div class="lk">换手</div><div class="lv">' + (ind.turnover != null ? _n(ind.turnover, 2) + '%' : '—') + '</div></div>'
       + '<div class="sb-lv"><div class="lk">量比</div><div class="lv">' + (q.volRatioQuote != null ? _n(q.volRatioQuote, 2) : (ind.volRatio != null ? _n(ind.volRatio, 2) : '—')) + '</div></div>'
@@ -53849,17 +53900,29 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
       + '<div class="sb-lv"><div class="lk">ATR14</div><div class="lv">' + (c.atrPct != null ? _n(c.atrPct, 2) + '%' : '—') + '</div></div>'
       + '</div>';
 
-    /* 结论带 */
-    h += '<div class="sb-verdict" style="border-color:' + toneCol + ';background:' + toneCol + '14">'
-      + '<div style="color:' + toneCol + ';font-size:15.5px">🧭 明日策略：' + _esc(m.title) + '</div>'
-      + '<div style="font-weight:500;color:#dbe4ff;font-size:13px;margin-top:6px;line-height:1.75">' + m.line + '</div>'
-      + '<div style="font-weight:600;color:#9fb0d8;font-size:12.5px;margin-top:6px">' + (m.buyable ? '建议单票仓位上限：' : '可新开仓上限：') + '<b style="color:' + toneCol + ';font-size:14px">' + (m.buyable ? capTxt(m.capFinal) : '0%（不新开仓）') + '</b>'
-      + (m.holdNote ? '　·　' + _esc(m.holdNote) : '') + '　｜　环境：' + _esc(env.src || '—') + (env.cyc ? '「' + _esc(env.cyc) + '」' : '') + (env.pos ? ' ' + _esc(env.pos) : '') + '</div>'
+    /* 结论带（v6.1：拆掉标题里的巨型圆形 emoji；动作 / 触发档位 / 说明分层显示） */
+    var _vTitleRaw = String(m.title || '').replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '');
+    var _vTitleMain = _vTitleRaw, _vTitleSub = '';
+    var _vP = _vTitleRaw.search(/[（(]/);
+    if (_vP > 0) {
+      _vTitleMain = _vTitleRaw.slice(0, _vP).trim();
+      _vTitleSub = _vTitleRaw.slice(_vP + 1).replace(/[）)]\s*$/, '').trim();
+    }
+    h += '<div class="sb-verdict" style="border-color:' + toneCol + ';background:linear-gradient(135deg,' + toneCol + '1f,' + toneCol + '09)">'
+      + '<div class="sb-v-top"><span class="sb-v-t">🧭 明日策略</span></div>'
+      + '<div class="sb-v-title" style="color:' + toneCol + '"><span class="sb-v-dot" style="background:' + toneCol + ';box-shadow:0 0 0 4px ' + toneCol + '24"></span><span>' + _esc(_vTitleMain) + '</span></div>'
+      + (_vTitleSub ? '<div class="sb-v-sub">' + _esc(_vTitleSub) + '</div>' : '')
+      + '<div class="sb-v-line">' + m.line + '</div>'
+      + '<div class="sb-v-meta">'
+      + '<span class="sb-v-chip"><span>' + (m.buyable ? '建议单票仓位上限' : '可新开仓上限') + '</span><b style="color:' + toneCol + '">' + (m.buyable ? capTxt(m.capFinal) : '0%（不新开仓）') + '</b>' + (m.holdNote ? '<i>' + _esc(m.holdNote) + '</i>' : '') + '</span>'
+      + '<span class="sb-v-chip"><span>环境</span><b>' + _esc(env.cyc || env.src || '—') + '</b>' + (env.pos ? '<i>仓位 ' + _esc(env.pos) + '</i>' : '') + '</span>'
+      + '</div>'
       + '</div>';
 
-    /* 六层诊断 */
-    h += '<div class="sb-h">综合诊断 · 六层（生命周期 + 四指标 + 本台自采涨停盘口）</div>';
-    h += '<table class="sb-tbl">';
+    /* 六层诊断：折叠收纳，默认不展开，避免与顶部「核心诊断」重复堆叠 */
+    h += '<details class="sb-fold sb-fold-diag">'
+      + '<summary class="sb-fold-sum"><span class="sb-fold-ic">🧬</span><span class="sb-fold-main">诊断依据 · 六层拆解</span><span class="sb-fold-sub">环境 / 板块 / 生态位 / 生命周期 / 四指标 / 技术位</span><span class="sb-fold-arrow">▾</span></summary>'
+      + '<div class="sb-fold-body"><table class="sb-tbl">';
 
     /* ① 环境层 */
     var envV = '';
@@ -53969,7 +54032,7 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
       + (lv.ztPx != null ? '　｜　明日涨停 ' + _px(lv.ztPx) + ' / 跌停 ' + _px(lv.dtPx) : '')
       + '</div>';
     h += '<tr><td class="k">⑥ 技术位</td><td class="v">' + lv5 + '</td></tr>';
-    h += '</table>';
+    h += '</table></div></details>';
 
     /* 明日交易策略 */
     h += '<div class="sb-h">🗓 明日（' + _esc(c.nextDate || '下一交易日') + '）交易策略 · 分时段执行清单</div>';
@@ -54000,7 +54063,7 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
     if (tdate && env.date && tdate !== env.date && !env.stale) gaps.push('个股行情日 ' + _esc(tdate) + ' ≠ 涨停池日 ' + _esc(env.date) + '（可能为停牌 / 数据延迟）→ 以个股行情日为准核对。');
     h += '<div class="sb-h">📎 数据缺口 · 需人工确认</div><ul class="sb-list">' + gaps.map(function (g) { return '<li>' + g + '</li>'; }).join('') + '</ul>';
 
-    h += '<div class="sb-foot">规则来源（全部沿用，未新增选股阈值）：本台原引擎 — judgeStage 生命周期阶段 · s4kTotal 四指标打分 v3 · s4kGuards 风控护栏 · s4kBuyRun 距买点 · s4kAction 六档仓位 · 三条死线；本台自采涨停盘口 — 东财 push2ex 涨停池 / 炸板池 / 跌停池 + 昨日涨停池 · 腾讯快照（昨日涨停今日涨跌幅 / 指数）· 同花顺概念字典 THS_GN_STK（移植自涨停台；主概念 = 当日热度优先：该股所属概念里今日涨停家数最多者，并列取成分股数大者，全 0 回落字典原序；内置修正 000573 粤宏远A→机器人概念，卡片右上「✏️ 修正概念」可写入本机覆盖）· 主线分级 S≥5 家可做 / A 3-4 家观察 / B 1-2 家不做 / C 0 家不看 · 游资情绪六相（YZ_RULE：冰点 / 退潮 / 高潮 / 主升 / 分歧 / 修复，阈值写在代码内）· 游资生态位铁律（空间板与高位板不新开仓、炸板 / 跌停 / 断板次日不接）。只打开本工作台即可计算，不再依赖涨停台。<br>本卡为规则合成结果，仅供个人复盘参考，不构成投资建议。</div>';
+    h += '<details class="sb-foot-fold"><summary>规则口径与数据来源</summary><div class="sb-foot">规则来源（全部沿用，未新增选股阈值）：本台原引擎 — judgeStage 生命周期阶段 · s4kTotal 四指标打分 v3 · s4kGuards 风控护栏 · s4kBuyRun 距买点 · s4kAction 六档仓位 · 三条死线；本台自采涨停盘口 — 东财 push2ex 涨停池 / 炸板池 / 跌停池 + 昨日涨停池 · 腾讯快照（昨日涨停今日涨跌幅 / 指数）· 同花顺概念字典 THS_GN_STK（移植自涨停台；主概念 = 当日热度优先：该股所属概念里今日涨停家数最多者，并列取成分股数大者，全 0 回落字典原序；内置修正 000573 粤宏远A→机器人概念，卡片右上「✏️ 修正概念」可写入本机覆盖）· 主线分级 S≥5 家可做 / A 3-4 家观察 / B 1-2 家不做 / C 0 家不看 · 游资情绪六相（YZ_RULE：冰点 / 退潮 / 高潮 / 主升 / 分歧 / 修复，阈值写在代码内）· 游资生态位铁律（空间板与高位板不新开仓、炸板 / 跌停 / 断板次日不接）。只打开本工作台即可计算，不再依赖涨停台。<br>本卡为规则合成结果，仅供个人复盘参考，不构成投资建议。</div></details>';
     h += '</div>';
     return h;
   }
@@ -54067,7 +54130,7 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
           var c0 = root.__stratCtx || SB.last;
           var txt = stratPlain(c0);
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(txt).then(function () { b1.textContent = '✅ 已复制'; setTimeout(function () { b1.textContent = '📋 复制策略文本'; }, 1500); },
+            navigator.clipboard.writeText(txt).then(function () { b1.textContent = '✅ 已复制'; setTimeout(function () { b1.textContent = '📋 复制'; }, 1500); },
               function () { fallbackCopy(txt, b1); });
           } else fallbackCopy(txt, b1);
         } catch (e) { }
@@ -54107,7 +54170,7 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
       ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
       document.body.appendChild(ta); ta.select(); document.execCommand('copy');
       document.body.removeChild(ta);
-      btn.textContent = '✅ 已复制'; setTimeout(function () { btn.textContent = '📋 复制策略文本'; }, 1500);
+      btn.textContent = '✅ 已复制'; setTimeout(function () { btn.textContent = '📋 复制'; }, 1500);
     } catch (e2) { btn.textContent = '复制失败，请手动选择'; }
   }
 
@@ -54382,11 +54445,20 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
     for (var i = 0; i < c.length; i++) dif.push(e12[i] - e26[i]);
     dea = emaArr(dif, 9);
     for (i = 0; i < c.length; i++) macd.push((dif[i] - dea[i]) * 2);
+    /* v5.1 金叉箭头：零轴上方（水上）红箭 → 强势；零轴下方（水下）橙箭 → 反弹 */
+    var arrows = [];
+    for (i = 1; i < c.length; i++) {
+      if (!isNum(dif[i]) || !isNum(dea[i]) || !isNum(dif[i - 1]) || !isNum(dea[i - 1])) continue;
+      if (dif[i - 1] <= dea[i - 1] && dif[i] > dea[i]) {
+        var above = dif[i] > 0 && dea[i] > 0;
+        arrows.push({ i: i, v: (dif[i] + dea[i]) / 2, color: above ? '#ff5c5c' : '#ffb020', kind: above ? 'above' : 'below' });
+      }
+    }
     return { series: [
       { name: 'DIF', color: '#ffffff', data: dif },
       { name: 'DEA', color: '#ffd54f', data: dea },
       { name: 'MACD', color: 'auto', data: macd, type: 'bar' }
-    ], zero: true };
+    ], zero: true, arrows: arrows };
   }
   function calcKDJ(kl, n, m1, m2) {
     n = n || 9; m1 = m1 || 3; m2 = m2 || 3;
@@ -54584,7 +54656,15 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
         d.push(r); cols.push(r >= 1 ? UP : DOWN);
       } else { d.push(null); cols.push(DIM); }
     }
-    return { series: [ { name: '量比', color: '#ffd54f', data: d, type: 'bar', colors: cols }, { name: 'MA5', color: '#ffffff', data: maArr(d, 5) } ], ref: [1], zero: true };
+    /* v5.1 量比分区提示：>1.5 放量（暖红底）/ <0.7 缩量（冷蓝底）；连续同区合并成段 */
+    var bands = [], cur = null;
+    for (i = 0; i < d.length; i++) {
+      var z = (isNum(d[i]) && d[i] > 1.5) ? 'hot' : ((isNum(d[i]) && d[i] < 0.7) ? 'cool' : null);
+      if (!z) { cur = null; continue; }
+      if (cur && cur.key === z) cur.i1 = i;
+      else { cur = { key: z, i0: i, i1: i, color: z === 'hot' ? '#ff6b6b' : '#38bdf8', opacity: z === 'hot' ? 0.16 : 0.17 }; bands.push(cur); }
+    }
+    return { series: [ { name: '量比', color: '#ffd54f', data: d, type: 'bar', colors: cols }, { name: 'MA5', color: '#ffffff', data: maArr(d, 5) } ], ref: [1], zero: true, bands: bands };
   }
 
   /* ---------------- 工作台原有指标（v1.3 加回：全部走 index.html 全局函数，typeof 守卫 + try/catch 兜底） ---------------- */
@@ -54751,7 +54831,7 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
       count: Math.min(n, Math.max(Math.min(MIN_COUNT, n), 60)),
       right: n - 1,
       selIdx: null,
-      selected: ['macd', 'kdj'],
+      selected: ['lb', 'kdj', 'macd'],   /* v5.1 默认打开顺序：成交额(固定第1栏) → 量比 → KDJ → MACD */
       /* v1.3：工作台原有叠加层开关（默认全开 = 与旧版 K 线图一致，可在「指标」面板里逐项关闭） */
       ov: { stage: true, dig: true, st: true, zone: true, sig: true, mark: true, press: true, voldye: true, amt: true, gap: true },
       leg: null,
@@ -54968,13 +55048,14 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
     { id: 'sig', name: '买点信号轨', dayOnly: true },
     { id: 'mark', name: '旧版标记(新高新低/涨跌停/超反/买点确认/KDJ形态/突破/倍量)', dayOnly: true },
     { id: 'press', name: '压力位·ATR止损', dayOnly: true },
-    { id: 'amt', name: '量能改成交额', dayOnly: true },
+    { id: 'amt', name: '成交额模式（日线第1栏）', dayOnly: true },
     { id: 'voldye', name: '量柱特殊色·换手>7%带', dayOnly: true }
   ];
-  var PK_TIP_DEF = '点附图指标即选/取消（按序号顺序显示），数量不限；成交量固定显示，BOLL 叠加在主图。下方「主图叠加」为工作台原有指标/标记，可逐项开关（默认全开）。';
+  var PK_TIP_DEF = '第1栏固定：成交额（日线，默认），其后按序号排列：量比 → KDJ → MACD（可增删/换序）。量比 >1.5 红底放量、<0.7 蓝底缩量；MACD 金叉箭头：红↑水上金叉、橙↑水下金叉；信号轨：★买点 / 橙−减仓 / 红×清仓。';
   function buildPicker(state) {
     var isDay = state.per === 'day';
-    var h = '<div class="ths-pk-head"><span>附图指标</span><span class="ths-pk-cnt">已选 ' + state.selected.length + ' 个</span><button type="button" class="ths-pk-done">完成</button></div><div class="ths-pk-grid">';
+    var h = '<div class="ths-pk-head"><span>附图指标</span><span class="ths-pk-cnt">成交额固定 · 已选 ' + state.selected.length + ' 个</span><button type="button" class="ths-pk-done">完成</button></div><div class="ths-pk-grid">';
+    h += '<button type="button" class="ths-pk-item fixed" disabled title="第 1 栏固定显示成交额（日线，可在下方「成交额模式」关闭）" style="border-color:rgba(63,175,159,.55);background:rgba(63,175,159,.12);color:#9be7d8;cursor:default">成交额<i class="ths-pk-ord" style="background:#2f9e8f">固定</i></button>';
     for (var i = 0; i < INDS.length; i++) {
       var d = INDS[i], ord = state.selected.indexOf(d.id);
       h += '<button type="button" class="ths-pk-item' + (ord >= 0 ? ' on' : '') + (d.dayOnly && !isDay ? ' off' : '') + '" data-ind="' + d.id + '"' + (d.legacy ? ' title="工作台原有指标"' : '') + '>' + esc(d.name) + (ord >= 0 ? '<i class="ths-pk-ord">' + (ord + 1) + '</i>' : '') + '</button>';
@@ -55144,9 +55225,15 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
     var mk = null, f, R = gv('S4K_RULE', {});
     try {
       f = gfn('s4kBuyDay');
-      if (f && R && R.buyRunMin != null) {
+      if (f) {
         var d = f(kl, g);
-        if (d && d.total != null && d.total >= R.buyRunMin && !d.veto) { mk = mk || {}; mk.s4k = { total: d.total }; }
+        if (d) {
+          var buyMin = (R && R.buyRunMin != null) ? R.buyRunMin : 42;
+          var profitMin = (R && R.s4kProfitMin != null) ? R.s4kProfitMin : 17;
+          if (d.total != null && d.total >= buyMin && !d.veto) { mk = mk || {}; mk.s4k = { total: d.total }; }
+          else if (d.veto || (d.total != null && d.total < profitMin)) { mk = mk || {}; mk.s4v = { kind: 'clear', total: d.total, veto: !!d.veto }; }
+          else if (d.total != null && d.total < 31) { mk = mk || {}; mk.s4v = { kind: 'reduce', total: d.total }; }
+        }
       }
     } catch (e) { }
     try { f = gfn('btMa5BuyDay'); if (f && L.seq.pre && f(kl, g, L.seq.pre)) { mk = mk || {}; mk.ma5 = true; } } catch (e) { }
@@ -55666,6 +55753,26 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
           ctx.closePath(); ctx.fill();
         }
         if (sig.ma5) { ctx.fillStyle = '#e84393'; ctx.fillRect(sx - 2.5, laneY + 2.5, 5, 5); }
+        /* v5.1 减仓 / 清仓图标：只在进入该档的首根画（连续同档不重复铺满）；橙−减仓、红×清仓 */
+        if (sig.s4v) {
+          var pv = i > 0 ? legSigAt(state, i - 1) : null;
+          var was = (pv && pv.s4v) ? pv.s4v.kind : '';
+          if (was !== sig.s4v.kind) {
+            var isClr = sig.s4v.kind === 'clear';
+            var ir = slot < 9 ? 3.5 : 4.3;
+            ctx.fillStyle = isClr ? '#ff3b6b' : '#ff9f43';
+            ctx.beginPath(); ctx.arc(sx, laneY, ir, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#070d19'; ctx.lineWidth = 0.9; ctx.stroke();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.25; ctx.lineCap = 'round';
+            if (isClr) {
+              var cc = ir * 0.42;
+              ctx.beginPath(); ctx.moveTo(sx - cc, laneY - cc); ctx.lineTo(sx + cc, laneY + cc); ctx.moveTo(sx + cc, laneY - cc); ctx.lineTo(sx - cc, laneY + cc); ctx.stroke();
+            } else {
+              ctx.beginPath(); ctx.moveTo(sx - ir * 0.5, laneY); ctx.lineTo(sx + ir * 0.5, laneY); ctx.stroke();
+            }
+            ctx.lineCap = 'butt'; ctx.lineWidth = 1;
+          }
+        }
       }
     }
 
@@ -55766,9 +55873,9 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
     var ty2 = y + titleH / 2 + 0.5, tx = x0 + 2;
     function put(t, c) { ctx.fillStyle = c; ctx.fillText(t, tx, ty2); tx += ctx.measureText(t).width + 6; }
     if (amtMode) {
-      put('额', '#cbd5e1'); put(fmtAmt(vArr[g]), FG); put('均额 ' + fmtAmt(maV[g]), '#ffcc66');
+      put('成交额', '#cbd5e1'); put(fmtAmt(vArr[g]), FG); put('均额 ' + fmtAmt(maV[g]), '#ffcc66');
     } else {
-      put('VOL', '#cbd5e1'); put(fmtVol(kt.volume), FG); put('MA5 ' + fmtVol(maV[g]), '#ffcc66');
+      put('成交量', '#cbd5e1'); put(fmtVol(kt.volume), FG); put('MA5 ' + fmtVol(maV[g]), '#ffcc66');
       if (maV2) put('MA10 ' + fmtVol(maV2[g]), '#e040fb');
     }
   }
@@ -55814,6 +55921,7 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
     if (res.ref) for (i = 0; i < res.ref.length; i++) { if (res.ref[i] < lo) lo = res.ref[i]; if (res.ref[i] > hi) hi = res.ref[i]; }
     if (res.hband) for (i = 0; i < res.hband.length; i++) { if (res.hband[i] < lo) lo = res.hband[i]; if (res.hband[i] > hi) hi = res.hband[i]; }
     if (res.zero) { if (0 < lo) lo = 0; if (0 > hi) hi = 0; }
+    if (def.id === 'lb') { lo = 0; if (hi < 1.72) hi = 1.72; }   /* 量比：保证 0.7 / 1.5 两条阈值线始终在视野内 */
     if (!isFinite(lo) || !isFinite(hi)) { lo = 0; hi = 1; }
     if (res.fixed) { }
     else if (hi === lo) { var dd = Math.abs(hi) * 0.1 || 1; hi += dd; lo -= dd; }
@@ -55825,6 +55933,22 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
     if (res.hband) {
       var hb0 = Math.max(lo, res.hband[0]), hb1 = Math.min(hi, res.hband[1]);
       if (hb1 > hb0) { ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(x0, py(hb1), w, py(hb0) - py(hb1)); }
+    }
+    /* v5.1 量比水平阈值区：>1.5 暖红底（放量）/ 0~0.7 冷蓝底（缩量）；单根超过阈值的时段另叠加强提示带 */
+    if (def.id === 'lb') {
+      var y15 = py(1.5), y07 = py(0.7);
+      ctx.fillStyle = 'rgba(255,107,107,0.055)'; ctx.fillRect(x0, top, w, Math.max(0, y15 - top));
+      ctx.fillStyle = 'rgba(56,189,248,0.065)'; ctx.fillRect(x0, y07, w, Math.max(0, bot - y07));
+      ctx.save(); ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(255,107,107,0.55)'; ctx.beginPath(); ctx.moveTo(x0, y15); ctx.lineTo(x0 + w, y15); ctx.stroke();
+      ctx.strokeStyle = 'rgba(56,189,248,0.55)'; ctx.beginPath(); ctx.moveTo(x0, y07); ctx.lineTo(x0 + w, y07); ctx.stroke();
+      ctx.restore();
+      ctx.font = '8.5px ' + FONT; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      var l15 = '放量 >1.5', l07 = '缩量 <0.7';
+      var w15 = ctx.measureText(l15).width, w07 = ctx.measureText(l07).width;
+      ctx.fillStyle = 'rgba(7,13,25,0.72)'; ctx.fillRect(x0 + w - w15 - 5, y15 + 1, w15 + 5, 11); ctx.fillRect(x0 + w - w07 - 5, y07 - 12, w07 + 5, 11);
+      ctx.fillStyle = '#ff8a8a'; ctx.fillText(l15, x0 + w - 2, y15 + 6.5);
+      ctx.fillStyle = '#7dd3fc'; ctx.fillText(l07, x0 + w - 2, y07 - 6.5);
     }
     if (res.bands) {
       for (i = 0; i < res.bands.length; i++) {
@@ -55910,6 +56034,19 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
       }
     }
 
+    /* v5.1 金叉箭头（MACD）：红色=水上金叉（强势看涨），橙色=水下金叉（弱势反弹） */
+    if (res.arrows) {
+      for (i = 0; i < res.arrows.length; i++) {
+        var ar = res.arrows[i]; if (ar.i < left || ar.i > right) continue;
+        var ax = x0 + (ar.i - left + 0.5) * slot, ay = py(clamp(ar.v, lo, hi));
+        var tip = Math.max(top + 2.5, Math.min(bot - 10, ay - 8));
+        ctx.fillStyle = ar.color; ctx.strokeStyle = 'rgba(7,13,25,0.85)'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(ax, tip); ctx.lineTo(ax + 4.2, tip + 5.2); ctx.lineTo(ax + 1.7, tip + 5.2); ctx.lineTo(ax + 1.7, tip + 10); ctx.lineTo(ax - 1.7, tip + 10); ctx.lineTo(ax - 1.7, tip + 5.2); ctx.lineTo(ax - 4.2, tip + 5.2); ctx.closePath();
+        ctx.fill(); ctx.stroke(); ctx.lineWidth = 1;
+      }
+    }
+
     /* 标题 + 各序列数值（跟随十字光标 / 末根） */
     ctx.font = '10px ' + FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#cbd5e1'; ctx.fillText(def.full, tx, ty); tx += ctx.measureText(def.full).width + 8;
@@ -55918,6 +56055,16 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
       ctx.fillStyle = s.color === 'auto' ? (isNum(v) && v < 0 ? DOWN : UP) : s.color;
       var txt = s.name + ' ' + fmtInd(v);
       ctx.fillText(txt, tx, ty); tx += ctx.measureText(txt).width + 6;
+    }
+    if (def.id === 'macd') {
+      ctx.font = '8.5px ' + FONT;
+      var lgA = '↑水上金叉', lgB = '↑水下金叉';
+      var wA = ctx.measureText(lgA).width, wB = ctx.measureText(lgB).width;
+      if (x0 + w - tx >= wA + wB + 10) {
+        var lx = x0 + w - 2; ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffb020'; ctx.fillText(lgB, lx, ty); lx -= wB + 6;
+        ctx.fillStyle = '#ff5c5c'; ctx.fillText(lgA, lx, ty);
+      }
     }
   }
 
@@ -57946,5 +58093,1151 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
 /* ==== LC36-MOBILE-AESTHETIC-JS-END ==== */
 </script>
 <style id="lc33-hide-rps">.rps-col{display:none!important}</style>
+<!-- LC37-BOARD-QUICK-ADD -->
+<style id="lc37-board-quick-add-css">
+/* LC37：板块全景 · 筛选结果单独/批量加自选或自建板块 */
+.lc37-rowbtns{display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.lc37-mini{display:inline-flex;align-items:center;gap:2px;padding:1px 7px;border-radius:999px;font-size:10.5px;line-height:1.55;font-family:inherit;font-weight:600;cursor:pointer;white-space:nowrap;border:1px solid rgba(91,140,255,.45);background:rgba(91,140,255,.12);color:#bcd0ff;transition:background .12s,border-color .12s,color .12s}
+.lc37-mini:hover{background:rgba(91,140,255,.25);border-color:rgba(91,140,255,.8);color:#e6efff}
+.lc37-mini.lc37-bk{border-color:rgba(124,111,232,.55);background:rgba(124,111,232,.16);color:#d4cbff}
+.lc37-mini.lc37-bk:hover{background:rgba(124,111,232,.3);border-color:rgba(124,111,232,.9);color:#fff}
+.lc37-mini.done{border-color:rgba(38,194,129,.55);background:rgba(38,194,129,.14);color:#7ee2b8}
+.lc37-scope{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 8px;border-radius:10px;border:1px solid rgba(91,140,255,.32);background:rgba(91,140,255,.07);font-size:12px;color:#c7d6f2}
+.lc37-scope .lc37-scope-lbl{white-space:nowrap;font-size:11.5px;color:#9fb3d1}
+.lc37-scope .lc37-n{color:#dbe8ff;font-weight:800}
+.lc37-scope .btn,.lc37-scope .bs-btn{padding:4px 9px!important;font-size:11.5px!important;border-radius:8px!important;line-height:1.4!important}
+.lc37-scope .lc37-btn-wl{color:#ffd479;border-color:rgba(245,158,11,.45)}
+.lc37-scope .lc37-btn-bk{color:#d4cbff;border-color:rgba(124,111,232,.55)}
+.lc37-bk-newbox{border:1px dashed rgba(124,111,232,.45);border-radius:10px;padding:8px 9px;margin:2px 0 10px;background:rgba(124,111,232,.06)}
+.lc37-bk-newbox .wlgrp-sec{margin-top:0}
+.lc37-bk-msg{font-size:12px;color:#93a4bf;line-height:1.5;min-height:18px;margin:4px 0 0}
+.lc37-bk-msg.ok{color:#6ee7b7}.lc37-bk-msg.err{color:#fca5a5}
+/* 多选强化：勾选格整格可点、复选框放大、已选行高亮、底部浮条不挡最后几行 */
+.lc37-scope .lc37-btn-mul.lc37-on,.sel-float .lc37-on{background:rgba(91,140,255,.28)!important;border-color:#5b8cff!important;color:#fff!important}
+#boardDetailWrap tr.batch-row.lc37-selrow>td,#boardGridWrap tr.stg-row.lc37-selrow>td{background:rgba(91,140,255,.10)!important}
+body.lc37-multi-on #boardDetailWrap tr.batch-row[data-code],body.lc37-multi-on #boardGridWrap tr.stg-row[data-code]{cursor:pointer}
+body.lc37-has-float #boardDetailWrap,body.lc37-has-float #boardGridWrap{padding-bottom:96px!important}
+#boardDetailWrap .ztsel-cell,#boardGridWrap .ztsel-cell{width:42px!important;min-width:42px!important;padding:6px 2px!important;text-align:center;cursor:pointer}
+#boardDetailWrap .ztsel-cell input[data-bsel],#boardGridWrap .ztsel-cell input[data-bsel]{width:19px!important;height:19px!important;min-width:19px;accent-color:#5b8cff!important;pointer-events:none;margin:0;vertical-align:middle;opacity:1!important}
+#boardDetailWrap .ztsel-cell input[data-bsel]:disabled,#boardGridWrap .ztsel-cell input[data-bsel]:disabled{opacity:1!important;cursor:pointer}
+@media (max-width:700px){
+  .lc37-rowbtns{margin-left:4px;gap:3px}
+  .lc37-mini{padding:1px 6px;font-size:10px}
+  .lc37-scope{flex:1 1 100%;box-sizing:border-box;justify-content:flex-start}
+  body.lc37-has-float #boardDetailWrap,body.lc37-has-float #boardGridWrap{padding-bottom:200px!important}
+  body.lc37-has-float #tblColFab{bottom:calc(176px + env(safe-area-inset-bottom,0px))!important}
+  body.lc37-has-float .sel-float .btn{height:32px!important;padding:0 8px!important;font-size:11.5px!important}
+}
+</style>
+<script id="lc37-board-quick-add-js">
+/* ==== LC37-BOARD-QUICK-ADD-BEGIN ==== */
+/* 生命周期台 · 板块全景：筛选出来的股票（板块成分股表 / 选阶段清单）
+   → 单只行内「⭐自选」「📁板块」；批量：勾选后加板块 / 当前筛选结果一键加自选或存为自建板块。
+   数据目标：
+     ① 自选股 = 既有 wlUiAddWithPicker（可选已有观察分组，或直接输入名字新建分组）
+     ② 自建板块 = 既有 bwork_custom_boards（cusBoards / cusSaveList / cusNextCode，与板块全景「⭐自建」同一存储）
+   不动既有函数：包裹渲染入口，渲染完在 DOM 上补按钮；捕获阶段处理 data-lc37 点击，不触发原行展开。 */
+(function () {
+  function byId(id) { return document.getElementById(id); }
+  function uniq(codes) {
+    var seen = {}, out = [];
+    (codes || []).forEach(function (c) { c = String(c || '').trim(); if (!c || seen[c]) return; seen[c] = 1; out.push(c); });
+    return out;
+  }
+  function toast(msg) {
+    try {
+      if (typeof bselToast === 'function') { bselToast(msg); return; }
+    } catch (e) {}
+    try {
+      var t = byId('lc37Toast');
+      if (t && t.parentNode) t.parentNode.removeChild(t);
+      t = document.createElement('div');
+      t.id = 'lc37Toast'; t.className = 'sel-float';
+      t.style.borderColor = 'rgba(38,194,129,.6)';
+      t.innerHTML = msg;
+      document.body.appendChild(t);
+      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 3200);
+    } catch (e2) {}
+  }
+  function setTips(html) {
+    ['bselTip', 'sselTip'].forEach(function (id) { var t = byId(id); if (t) t.innerHTML = html; });
+  }
+  window.lc37NameOf = function (code) {
+    code = String(code || '');
+    try {
+      if (typeof ST !== 'undefined') {
+        if (ST.detail && ST.detail.stocks) {
+          for (var i = 0; i < ST.detail.stocks.length; i++) if (ST.detail.stocks[i].code === code && ST.detail.stocks[i].name) return ST.detail.stocks[i].name;
+        }
+        if (ST.stageStocks && ST.stageStocks[code] && ST.stageStocks[code].name) return ST.stageStocks[code].name;
+        var r = ST.results && ST.results[code];
+        if (r) {
+          if (r.name) return r.name;
+          if (r.quote && r.quote.name) return r.quote.name;
+        }
+      }
+      if (typeof wlGet === 'function') {
+        var a = wlGet();
+        for (var j = 0; j < a.length; j++) if (a[j].code === code && a[j].name) return a[j].name;
+      }
+    } catch (e) {}
+    return code;
+  };
+
+  /* ---------- 当前筛选出来的股票（= 当前表格里真实显示的数据行，所见即所得） ---------- */
+  function rootOf(scope) { return scope === 'stage' ? byId('boardGridWrap') : byId('boardDetailWrap'); }
+  function visibleCodes(scope) {
+    var root = rootOf(scope); if (!root) return [];
+    var sel = scope === 'stage'
+      ? 'table.batch-table > tbody > tr.stg-row[data-code]'
+      : 'table.batch-table > tbody > tr.batch-row[data-code]';
+    var nodes = root.querySelectorAll(sel), out = [], seen = {};
+    for (var i = 0; i < nodes.length; i++) {
+      var c = nodes[i].getAttribute('data-code');
+      if (c && !seen[c]) { seen[c] = 1; out.push(c); }
+    }
+    return out;
+  }
+
+  /* ---------- 行内按钮 ---------- */
+  function decorateRows(scope) {
+    var root = rootOf(scope); if (!root) return;
+    var sel = scope === 'stage'
+      ? 'table.batch-table > tbody > tr.stg-row[data-code]'
+      : 'table.batch-table > tbody > tr.batch-row[data-code]';
+    var rows = root.querySelectorAll(sel);
+    for (var i = 0; i < rows.length; i++) {
+      var tr = rows[i];
+      if (tr.querySelector('.lc37-rowbtns')) continue;
+      var code = tr.getAttribute('data-code'); if (!code) continue;
+      var nameTd = null, tds = tr.children;
+      for (var j = 0; j < tds.length; j++) {
+        if (tds[j].querySelector && tds[j].querySelector('.caret')) { nameTd = tds[j]; break; }
+      }
+      if (!nameTd && tds.length > 1 && tds[0].classList && tds[0].classList.contains('ztsel-cell')) nameTd = tds[1];
+      if (!nameTd) continue;
+      var inW = false;
+      try { inW = (typeof wlHas === 'function') ? !!wlHas(code) : false; } catch (eW) {}
+      var ec = escapeHtml(code);
+      var html = '<span class="lc37-rowbtns">' +
+        '<button type="button" class="lc37-mini lc37-wl' + (inW ? ' done' : '') + '" data-lc37="rowwl" data-code="' + ec + '" title="' + (inW ? '已在自选股，可再加入观察分组' : '把这只股票加入自选股，或新建观察分组') + '">' + (inW ? '✓自选' : '⭐自选') + '</button>' +
+        '<button type="button" class="lc37-mini lc37-bk" data-lc37="rowbk" data-code="' + ec + '" title="把这只股票加入已有自建板块，或新建一个自建板块">📁板块</button>' +
+        '</span>';
+      try { nameTd.insertAdjacentHTML('beforeend', html); } catch (eH) {}
+    }
+  }
+  function markRows(kind, codes) {
+    var attr = kind === 'wl' ? 'rowwl' : 'rowbk';
+    var txt = kind === 'wl' ? '✓自选' : '✓板块';
+    (codes || []).forEach(function (c) {
+      var list = document.querySelectorAll('[data-lc37="' + attr + '"][data-code="' + c + '"]');
+      for (var i = 0; i < list.length; i++) {
+        list[i].classList.add('done');
+        list[i].textContent = txt;
+      }
+    });
+  }
+
+  /* ---------- 工具栏「当前筛选」与「已选加板块」状态 ---------- */
+  function updateScopeUI(scope) {
+    var root = rootOf(scope); if (!root) return;
+    var codes = visibleCodes(scope), n = codes.length;
+    var box = byId(scope === 'stage' ? 'lc37sScope' : 'lc37dScope');
+    if (box) {
+      var nn = box.querySelector('.lc37-n'); if (nn) nn.textContent = n;
+      var selN = 0; var bs = (typeof ST !== 'undefined' && ST.bsel) ? ST.bsel : {};
+      for (var i = 0; i < codes.length; i++) if (bs[codes[i]]) selN++;
+      var allSel = n > 0 && selN === n;
+      var btns = box.querySelectorAll('button[data-lc37]');
+      for (var k = 0; k < btns.length; k++) {
+        var b = btns[k], act = b.getAttribute('data-lc37');
+        if (act === 'selall') { b.textContent = allSel ? '☐ 取消全选' : '☑ 全选结果'; b.disabled = !n; b.style.opacity = n ? '' : '.5'; }
+        else if (act === 'multitoggle') {
+          var mon = !!window.__LC37_MULTI;
+          b.textContent = mon ? '✓ 多选中' : '☑ 多选';
+          b.classList.toggle('lc37-on', mon);
+          b.disabled = false; b.style.opacity = '1';
+        }
+        else { b.disabled = !n; b.style.opacity = n ? '' : '.5'; }
+      }
+    }
+    var sb = byId(scope === 'stage' ? 'lc37sSelBoard' : 'lc37dSelBoard');
+    if (sb) {
+      var m = 0;
+      try { m = (typeof bselCodes === 'function') ? bselCodes().length : 0; } catch (eB) {}
+      sb.disabled = !m; sb.style.opacity = m ? '' : '.5';
+      sb.textContent = '📁 已选加板块（' + m + '）';
+    }
+  }
+  function syncSelRows() {
+    try {
+      if (typeof ST === 'undefined') return;
+      var bs = ST.bsel || {};
+      var rows = document.querySelectorAll('#boardDetailWrap tr.batch-row[data-code],#boardGridWrap tr.stg-row[data-code]');
+      for (var i = 0; i < rows.length; i++) {
+        var c = rows[i].getAttribute('data-code');
+        var on = !!bs[c];
+        rows[i].classList.toggle('lc37-selrow', on);
+        var cb = rows[i].querySelector('input[data-bsel]');
+        if (cb) { cb.checked = on; try { cb.removeAttribute('disabled'); } catch (eD) {} }
+      }
+    } catch (eSR) {}
+  }
+  function setMulti(on) {
+    window.__LC37_MULTI = !!on;
+    try { document.body.classList.toggle('lc37-multi-on', !!on); } catch (eM) {}
+    updateScopeUI('detail'); updateScopeUI('stage');
+    var mb = byId('bselMultiF');
+    if (mb) { mb.textContent = on ? '✓ 多选中' : '☑ 多选'; mb.classList.toggle('lc37-on', !!on); }
+  }
+  function syncSelectionUI() {
+    syncSelRows();
+    updateScopeUI('detail'); updateScopeUI('stage');
+    var n = 0;
+    try { n = (typeof bselCodes === 'function') ? bselCodes().length : 0; } catch (eN) {}
+    try { document.body.classList.toggle('lc37-has-float', n > 0); } catch (eB0) {}
+    try {
+      var f = byId('bselFloat'); if (!f) return;
+      var add = byId('bselAddF');
+      if (add && n > 0) {
+        var b = byId('bselBkF');
+        if (!b) add.insertAdjacentHTML('afterend', '<button class="btn" id="bselBkF" data-lc37="selbk" data-scope="auto" title="把已勾选的股票加入自建板块，或新建一个自建板块">📁 加板块（' + n + '）</button>');
+        else b.textContent = '📁 加板块（' + n + '）';
+        var mb = byId('bselMultiF');
+        if (!mb) {
+          var bk = byId('bselBkF') || add;
+          bk.insertAdjacentHTML('afterend', '<button class="btn ghost" id="bselMultiF" data-lc37="multitoggle" data-scope="auto" title="开启后直接点表格里任意一只股票即可勾选/取消，可连续多选">☑ 多选</button>');
+        }
+        mb = byId('bselMultiF');
+        if (mb) { mb.textContent = window.__LC37_MULTI ? '✓ 多选中' : '☑ 多选'; mb.classList.toggle('lc37-on', !!window.__LC37_MULTI); }
+      }
+    } catch (eF) {}
+  }
+
+  /* ---------- ① 加入自选股（复用现有观察分组选择器，支持新建分组） ---------- */
+  function addWatch(codes, opts) {
+    codes = uniq(codes); if (!codes.length) { toast('没有可加入的股票'); return; }
+    opts = opts || {};
+    function done(res) {
+      if (!res || !res.ok) {
+        var err = (typeof wlSaveFailMsg === 'function') ? wlSaveFailMsg(res || {}, codes.length) : '加入自选失败（本地存储可能已满）';
+        setTips(err); toast('⚠️ <b>未能保存</b> —— 本地存储已满，请先到自选页清理缓存后重试');
+        return;
+      }
+      var gns = (res.groupNames && res.groupNames.length) ? ('（归入 ' + res.groupNames.join('、') + '）') : '';
+      var msg = '✅ 已把 <b>' + codes.length + '</b> 只加入自选股' +
+        (res.added ? ('（新增 ' + res.added + ' 只）') : '（均已在自选）') +
+        (res.tagged ? ('，' + res.tagged + ' 只归组') : '') + gns;
+      setTips(msg); toast(msg);
+      try { if (window.__LC37_MULTI) setMulti(false); } catch (eM1) {}
+      markRows('wl', codes);
+      try { if (typeof renderWatch === 'function') renderWatch(); } catch (eR) {}
+    }
+    if (typeof wlUiAddWithPicker === 'function') {
+      wlUiAddWithPicker(codes, window.lc37NameOf, { title: opts.title || '⭐ 加入自选' }, done);
+    } else if (typeof wlAddMany === 'function') {
+      done(wlAddMany(codes, window.lc37NameOf, false));
+    }
+  }
+
+  /* ---------- ② 加入已有自建板块 / 新建自建板块 ---------- */
+  function afterBoardSave(codes, reports, clearSel) {
+    var parts = [];
+    reports.forEach(function (r) {
+      parts.push('「' + escapeHtml(r.name) + '」' + (r.added ? ('新增 <b>' + r.added + '</b> 只（共 ' + r.total + ' 只）') : ('已在板块内（共 ' + r.total + ' 只）')));
+    });
+    var msg = '📁 已把 <b>' + codes.length + '</b> 只加入自建板块：' + parts.join('、') + '　<span style="opacity:.7">可在「板块全景 → ⭐自建」查看</span>';
+    setTips(msg); toast(msg);
+    markRows('bk', codes);
+    try { delete __boardCache.custom; } catch (eC) {}
+    window.__LC37_CUSTOM_DIRTY = 1;
+    if (clearSel) {
+      try { if (typeof ST !== 'undefined') ST.bsel = {}; if (typeof bselPaint === 'function') bselPaint(); } catch (eS) {}
+      try { if (window.__LC37_MULTI) setMulti(false); } catch (eM2) {}
+    }
+    try {
+      if (typeof ST !== 'undefined' && ST.btype === 'custom' && byId('boardListWrap') && byId('boardListWrap').style.display !== 'none' && !ST.detail && typeof loadBoardList === 'function') loadBoardList(false);
+    } catch (eL) {}
+  }
+
+  function boardPicker(codesIn, opts) {
+    codesIn = uniq(codesIn); if (!codesIn.length) { toast('没有可加入的股票'); return; }
+    opts = opts || {};
+    var old = byId('lc37BkMask'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var codes = codesIn.slice();
+    var hintName = '';
+    try { if (typeof ST !== 'undefined' && ST.detail && ST.detail.name) hintName = ST.detail.name + '·精选'; } catch (eN) {}
+    var mask = document.createElement('div');
+    mask.id = 'lc37BkMask'; mask.className = 'wlgrp-mask';
+    mask.innerHTML = '<div class="wlgrp-panel" style="max-width:480px">' +
+      '<div class="wlgrp-h"><b>📁 加入自建板块' + (codes.length > 1 ? (' · ' + codes.length + ' 只') : '') + '</b><button type="button" class="wlgrp-x" data-lc37bk="close">✕</button></div>' +
+      '<div class="wlgrp-b">' +
+        '<div class="wlgrp-hint">把 <b>' + codes.length + '</b> 只股票加入自建板块：勾选已有板块（可多选），或在下面直接新建一个板块。自建板块与「板块全景 → ⭐自建」同一份数据，可点开做完整成分股分析。</div>' +
+        '<div class="wlgrp-list" id="lc37BkList"></div>' +
+        '<div class="lc37-bk-newbox">' +
+          '<div class="wlgrp-sec">新建自建板块（这 ' + codes.length + ' 只全部放进去）</div>' +
+          '<div class="wlgrp-new" style="margin-bottom:0"><input id="lc37BkNewIn" maxlength="20" placeholder="' + escapeHtml(hintName || '如：12-24 机器人重点') + '"><button type="button" class="btn small ghost" id="lc37BkNewBtn">＋ 新建并加入</button></div>' +
+        '</div>' +
+        '<div class="lc37-bk-msg" id="lc37BkMsg"></div>' +
+        '<div class="wlgrp-f"><button type="button" class="btn ghost" id="lc37BkCancel">取消</button><button type="button" class="btn" id="lc37BkOk" disabled style="opacity:.5">确认加入</button></div>' +
+      '</div></div>';
+    document.body.appendChild(mask);
+    var msgEl = byId('lc37BkMsg');
+    function msg(txt, cls) { if (!msgEl) return; msgEl.textContent = txt || ''; msgEl.className = 'lc37-bk-msg' + (cls ? ' ' + cls : ''); }
+    function close() { if (mask && mask.parentNode) mask.parentNode.removeChild(mask); }
+    function paintList() {
+      var box = byId('lc37BkList'); if (!box) return;
+      var gs = (typeof cusBoards === 'function') ? cusBoards() : [];
+      if (!gs.length) { box.innerHTML = '<div class="wlgrp-hint" style="margin:0 0 4px">还没有自建板块；直接在下面输入名称新建即可。</div>'; return; }
+      box.innerHTML = gs.map(function (b) {
+        return '<label class="wlgrp-row"><input type="checkbox" data-bid="' + escapeHtml(b.code) + '">' +
+          '<span class="gname">' + escapeHtml(b.name || '(未命名)') + '</span><span class="gcnt">' + ((b.stocks || []).length) + ' 只</span></label>';
+      }).join('');
+    }
+    function checkedIds() {
+      var out = [];
+      var cbs = mask.querySelectorAll('#lc37BkList input[data-bid]:checked');
+      for (var i = 0; i < cbs.length; i++) out.push(cbs[i].getAttribute('data-bid'));
+      return out;
+    }
+    function syncOk() {
+      var ok = byId('lc37BkOk'); if (!ok) return;
+      var n = checkedIds().length;
+      ok.disabled = !n; ok.style.opacity = n ? '' : '.5';
+      ok.textContent = n ? ('确认加入（' + n + ' 个板块）') : '确认加入';
+    }
+    function cloneBoards() {
+      var all = (typeof cusBoards === 'function') ? cusBoards() : [];
+      return all.map(function (b) { var o = {}; for (var k in b) if (Object.prototype.hasOwnProperty.call(b, k)) o[k] = b[k]; o.stocks = Array.isArray(b.stocks) ? b.stocks.slice() : []; return o; });
+    }
+    function saveToBoards(ids) {
+      if (!ids || !ids.length) { msg('请先勾选要加入的自建板块，或在下面输入名称新建', 'err'); return; }
+      var copy = cloneBoards(), reports = [];
+      ids.forEach(function (id) {
+        var b = null;
+        for (var i = 0; i < copy.length; i++) if (copy[i].code === id) { b = copy[i]; break; }
+        if (!b) return;
+        var have = {};
+        b.stocks.forEach(function (c) { have[c] = 1; });
+        var added = 0;
+        codes.forEach(function (c) { if (!have[c]) { have[c] = 1; b.stocks.push(c); added++; } });
+        b.ts = Date.now();
+        reports.push({ name: b.name || id, code: b.code, added: added, total: b.stocks.length });
+      });
+      if (!reports.length) { msg('没有找到要加入的自建板块', 'err'); return; }
+      var r = (typeof cusSaveList === 'function') ? cusSaveList(copy) : false;
+      if (!r || r.ok === false) { msg('保存失败：本地存储空间不足，请先到自选页清理缓存后重试', 'err'); return; }
+      close();
+      afterBoardSave(codes, reports, !!opts.clearSel);
+    }
+    function createAndAdd() {
+      var inp = byId('lc37BkNewIn');
+      var nm = String(inp && inp.value || '').trim().slice(0, 20);
+      if (!nm) { msg('请输入新板块名称，例如：12-24 机器人重点', 'err'); try { inp.focus(); } catch (e) {} return; }
+      var all = (typeof cusBoards === 'function') ? cusBoards() : [];
+      var same = null;
+      for (var i = 0; i < all.length; i++) if (String(all[i].name || '').trim() === nm) { same = all[i]; break; }
+      if (same) { saveToBoards([same.code]); return; }
+      var copy = cloneBoards();
+      var code = (typeof cusNextCode === 'function') ? cusNextCode() : ('CUS' + (copy.length + 1));
+      while (copy.some(function (b) { return b.code === code; })) code = 'CUS' + (parseInt(String(code).replace(/\D/g, ''), 10) + 1);
+      copy.push({ code: code, name: nm, stocks: codes.slice(), ts: Date.now() });
+      var r = (typeof cusSaveList === 'function') ? cusSaveList(copy) : false;
+      if (!r || r.ok === false) { msg('保存失败：本地存储空间不足，请先到自选页清理缓存后重试', 'err'); return; }
+      close();
+      afterBoardSave(codes, [{ name: nm, code: code, added: codes.length, total: codes.length }], !!opts.clearSel);
+    }
+    paintList(); syncOk();
+    mask.addEventListener('change', function (e) {
+      if (e.target && e.target.getAttribute && e.target.getAttribute('data-bid')) syncOk();
+    });
+    mask.addEventListener('click', function (e) {
+      if (e.target === mask || (e.target.closest && e.target.closest('[data-lc37bk="close"]'))) { close(); return; }
+      var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+      var id = t.id;
+      if (id === 'lc37BkCancel') close();
+      else if (id === 'lc37BkOk') saveToBoards(checkedIds());
+      else if (id === 'lc37BkNewBtn') createAndAdd();
+    });
+    var inp = byId('lc37BkNewIn');
+    if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); createAndAdd(); } });
+    setTimeout(function () { try { if (inp) inp.focus(); } catch (e) {} }, 80);
+  }
+
+  /* ---------- 工具栏注入 ---------- */
+  function scopeHtml(scope) {
+    var cls = 'btn';
+    return '<span id="' + (scope === 'stage' ? 'lc37sScope' : 'lc37dScope') + '" class="lc37-scope">' +
+      '<span class="lc37-scope-lbl">当前筛选 <b class="lc37-n">0</b> 只</span>' +
+      '<button type="button" class="' + cls + ' lc37-btn-wl" data-lc37="allwl" data-scope="' + scope + '" title="把当前筛选出来的股票全部加入自选股（可选已有观察分组或新建分组）">⭐ 全部加自选</button>' +
+      '<button type="button" class="' + cls + ' lc37-btn-bk" data-lc37="allbk" data-scope="' + scope + '" title="把当前筛选出来的股票加入已有自建板块，或新建一个自建板块">📁 存为/加入板块</button>' +
+      '<button type="button" class="' + cls + ' lc37-btn-mul" data-lc37="multitoggle" data-scope="' + scope + '" title="多选模式：开启后直接点表格里任意一只股票即可勾选/取消（不用点小方框），可连续多选">☑ 多选</button>' +
+      '<button type="button" class="' + cls + '" data-lc37="selall" data-scope="' + scope + '" title="全选 / 取消全选当前筛选结果，配合上方「已选加板块 / 批量加自选」使用">☑ 全选结果</button>' +
+      '</span>';
+  }
+  function decorateDetail() {
+    var wrap = byId('boardDetailWrap'); if (!wrap) return;
+    decorateRows('detail');
+    /* 批量加自选/加板块只需要代码与名称：不再禁用未判定股票的勾选框（否则 507 只里只能勾 80 只） */
+    try {
+      var dz = wrap.querySelectorAll('.ztsel-cell input[data-bsel][disabled]');
+      for (var di = 0; di < dz.length; di++) { dz[di].removeAttribute('disabled'); dz[di].title = '勾选后可批量加自选 / 加板块（也可点上方「☑ 多选」后直接点整行）'; }
+    } catch (eDz) {}
+    if (!byId('lc37dScope')) {
+      var anchor = byId('bselNone') || byId('bselAdd');
+      if (anchor) {
+        try {
+          anchor.insertAdjacentHTML('afterend',
+            '<button type="button" class="btn" id="lc37dSelBoard" data-lc37="selbk" data-scope="detail" disabled style="opacity:.5" title="把已勾选的股票加入自建板块，或新建一个自建板块">📁 已选加板块（0）</button>' + scopeHtml('detail'));
+        } catch (e1) {}
+      }
+    }
+    updateScopeUI('detail');
+    syncSelectionUI();
+  }
+  function decorateStage() {
+    var root = byId('boardGridWrap'); if (!root) return;
+    decorateRows('stage');
+    if (!byId('lc37sScope')) {
+      /* 选阶段清单的闸门按钮很多（17 个），若把入口插在 sselAdd 后面会被压到很深；
+         这里插到 .stg-bar 右侧按钮区的开头（扫描/取样按钮之前），手机端第一屏就能看到。 */
+      var holder = root.querySelector('.stg-bar > span[style*="margin-left:auto"]') || root.querySelector('.stg-bar > span[style*="margin-left: auto"]');
+      var anchor = byId('sselAdd');
+      var inject = '<button type="button" class="btn" id="lc37sSelBoard" data-lc37="selbk" data-scope="stage" disabled style="opacity:.5" title="把已勾选的股票加入自建板块，或新建一个自建板块">📁 已选加板块（0）</button>' + scopeHtml('stage');
+      try {
+        if (holder) holder.insertAdjacentHTML('afterbegin', inject);
+        else if (anchor) anchor.insertAdjacentHTML('beforebegin', inject);
+      } catch (e2) {}
+    }
+    updateScopeUI('stage');
+    syncSelectionUI();
+  }
+
+  /* ---------- 事件（捕获阶段：不触发行展开 / 不冒泡到原点击处理器） ---------- */
+  document.addEventListener('click', function (e) {
+    var btn = (e.target && e.target.closest) ? e.target.closest('[data-lc37]') : null;
+    if (!btn) {
+      /* 多选模式：点行内任意位置（按钮/链接除外）即勾选/取消，不用点小方框 */
+      if (!window.__LC37_MULTI) return;
+      var et = e.target;
+      if (et && et.closest && et.closest('button,a,input,select,textarea,label')) return;
+      var mtr = (et && et.closest) ? et.closest('#boardDetailWrap tr.batch-row[data-code],#boardGridWrap tr.stg-row[data-code]') : null;
+      if (!mtr) return;
+      var mcode = mtr.getAttribute('data-code');
+      if (!mcode || typeof ST === 'undefined') return;
+      e.preventDefault(); e.stopPropagation();
+      ST.bsel = ST.bsel || {};
+      if (ST.bsel[mcode]) delete ST.bsel[mcode]; else ST.bsel[mcode] = true;
+      if (typeof bselPaint === 'function') bselPaint(); else syncSelectionUI();
+      return;
+    }
+    e.preventDefault(); e.stopPropagation();
+    var act = btn.getAttribute('data-lc37');
+    var scope = btn.getAttribute('data-scope') || 'detail';
+    if (act === 'multitoggle') {
+      var mnext = !window.__LC37_MULTI;
+      setMulti(mnext);
+      if (mnext) toast('☑ 多选模式已开启：直接点表格里的股票即可连续勾选/取消，选完点「已选加板块」或底部「批量加自选」');
+      return;
+    }
+    if (act === 'rowwl') { addWatch([btn.getAttribute('data-code')], { title: '⭐ 加入自选' }); return; }
+    if (act === 'rowbk') { boardPicker([btn.getAttribute('data-code')], { scope: scope }); return; }
+    if (act === 'allwl') {
+      var cs1 = visibleCodes(scope);
+      if (!cs1.length) { toast('当前筛选结果为空'); return; }
+      addWatch(cs1, { title: '⭐ 当前筛选结果加入自选' }); return;
+    }
+    if (act === 'allbk') {
+      var cs2 = visibleCodes(scope);
+      if (!cs2.length) { toast('当前筛选结果为空'); return; }
+      boardPicker(cs2, { scope: scope }); return;
+    }
+    if (act === 'selbk') {
+      var cs3 = [];
+      try { cs3 = (typeof bselCodes === 'function') ? bselCodes() : []; } catch (e3) {}
+      if (!cs3.length) { toast('请先在表格里勾选股票，再点「已选加板块」'); return; }
+      boardPicker(cs3, { clearSel: true }); return;
+    }
+    if (act === 'selall') {
+      var root = rootOf(scope); if (!root) return;
+      var cs4 = visibleCodes(scope); if (!cs4.length) return;
+      if (typeof ST === 'undefined') return;
+      ST.bsel = ST.bsel || {};
+      var allSel = true;
+      for (var i = 0; i < cs4.length; i++) if (!ST.bsel[cs4[i]]) { allSel = false; break; }
+      for (var j = 0; j < cs4.length; j++) {
+        var c = cs4[j];
+        if (allSel) delete ST.bsel[c]; else ST.bsel[c] = true;
+        var cb = root.querySelector('input[data-bsel="' + c + '"]');
+        if (cb) cb.checked = !allSel;
+      }
+      if (typeof bselPaint === 'function') bselPaint(); else syncSelectionUI();
+      return;
+    }
+  }, true);
+
+  /* ---------- 包裹现有入口（不改原函数） ---------- */
+  function wrapGlobal(name, after) {
+    var orig = window[name];
+    if (typeof orig !== 'function' || orig.__lc37Wrapped) return;
+    var w = function () { var r = orig.apply(this, arguments); try { after(); } catch (e) {} return r; };
+    w.__lc37Wrapped = 1;
+    window[name] = w;
+  }
+  wrapGlobal('renderBoardDetail', decorateDetail);
+  wrapGlobal('renderStageStockTable', decorateStage);
+  wrapGlobal('bselPaint', syncSelectionUI);
+  (function () {
+    var orig = window.closeBoard;
+    if (typeof orig !== 'function' || orig.__lc37Wrapped) return;
+    var w = function () {
+      var r = orig.apply(this, arguments);
+      try {
+        if (window.__LC37_CUSTOM_DIRTY) {
+          window.__LC37_CUSTOM_DIRTY = 0;
+          try { delete __boardCache.custom; } catch (e1) {}
+          if (typeof ST !== 'undefined' && ST.btype === 'custom' && typeof loadBoardList === 'function') { try { loadBoardList(false); } catch (e2) {} }
+        }
+      } catch (e3) {}
+      return r;
+    };
+    w.__lc37Wrapped = 1;
+    window.closeBoard = w;
+  })();
+
+  function bootDecorate() { try { decorateDetail(); } catch (e1) {} try { decorateStage(); } catch (e2) {} try { syncSelectionUI(); } catch (e3) {} }
+  setTimeout(bootDecorate, 0);
+  setTimeout(bootDecorate, 800);
+  setTimeout(bootDecorate, 2500);
+})();
+/* ==== LC37-BOARD-QUICK-ADD-END ==== */
+</script>
+
+<style id="lc-detail-v6-css">
+/* ==== LC-DETAIL-V6-BEGIN ==== 2026-12-25 生命周期台·个股详情重排
+   产品思路：一屏决策流
+     ① Hero：身份 + 价格 + 5 项行情统计（只出现一次）
+     ② 核心诊断：四指标 / 12维 / 距买点 / 辅助维度 chips / 基本面（去重、降噪）
+     ③ 明日策略：只讲动作与依据（身份/KV/六层不在默认视图重复）
+     ④ 六层诊断、规则来源折叠收纳，按需展开
+     ⑤ K 线仍排在全部诊断与策略之后
+*/
+.lc-detail-card{
+  margin:0 0 10px;
+  padding:15px 14px 13px;
+  border-radius:18px;
+  border:1px solid rgba(126,150,196,.20);
+  background:linear-gradient(180deg,#141d35 0%,#10182c 100%);
+  box-shadow:0 12px 30px rgba(0,0,0,.22);
+}
+.lc-detail-card .stock-head{display:block;margin:0;padding:0;}
+.lc-detail-card .sh-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.lc-detail-card .sh-id{flex:1;min-width:0;}
+.lc-detail-card .sh-name{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 8px;}
+.lc-detail-card .sh-name .name{font-size:22px;line-height:1.2;font-weight:800;letter-spacing:.2px;color:#f4f7ff;}
+.lc-detail-card .sh-name .code{margin-left:0;font-size:12px;font-weight:600;color:#8798bd;letter-spacing:.4px;font-variant-numeric:tabular-nums;}
+.lc-detail-card .sh-tags{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.lc-detail-card .sh-tags .board{margin-left:0;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;color:#b7c9ff;background:rgba(91,140,255,.15);border:1px solid rgba(91,140,255,.26);vertical-align:0;}
+.lc-detail-card .sh-tags .board-link{margin-left:0;padding:2px 8px;border-radius:999px;font-size:11px;color:#a8c0ff;background:rgba(91,140,255,.09);border:1px solid rgba(91,140,255,.20);cursor:pointer;max-width:100%;}
+.lc-detail-card .sh-tags .dev-top{margin-left:0;font-size:12px;font-weight:800;gap:4px;text-shadow:none;white-space:nowrap;}
+.lc-detail-card .sh-tags .dev-top .k{font-size:10px;opacity:.75;}
+.lc-detail-card .sh-tags .dev-top .tag{font-size:10px;padding:1px 6px;border-radius:999px;}
+.lc-detail-card .sh-tags .o8-top{margin-left:0;vertical-align:0;display:inline-flex;align-items:center;gap:5px;font-size:11px;}
+.lc-detail-card .sh-tags .o8-top-form{display:inline-block;font-size:10.5px;line-height:1.4;padding:1px 7px;border-radius:999px;font-weight:700;letter-spacing:0;}
+.lc-detail-card .sh-tags .o8-top-fc{font-size:12px;font-weight:800;letter-spacing:0;text-shadow:none;white-space:normal;}
+.lc-detail-card .sh-tags .o8-top-fc .k{font-size:10px;margin-right:3px;opacity:.75;}
+.lc-detail-card .sh-tags .o8-top-na{font-size:11px;gap:5px;}
+.lc-detail-card .sh-tags .o8-top-na .k{font-size:10px;}
+.lc-detail-card .sh-hero .px{flex:none;text-align:right;padding-top:1px;}
+.lc-detail-card .px .now{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;}
+.lc-detail-card .px .chg{display:inline-block;margin-top:5px;padding:1px 7px;border-radius:7px;font-size:12.5px;font-weight:700;line-height:1.45;font-variant-numeric:tabular-nums;}
+.lc-detail-card .px .chg.up{background:rgba(255,82,82,.12);}
+.lc-detail-card .px .chg.down{background:rgba(38,194,129,.12);}
+.lc-detail-card .sh-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:10px;border:1px solid rgba(126,150,196,.15);border-radius:12px;background:rgba(8,14,28,.36);overflow:hidden;}
+.lc-detail-card .sh-stat{padding:8px 3px 7px;text-align:center;border-right:1px solid rgba(126,150,196,.10);min-width:0;}
+.lc-detail-card .sh-stat:last-child{border-right:0;}
+.lc-detail-card .sh-stat-k{display:block;font-size:9.5px;line-height:1.25;color:#7e8eb1;white-space:nowrap;}
+.lc-detail-card .sh-stat-v{display:block;margin-top:3px;font-size:12px;line-height:1.25;font-weight:700;color:#e6ecff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}
+.lc-detail-card .sh-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;}
+.lc-detail-card .sh-foot .meta-line{width:auto;margin:0;padding:0;border:0;font-size:10.5px;line-height:1.45;color:#6f7f9f;}
+.lc-detail-card .sh-foot .wl-btn{flex:none;margin-left:0;padding:5px 10px;border-radius:999px;font-size:11.5px;line-height:1.3;border-color:rgba(126,150,196,.26);color:#9fb0d8;background:rgba(17,26,44,.55);}
+.lc-detail-card .sh-foot .wl-btn.on{color:#ffd166;border-color:rgba(255,209,102,.38);background:rgba(255,209,102,.10);}
+
+/* —— 核心诊断：一张纸式速览，避免 8 个方框堆叠 —— */
+.lc-detail-card .lc-brief{margin-top:10px;padding-top:9px;border-top:1px solid rgba(126,150,196,.16);}
+.lc-detail-card .lc-brief-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:1px;}
+.lc-detail-card .lc-brief-title{font-size:12.5px;font-weight:800;letter-spacing:.4px;color:#d1dcff;}
+.lc-detail-card .lc-brief-title:before{content:"";display:inline-block;width:3px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:2px;background:linear-gradient(180deg,#8ca8ff,#5b8cff);}
+.lc-detail-card .lc-brief-sub{font-size:10px;color:#6c7c9e;}
+.lc-detail-card .lc-brow{padding:7px 0;border-bottom:1px dashed rgba(126,150,196,.13);}
+.lc-detail-card .lc-brow:last-child{border-bottom:0;padding-bottom:0;}
+.lc-detail-card .lc-brow:empty,.lc-detail-card .lc-chips:empty{display:none;}
+.lc-detail-card .lc-brow > .s4k-top,
+.lc-detail-card .lc-brow > .d12-top,
+.lc-detail-card .lc-brow > .s4k-buyage,
+.lc-detail-card .lc-brow > .fa-top{
+  width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+.lc-detail-card .lc-brief .k{font-size:10.5px!important;font-weight:700!important;line-height:1.35!important;padding:1px 7px!important;border-radius:6px!important;border:1px solid rgba(126,150,196,.20)!important;background:rgba(126,150,196,.10)!important;color:#b6c5e8!important;margin:0!important;white-space:nowrap;}
+.lc-detail-card .lc-brow .s4k-top{gap:5px 8px!important;font-size:12.5px!important;line-height:1.5!important;}
+.lc-detail-card .lc-brief .s4k-trend{font-weight:700;color:#c1d0f5;}
+.lc-detail-card .lc-brief .s4k-score{font-size:17px!important;font-weight:800;}
+.lc-detail-card .lc-brief .s4k-act{font-size:13px;font-weight:800;}
+.lc-detail-card .lc-s4k-ht{margin-top:4px;font-size:10.8px;line-height:1.4;color:#8595b8;}
+.lc-detail-card .lc-brief .s4k-veto{font-size:10px;padding:1px 6px;border-radius:5px;}
+.lc-detail-card .lc-brow .d12-top{display:flex!important;flex-direction:column;align-items:flex-start;gap:4px!important;font-size:12px!important;line-height:1.5!important;}
+.lc-detail-card .lc-brief .d12-top-na{flex-direction:row!important;align-items:center;gap:6px!important;}
+.lc-detail-card .lc-brief .d12-r1{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;}
+.lc-detail-card .lc-brief .d12-score{font-size:15px;}
+.lc-detail-card .lc-brief .d12-act{font-size:11.5px;line-height:1.65;color:#c9d5f4;}
+.lc-detail-card .lc-brief .d12-act br{display:none;}
+.lc-detail-card .lc-brief .d12-act .mute,.lc-detail-card .lc-brief .d12-act .cap{font-size:10.5px;color:#8292b4;}
+.lc-detail-card .lc-brow-buy .s4k-buyage{display:flex!important;flex-wrap:wrap;align-items:center;gap:5px 8px!important;font-size:12px!important;line-height:1.55!important;}
+.lc-detail-card .lc-brief .ba-days{font-size:12.5px;}
+.lc-detail-card .lc-brief .ba-na{font-size:11.5px;font-weight:600;color:#98a8c8;}
+.lc-detail-card .lc-brief .ba-hint{font-size:10.8px;color:#8393b5;}
+.lc-detail-card .lc-brief .ba-src{font-size:10.8px;color:#9db5ff;}
+.lc-detail-card .lc-chips{display:flex;flex-wrap:wrap;gap:6px;padding:7px 0;border-bottom:1px dashed rgba(126,150,196,.13);}
+.lc-detail-card .lc-chips > .s4k-buyage,
+.lc-detail-card .lc-chips > .lc-chip-rps{
+  display:inline-flex!important;align-items:center;gap:4px!important;flex-wrap:wrap;
+  width:auto!important;max-width:100%!important;margin:0!important;padding:4px 7px!important;
+  border:1px solid rgba(126,150,196,.16)!important;border-radius:8px!important;
+  background:rgba(126,150,196,.07)!important;font-size:11px!important;line-height:1.35!important;color:#cfd9f4;
+}
+.lc-detail-card .lc-chips .k{padding:0!important;border:0!important;background:none!important;font-size:10px!important;opacity:.82;font-weight:600!important;}
+.lc-detail-card .lc-chips .ba-days{font-size:11.5px!important;}
+.lc-detail-card .lc-chips .ba-src{font-size:10.5px!important;color:#a8b9dc!important;}
+.lc-detail-card .lc-chip-rps{font-size:11px;}
+.lc-detail-card .lc-brow-fa .fa-top{display:flex!important;align-items:center;flex-wrap:wrap;gap:5px 7px!important;font-size:11.5px!important;line-height:1.55!important;}
+.lc-detail-card .lc-brief .fa-state{font-size:12px!important;}
+.lc-detail-card .lc-brief .fa-brief{font-size:11.2px!important;color:#b9c6e8!important;}
+.lc-detail-card .lc-brief .fa-core{font-size:11px!important;white-space:normal!important;padding:2px 7px;border-radius:6px;background:rgba(126,150,196,.08);}
+.lc-detail-card .lc-brief .fa-pit,
+.lc-detail-card .lc-brief .fa-snap,
+.lc-detail-card .lc-brief .fa-missing{display:none!important;}
+.lc-detail-card .lc-brief .fa-acts{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex:none;}
+.lc-detail-card .lc-brief .fa-edit{margin-left:0!important;padding:2px 6px!important;border-radius:6px!important;font-size:10px!important;line-height:1.45!important;}
+.lc-detail-card .lc-brief .fa-core{font-size:10.5px!important;padding:2px 6px!important;}
+.lc-detail-card .lc-brow-fa .fa-top{gap:5px 5px!important;}
+.lc-detail-card > .uni-rel-mini{margin-top:10px!important;}
+
+/* —— 明日策略卡：去重、折叠、动作优先 —— */
+.strat-inline{margin:10px 0 14px;}
+.strat-inline .sb-card{
+  width:100%;max-width:100%;box-sizing:border-box;margin:0;padding:12px 14px 12px;
+  border-radius:18px;border:1px solid rgba(126,150,196,.20);
+  background:linear-gradient(180deg,#141d35 0%,#10182c 100%);
+  box-shadow:0 12px 30px rgba(0,0,0,.22);
+}
+.strat-inline .sb-idrow{display:none!important;}
+.sb-card > .sb-idrow{margin-bottom:8px;}
+.strat-inline .sb-kv{display:none!important;}
+.sb-card > .sb-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:0 0 9px;margin:0;border-bottom:1px solid rgba(126,150,196,.14);}
+.sb-card > .sb-tools-k{font-size:10.5px;font-weight:700;letter-spacing:.2px;color:#8798bd;}
+.sb-card > .sb-tools-sp{flex:1;min-width:2px;}
+.sb-card > .sb-tools .sb-btn{padding:4px 8px;border-radius:7px;font-size:10.5px;line-height:1.4;border-color:rgba(126,150,196,.22);background:rgba(18,28,50,.66);color:#aebee4;}
+.sb-card > .sb-tools .sb-btn:active{background:rgba(35,52,92,.85);}
+.sb-card .sb-verdict{margin-top:10px!important;padding:12px 13px!important;border-radius:14px!important;border-left:4px solid!important;}
+.sb-card .sb-v-top{display:flex;align-items:center;gap:6px;margin-bottom:3px;}
+.sb-card .sb-v-t{font-size:10.5px;font-weight:800;letter-spacing:1.1px;color:#94a6ca;}
+.sb-card .sb-v-title{display:flex;align-items:center;gap:9px;font-size:21px;line-height:1.25;font-weight:800;letter-spacing:-.2px;}
+.sb-card .sb-v-dot{flex:none;width:10px;height:10px;border-radius:50%;display:inline-block;}
+.sb-card .sb-v-sub{display:inline-block;margin-top:5px;padding:1px 7px;border-radius:6px;background:rgba(8,14,28,.32);border:1px solid rgba(126,150,196,.14);font-size:11px;font-weight:700;line-height:1.5;color:#a6b6d8;}
+.sb-card .sb-v-line{margin-top:7px;font-size:13px;line-height:1.75;font-weight:500;color:#dde6fb;}
+.sb-card .sb-v-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.sb-card .sb-v-chip{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 5px;padding:4px 8px;border-radius:8px;background:rgba(8,14,28,.34);border:1px solid rgba(126,150,196,.12);font-size:11px;line-height:1.4;color:#92a3c5;}
+.sb-card .sb-v-chip b{font-size:11.5px;font-weight:800;color:#dce6ff;}
+.sb-card .sb-v-chip i{font-style:normal;font-size:10.5px;color:#7f90b3;}
+
+/* 折叠：六层诊断与规则来源 */
+.sb-card .sb-fold{margin:12px 0 2px;border:1px solid rgba(126,150,196,.16);border-radius:12px;background:rgba(9,15,29,.35);overflow:hidden;}
+.sb-card .sb-fold > summary{list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px;padding:10px 11px;cursor:pointer;user-select:none;font-size:12px;line-height:1.5;color:#b9c9ee;}
+.sb-card .sb-fold > summary::-webkit-details-marker{display:none;}
+.sb-card .sb-fold > summary::marker{content:"";}
+.sb-card .sb-fold-ic{font-size:12px;}
+.sb-card .sb-fold-main{font-weight:800;color:#c7d5fa;}
+.sb-card .sb-fold-sub{font-size:10px;font-weight:500;color:#7d8eb1;}
+.sb-card .sb-fold-arrow{margin-left:auto;font-size:10px;color:#8092b8;transition:transform .18s ease;}
+.sb-card .sb-fold[open] > summary{background:rgba(91,140,255,.08);border-bottom:1px solid rgba(126,150,196,.14);}
+.sb-card .sb-fold[open] > summary .sb-fold-arrow{transform:rotate(180deg);}
+.sb-card .sb-fold-body{padding:9px 11px 7px;}
+.sb-card .sb-fold-body .sb-tbl{font-size:12px;}
+.sb-card .sb-foot-fold{margin-top:12px;padding-top:8px;border-top:1px dashed rgba(126,150,196,.18);}
+.sb-card .sb-foot-fold > summary{list-style:none;display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none;font-size:11px;font-weight:700;color:#7f90b3;}
+.sb-card .sb-foot-fold > summary::-webkit-details-marker{display:none;}
+.sb-card .sb-foot-fold > summary:before{content:"ⓘ";}
+.sb-card .sb-foot-fold > summary:after{content:"▾";margin-left:auto;font-size:10px;opacity:.65;transition:transform .18s ease;}
+.sb-card .sb-foot-fold[open] > summary:after{transform:rotate(180deg);}
+.sb-card .sb-foot-fold > .sb-foot{margin-top:8px;padding-top:0;border-top:0;}
+
+/* 策略正文：标题与块面统一气质 */
+.sb-card .sb-h{font-size:12.5px;letter-spacing:.3px;color:#b7c6ea;margin:15px 0 7px;}
+.sb-card .sb-h:before{height:13px;background:linear-gradient(180deg,#8ca8ff,#5b8cff);}
+.sb-card .sb-blk{border:1px solid rgba(126,150,196,.15);background:rgba(9,15,29,.38);border-radius:11px;padding:9px 11px 7px;margin:7px 0;}
+.sb-card .sb-bt{font-size:12px;font-weight:800;line-height:1.5;color:#c2d2fb;}
+.sb-card .sb-list{font-size:12px;line-height:1.8;color:#ced9f3;margin:3px 0 2px;padding-left:17px;}
+.sb-card .sb-list li{margin:3px 0;}
+
+/* iPad 竖屏/横屏（701–1024px）：批量表仍为宽表，详情 td 会被表宽撑到 1400px+；
+   把详情卡与 K 线卡统一收进可视宽度，避免 iPad 上详情右侧被裁掉。 */
+@media (min-width:701px) and (max-width:1024px){
+  .batch-detail > td{padding-left:0!important;padding-right:0!important;}
+  .batch-detail > td > .card,
+  .batch-detail > td > .strat-inline,
+  .batch-detail > td > .sb-card{
+    width:calc(100vw - 120px)!important;max-width:calc(100vw - 120px)!important;
+    box-sizing:border-box!important;margin-left:0!important;margin-right:0!important;
+  }
+}
+@media (max-width:700px){
+  .lc-detail-card{padding:14px 13px 12px;border-radius:16px;}
+  .strat-inline .sb-card{padding:11px 12px 11px;border-radius:16px;}
+  .lc-detail-card .sh-name .name{font-size:21px;}
+  .lc-detail-card .px .now{font-size:27px;}
+  .sb-card .sb-v-title{font-size:20px;}
+}
+@media (max-width:360px){
+  .lc-detail-card{padding:12px 10px 10px;}
+  .lc-detail-card .sh-stat-v{font-size:11px;}
+  .lc-detail-card .sh-stat-k{font-size:9px;}
+  .strat-inline .sb-card{padding:10px;}
+  .sb-card > .sb-tools .sb-btn{padding:3px 6px;font-size:10px;}
+}
+/* ==== LC-DETAIL-V6-END ==== */
+</style>
+
+
+
+
+
+
+<!-- LC58-BEGIN -->
+<script id="gateui-v58">
+/* ==== GATE-UI v5.8 ==== 统一闸门下拉组件（单选 / 多选，底部弹层 / 桌面浮层） */
+(function(){
+  if (window.GateUI) return;
+  var css = [
+    '.g58-btn.g58-btn{display:inline-flex!important;align-items:center;gap:6px;padding:6px 12px!important;border-radius:999px!important;border:1px solid rgba(148,163,184,.28)!important;background:linear-gradient(180deg,rgba(30,41,59,.94),rgba(15,23,42,.94))!important;color:#dbe6f5!important;font-weight:700!important;font-size:12.5px!important;cursor:pointer;transition:all .18s ease;white-space:nowrap;line-height:1.45!important;vertical-align:middle;user-select:none;-webkit-tap-highlight-color:transparent;min-height:0!important;height:auto!important;margin:0}',
+    '.g58-btn.g58-btn:hover{border-color:rgba(56,189,248,.5)!important;background:linear-gradient(180deg,rgba(37,53,78,.96),rgba(17,27,46,.96))!important}',
+    '.g58-btn.g58-btn.on{border-color:rgba(38,194,129,.68)!important;background:linear-gradient(180deg,rgba(16,185,129,.22),rgba(6,78,59,.2))!important;color:#c8f8e5!important;box-shadow:0 0 0 2px rgba(38,194,129,.08)}',
+    '.g58-ic{font-size:13px;line-height:1}',
+    '.g58-lb{font-size:12.5px;line-height:1.4}',
+    '.g58-count{font-size:10.5px!important;line-height:1.5!important;padding:1px 7px!important;border-radius:999px!important;background:rgba(148,163,184,.15);color:#a9b9cf;font-weight:800;white-space:nowrap;border:0!important}',
+    '.g58-btn.g58-btn.on .g58-count{background:rgba(38,194,129,.24)!important;color:#86f3c5!important}',
+    '.g58-arrow{font-size:9.5px;opacity:.66;margin-left:1px;line-height:1}',
+    '.g58-mask{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(2,6,16,.62);z-index:99980;opacity:0;pointer-events:none;transition:opacity .18s ease}',
+    '.g58-mask.open{opacity:1;pointer-events:auto}',
+    '.g58-sheet{position:fixed;z-index:99990;left:50%;top:50%;transform:translate(-50%,-46%);width:min(460px,calc(100vw - 28px));max-height:74vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#131f33 0%,#0b1321 100%);border:1px solid rgba(96,125,170,.42);border-radius:18px;box-shadow:0 24px 64px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.05);color:#e6edf7;font-family:inherit;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;overflow:hidden;text-align:left}',
+    '.g58-sheet.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}',
+    '.g58-sheet.g58-anchored{transform:none;border-radius:16px}',
+    '.g58-sheet.g58-anchored.open{transform:none}',
+    '.g58-head{padding:14px 16px 11px;background:linear-gradient(180deg,rgba(56,189,248,.11),rgba(56,189,248,0));border-bottom:1px solid rgba(148,163,184,.1);flex:none}',
+    '.g58-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px}',
+    '.g58-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:7px;letter-spacing:.2px;color:#f0f6ff}',
+    '.g58-mode{font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(56,189,248,.13);color:#7dd3fc;border:1px solid rgba(56,189,248,.26);white-space:nowrap;letter-spacing:.3px}',
+    '.g58-x{border:0;background:rgba(148,163,184,.12);color:#cbd5e1;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px;line-height:28px;padding:0;flex:none}',
+    '.g58-x:hover{background:rgba(148,163,184,.22)}',
+    '.g58-sub{font-size:11.5px;color:#8fa2bd;margin-top:4px;line-height:1.55}',
+    '.g58-search{margin:10px 14px 0;flex:none}',
+    '.g58-search input{width:100%;box-sizing:border-box;background:#08101c;border:1px solid rgba(148,163,184,.22);border-radius:10px;color:#e2e8f0;font-size:13px;padding:8px 12px;outline:none;line-height:1.5}',
+    '.g58-search input:focus{border-color:rgba(56,189,248,.58);box-shadow:0 0 0 2px rgba(56,189,248,.1)}',
+    '.g58-body{padding:8px 14px 6px;overflow:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0}',
+    '.g58-grp{font-size:10.5px;letter-spacing:.6px;color:#7f93ae;margin:9px 2px 5px;font-weight:800}',
+    '.g58-grp:first-child{margin-top:2px}',
+    '.g58-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}',
+    '.g58-item{display:flex;align-items:center;gap:7px;width:100%;box-sizing:border-box;text-align:left;padding:9px 9px;border-radius:11px;border:1px solid rgba(148,163,184,.17);background:rgba(148,163,184,.055);color:#cbd7e8;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s ease;line-height:1.4;font-family:inherit}',
+    '.g58-item:hover{border-color:rgba(148,163,184,.35);background:rgba(148,163,184,.1)}',
+    '.g58-item:active{transform:scale(.985)}',
+    '.g58-item.on{border-color:rgba(38,194,129,.62);background:rgba(38,194,129,.13);color:#c9f8e6;box-shadow:inset 0 0 0 1px rgba(38,194,129,.10)}',
+    '.g58-tick{width:16px;height:16px;border-radius:5px;border:1.5px solid rgba(148,163,184,.42);flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;background:rgba(2,6,16,.28);box-sizing:border-box}',
+    '.g58-item.on .g58-tick{background:#26c281;border-color:#26c281;color:#04150d}',
+    '.g58-item.g58-radio .g58-tick{border-radius:50%}',
+    '.g58-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}',
+    '.g58-empty{padding:24px 8px;text-align:center;color:#7f93ae;font-size:12px}',
+    '.g58-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(148,163,184,.12);background:rgba(7,13,23,.78);flex:none}',
+    '.g58-sel{font-size:11.5px;color:#8fa2bd;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}',
+    '.g58-sel b{color:#7af0be;font-weight:800}',
+    '.g58-fbtns{display:flex;gap:7px;flex:none}',
+    '.g58-fbtn{border:1px solid rgba(148,163,184,.25);background:rgba(148,163,184,.08);color:#cbd5e1;border-radius:9px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.4}',
+    '.g58-fbtn.pri{background:linear-gradient(180deg,#2dd4a0,#1fa97f);border-color:transparent;color:#052017}',
+    '.g58-fbtn:disabled{opacity:.35;cursor:default}',
+    'body.g58-lock{overflow:hidden!important}',
+    '@media(max-width:700px){.g58-sheet,.g58-sheet.g58-anchored{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;max-height:84vh!important;border-radius:20px 20px 0 0;border-left:0;border-right:0;border-bottom:0;transform:translateY(26px);transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1)}.g58-sheet.open,.g58-sheet.g58-anchored.open{transform:translateY(0)}.g58-head{padding:15px 16px 10px}.g58-title{font-size:15.5px}.g58-body{padding:8px 14px 6px}.g58-item{padding:10px 9px;font-size:12.5px}}',
+    '#view-watch .gate-menu,#view-poolc .gate-menu{display:none!important}',
+    '#tdPanel .td-gatebar.td-gatebar-v58,#m8 .td-gatebar.td-gatebar-v58{display:flex;align-items:center;gap:9px;padding:8px 14px;border-bottom:1px dashed rgba(148,163,184,.14);flex-wrap:wrap;line-height:1.4}',
+    '.td-gate-sum{font-size:11.5px;color:#8fa2bd;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}'
+  ].join('\n');
+  var st = document.createElement('style'); st.id = 'gateui-v58-css'; st.textContent = css; document.head.appendChild(st);
+
+  var mask = null, sheet = null, listWrap = null, searchWrap = null, searchInput = null, selEl = null, clearBtn = null, titleEl = null, modeEl = null, subEl = null;
+  var curCfg = null, curTrigger = null, kw = '';
+
+  function ensure(){
+    if (sheet) return;
+    mask = document.createElement('div'); mask.className = 'g58-mask'; mask.id = 'g58Mask';
+    sheet = document.createElement('div'); sheet.className = 'g58-sheet'; sheet.id = 'g58Sheet'; sheet.setAttribute('role', 'dialog');
+    sheet.innerHTML = '<div class="g58-head"><div class="g58-title-row"><div class="g58-title"><span class="g58-ic">🚪</span><span id="g58Title">筛选闸门</span><span class="g58-mode" id="g58Mode">多选</span></div><button type="button" class="g58-x" id="g58Close">✕</button></div><div class="g58-sub" id="g58Sub"></div></div>' +
+      '<div class="g58-search" id="g58SearchWrap"><input type="text" id="g58Search" placeholder="搜索闸门…" autocomplete="off"></div>' +
+      '<div class="g58-body" id="g58Body"><div id="g58List"></div></div>' +
+      '<div class="g58-foot"><div class="g58-sel" id="g58Sel"></div><div class="g58-fbtns"><button type="button" class="g58-fbtn" id="g58Clear">清空</button><button type="button" class="g58-fbtn pri" id="g58Done">完成</button></div></div>';
+    document.body.appendChild(mask); document.body.appendChild(sheet);
+    listWrap = sheet.querySelector('#g58List'); searchWrap = sheet.querySelector('#g58SearchWrap'); searchInput = sheet.querySelector('#g58Search');
+    selEl = sheet.querySelector('#g58Sel'); clearBtn = sheet.querySelector('#g58Clear'); titleEl = sheet.querySelector('#g58Title'); modeEl = sheet.querySelector('#g58Mode'); subEl = sheet.querySelector('#g58Sub');
+    mask.addEventListener('click', close);
+    sheet.querySelector('#g58Close').addEventListener('click', close);
+    sheet.querySelector('#g58Done').addEventListener('click', close);
+    searchInput.addEventListener('input', function(){ kw = String(searchInput.value || '').trim().toLowerCase(); paintList(); });
+    clearBtn.addEventListener('click', function(){
+      if (!curCfg) return;
+      try { if (typeof curCfg.onClear === 'function') curCfg.onClear(); else clearAll(); } catch (e) { }
+      paintList(); updateTrigger(curTrigger, curCfg);
+    });
+    listWrap.addEventListener('click', function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest('.g58-item') : null;
+      if (!b || !curCfg) return;
+      var idx = +b.getAttribute('data-g58-i'); var it = curCfg.items[idx]; if (!it) return;
+      ev.preventDefault(); ev.stopPropagation();
+      if (curCfg.mode === 'single') {
+        if (!it.on()) { try { it.set(true); } catch (e) { } }
+        paintList(); updateTrigger(curTrigger, curCfg);
+        setTimeout(close, 120);
+      } else {
+        try { it.set(!it.on()); } catch (e) { }
+        paintList(); updateTrigger(curTrigger, curCfg);
+      }
+    });
+    document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && sheet && sheet.classList.contains('open')) close(); });
+    window.addEventListener('resize', function(){ if (sheet && sheet.classList.contains('open')) positionSheet(); });
+  }
+
+  function clearAll(){
+    if (!curCfg) return;
+    for (var i = 0; i < curCfg.items.length; i++) {
+      var it = curCfg.items[i];
+      try { if (it.on()) it.set(false); } catch (e) { }
+    }
+  }
+
+  function activeOn(){
+    var arr = []; if (!curCfg) return arr;
+    for (var i = 0; i < curCfg.items.length; i++) { try { if (curCfg.items[i].on()) arr.push(curCfg.items[i]); } catch (e) { } }
+    return arr;
+  }
+
+  function updateTrigger(el, cfg){
+    if (!el) return;
+    var on = activeOn();
+    var badge = el.querySelector ? el.querySelector('.g58-count') : null;
+    if (badge) {
+      if (cfg.mode === 'single') badge.textContent = on.length ? (on[0].short || on[0].name) : (cfg.allLabel || '全部');
+      else badge.textContent = on.length ? ('已选 ' + on.length) : '未开';
+    }
+    if (el.classList) el.classList.toggle('on', on.length > 0);
+    try { el.title = on.length ? ((cfg.title || '闸门') + '：' + on.map(function(x){ return x.name; }).join('、')) : ((cfg.title || '闸门') + '：点击选择'); } catch (e) { }
+  }
+
+  function paintList(){
+    if (!curCfg || !listWrap) return;
+    var items = curCfg.items;
+    var f = kw ? items.map(function(it, i){ return { it: it, i: i }; }).filter(function(x){ return (x.it.name + ' ' + (x.it.short || '') + ' ' + (x.it.group || '')).toLowerCase().indexOf(kw) >= 0; }) : items.map(function(it, i){ return { it: it, i: i }; });
+    if (!f.length) { listWrap.innerHTML = '<div class="g58-empty">没有匹配的闸门</div>'; paintFoot(); return; }
+    var groups = [], gmap = {};
+    f.forEach(function(x){
+      var g = curCfg.grouped ? (x.it.group || '其他') : '';
+      if (!gmap[g]) { gmap[g] = []; groups.push(g); }
+      gmap[g].push(x);
+    });
+    var html = '';
+    groups.forEach(function(g){
+      if (curCfg.grouped && g) html += '<div class="g58-grp">' + esc(g) + '</div>';
+      html += '<div class="g58-grid">';
+      gmap[g].forEach(function(x){
+        var it = x.it, on = false; try { on = !!it.on(); } catch (e) { }
+        html += '<button type="button" class="g58-item' + (on ? ' on' : '') + (curCfg.mode === 'single' ? ' g58-radio' : '') + '" data-g58-i="' + x.i + '"' + (it.tip ? ' title="' + escAttr(it.tip) + '"' : '') + '><span class="g58-tick">' + (curCfg.mode === 'single' ? '' : '✓') + '</span><span class="g58-nm">' + esc(it.name) + '</span></button>';
+      });
+      html += '</div>';
+    });
+    listWrap.innerHTML = html;
+    paintFoot();
+  }
+
+  function paintFoot(){
+    if (!curCfg || !selEl) return;
+    var on = activeOn();
+    if (curCfg.mode === 'single') {
+      selEl.innerHTML = on.length ? ('当前：<b>' + esc(on[0].name) + '</b>') : '当前：<b>全部</b>';
+      if (clearBtn) clearBtn.style.display = 'none';
+    } else {
+      selEl.innerHTML = on.length ? ('已选 <b>' + on.length + '</b> 项 · 同时满足') : '未开启 · 显示全部';
+      if (clearBtn) { clearBtn.style.display = ''; clearBtn.disabled = !on.length; }
+    }
+  }
+
+  function positionSheet(){
+    if (!sheet) return;
+    if (window.innerWidth <= 700) {
+      sheet.classList.remove('g58-anchored'); sheet.style.left = ''; sheet.style.top = ''; sheet.style.width = '';
+      return;
+    }
+    sheet.classList.add('g58-anchored');
+    var w = Math.min(460, window.innerWidth - 24);
+    sheet.style.width = w + 'px';
+    var r = curTrigger && curTrigger.getBoundingClientRect ? curTrigger.getBoundingClientRect() : null;
+    var left = r ? r.left : (window.innerWidth - w) / 2;
+    left = Math.max(12, Math.min(left, window.innerWidth - w - 12));
+    var maxH = Math.min(window.innerHeight * 0.7, 560);
+    sheet.style.maxHeight = maxH + 'px';
+    var top = r ? (r.bottom + 8) : 80;
+    if (top + Math.min(maxH, 420) > window.innerHeight - 10) top = Math.max(10, (r ? r.top - 8 - Math.min(maxH, 420) : window.innerHeight - maxH - 10));
+    sheet.style.left = Math.round(left) + 'px'; sheet.style.top = Math.round(Math.max(10, top)) + 'px';
+  }
+
+  function open(triggerEl, cfg){
+    ensure();
+    curTrigger = triggerEl || null; curCfg = cfg || {}; kw = '';
+    var items = curCfg.items || [];
+    titleEl.textContent = curCfg.title || '筛选闸门';
+    modeEl.textContent = curCfg.mode === 'single' ? '单选' : '多选 · 同时满足';
+    subEl.textContent = curCfg.subtitle || (curCfg.mode === 'single' ? '选择一个条件后立即生效' : '可单选一个，也可多选叠加；开启的闸门需同时满足');
+    searchWrap.style.display = items.length >= 8 ? '' : 'none';
+    searchInput.value = '';
+    paintList();
+    updateTrigger(curTrigger, curCfg);
+    positionSheet();
+    mask.classList.add('open'); sheet.classList.add('open');
+    if (window.innerWidth <= 700) document.body.classList.add('g58-lock');
+  }
+
+  function close(){
+    if (!sheet) return;
+    sheet.classList.remove('open'); if (mask) mask.classList.remove('open'); document.body.classList.remove('g58-lock');
+    curCfg = null; curTrigger = null;
+  }
+
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function escAttr(s){ return esc(s).replace(/"/g, '&quot;'); }
+
+  window.GateUI = {
+    open: open,
+    close: close,
+    attach: function(el, cfg){ if (!el) return; el.__g58cfg = cfg; if (el.__g58bound) { updateTrigger(el, cfg); return; } el.__g58bound = 1; el.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); open(el, el.__g58cfg || cfg); }); updateTrigger(el, cfg); },
+    update: updateTrigger,
+    clear: clearAll,
+    buttonHtml: function(label, extraCls){
+      return '<button type="button" class="g58-btn ' + (extraCls || '') + '"><span class="g58-ic">🚪</span><span class="g58-lb">' + esc(label || '闸门') + '</span><span class="g58-count">未开</span><span class="g58-arrow">▾</span></button>';
+    }
+  };
+})();
+</script>
+<script id="lc58-enhance">
+/* ==== LC58-ENHANCE ==== 生命周期台：全工作区闸门统一为下拉多选 / 单选；隐藏判断依据与口径区域 */
+(function(){
+  if (window.__lc58) return; window.__lc58 = 1;
+
+  var BASE = [
+    { k:'st',   flag:'gateOn',      name:'🎯 选股闸门',        short:'选股',       group:'核心', ids:{ztp:'ztpGate',pick:'pickGate',st:'stGate',wl:'wlGate'} },
+    { k:'os',   flag:'osGateOn',    name:'🩸 超跌闸门',        short:'超跌',       group:'核心', ids:{pick:'pickOsGate',st:'osGate',wl:'wlOsGate'} },
+    { k:'j',    flag:'jGateOn',     name:'📈 J拐头闸门（<90）', short:'J拐头',      group:'趋势与位置', ids:{ztp:'ztpJGate',st:'stJGate',wl:'wlJGate'} },
+    { k:'ma5',  flag:'ma5GateOn',   name:'📈 站上MA5闸门',      short:'站上MA5',    group:'趋势与位置', ids:{ztp:'ztpMa5Gate',pick:'pickMa5Gate',st:'stMa5Gate',wl:'wlMa5Gate'} },
+    { k:'pb',   flag:'pbGateOn',    name:'⚓ 回踩MA20',         short:'回踩MA20',   group:'趋势与位置', ids:{ztp:'ztpPbGate',pick:'pickPbGate',st:'stPbGate',wl:'wlPbGate'} },
+    { k:'cy',   flag:'cyGateOn',    name:'⛳ 长阳不破',         short:'长阳不破',   group:'趋势与位置', ids:{ztp:'ztpCyGate',pick:'pickCyGate',st:'stCyGate',wl:'wlCyGate'} },
+    { k:'adx',  flag:'adxGateOn',   name:'📐 ADX趋势',         short:'ADX',        group:'趋势与位置', ids:{ztp:'ztpAdxGate',pick:'pickAdxGate',st:'stAdxGate',wl:'wlAdxGate'} },
+    { k:'tor',  flag:'torGateOn',   name:'🔥 换手率',           short:'换手率',     group:'量价与动能', ids:{ztp:'ztpTorGate',pick:'pickTorGate',st:'stTorGate',wl:'wlTorGate'} },
+    { k:'amt',  flag:'amtGateOn',   name:'💰 成交额',           short:'成交额',     group:'量价与动能', ids:{ztp:'ztpAmtGate',pick:'pickAmtGate',st:'stAmtGate',wl:'wlAmtGate'} },
+    { k:'vr',   flag:'vrGateOn',    name:'📊 量比',             short:'量比',       group:'量价与动能', ids:{ztp:'ztpVrGate',pick:'pickVrGate',st:'stVrGate',wl:'wlVrGate'} },
+    { k:'kdx',  flag:'kdxGateOn',   name:'✨ KDJ金叉',          short:'KDJ金叉',    group:'量价与动能', ids:{ztp:'ztpKdXGate',pick:'pickKdXGate',st:'stKdXGate',wl:'wlKdXGate'} },
+    { k:'cjq',  flag:'cjqGateOn',   name:'✋ 承接强',           short:'承接强',     group:'量价与动能', ids:{ztp:'ztpCjqGate',pick:'pickCjqGate',st:'stCjqGate',wl:'wlCjqGate'} },
+    { k:'stb',  flag:'stBullGateOn',name:'🚀 ST多头',          short:'ST多头',     group:'形态与策略', ids:{ztp:'ztpStBullGate',pick:'pickStBullGate',st:'stStBullGate',wl:'wlStBullGate'} },
+    { k:'yz',   flag:'yzGateOn',    name:'🔥 5日线口诀',        short:'5日线口诀',  group:'形态与策略', ids:{ztp:'ztpYzGate',pick:'pickYzGate',st:'stYzGate',wl:'wlYzGate'} },
+    { k:'mb',   flag:'mbGateOn',    name:'📶 MACD布林',        short:'MACD布林',   group:'形态与策略', ids:{ztp:'ztpMbGate',pick:'pickMbGate',st:'stMbGate',wl:'wlMbGate'} },
+    { k:'rd',   flag:'rdGateOn',    name:'🎵 10日节奏',         short:'10日节奏',   group:'形态与策略', ids:{ztp:'ztpRdGate',pick:'pickRdGate',st:'stRdGate',wl:'wlRdGate'} },
+    { k:'dfx',  flag:'dfxGateOn',   name:'🔻 底分型',           short:'底分型',     group:'形态与策略', ids:{ztp:'ztpDfxGate',pick:'pickDfxGate',st:'stDfxGate',wl:'wlDfxGate'} }
+  ];
+  var SCOPE_META = {
+    ztp:{ obj:'ZTPL', label:'涨停池闸门', title:'涨停池 · 筛选闸门', subtitle:'多选叠加时需全部满足（AND）；不选则显示全部涨停股' },
+    pick:{ obj:'PICK', label:'智能选股闸门', title:'智能选股 · 筛选闸门', subtitle:'多选叠加时需全部满足（AND）；不选则显示全部入选股' },
+    st:{ obj:'ST', label:'成分股闸门', title:'板块成分股 · 筛选闸门', subtitle:'多选叠加时需全部满足（AND）；不选则显示全部成分股' },
+    wl:{ obj:'WATCH', label:'自选闸门', title:'自选池 · 筛选闸门', subtitle:'多选叠加时需全部满足（AND）；不选则显示全部自选股' }
+  };
+  var TOGGLE_NAMES = { st:'Gate', os:'OsGate', j:'JGate', ma5:'Ma5Gate', pb:'PbGate', cy:'CyGate', adx:'AdxGate', tor:'TorGate', amt:'AmtGate', vr:'VrGate', kdx:'KdXGate', cjq:'CjqGate', stb:'StBullGate', yz:'YzGate', mb:'MbGate', rd:'RdGate', dfx:'DfxGate' };
+
+  function stateObj(scope){ var n = SCOPE_META[scope].obj; try { return window[n] || null; } catch (e) { return null; } }
+  function hasFlag(obj, flag){ return !!(obj && Object.prototype.hasOwnProperty.call(obj, flag)); }
+  function hasBtn(id){ return !!(id && document.getElementById(id)); }
+  function scopedItems(scope){
+    var obj = stateObj(scope); if (!obj) return [];
+    var items = [];
+    BASE.forEach(function(d){
+      var id = d.ids[scope]; if (!id) return;
+      var isRd = d.k === 'rd';
+      if (!hasBtn(id) && !hasFlag(obj, d.flag) && !(isRd && typeof window[scope + 'RdGateToggle'] === 'function')) return;
+      if (!isRd && !hasBtn(id) && !hasFlag(obj, d.flag)) return;
+      items.push({
+        key:d.k, name:d.name, short:d.short, group:d.group,
+        on: function(){ try { return !!stateObj(scope)[d.flag]; } catch (e) { return false; } },
+        set: function(want){
+          try {
+            var ok = !!stateObj(scope)[d.flag]; if (ok === !!want) return;
+            var b = document.getElementById(id);
+            if (b) { b.click(); return; }
+            var fn = window[scope + (TOGGLE_NAMES[d.k] || 'Gate') + 'Toggle'];
+            if (typeof fn === 'function') fn();
+          } catch (e) { }
+        }
+      });
+    });
+    return items;
+  }
+
+  function makeCfg(scope, items){
+    var meta = SCOPE_META[scope];
+    return {
+      title: meta.title, subtitle: meta.subtitle, mode: 'multi', grouped: true, items: items,
+      onClear: function(){ items.forEach(function(it){ try { if (it.on()) it.set(false); } catch (e) { } }); }
+    };
+  }
+
+  function findExisting(parent, scope){
+    if (!parent) return null;
+    var arr = parent.querySelectorAll('.g58-btn[data-g58-scope]');
+    for (var i = 0; i < arr.length; i++) if (arr[i].getAttribute('data-g58-scope') === scope) return arr[i];
+    return null;
+  }
+  function ensureTrigger(scope, anchorId, beforeOldMenu){
+    var anchor = document.getElementById(anchorId); if (!anchor || !anchor.parentNode) return;
+    var items = scopedItems(scope); if (!items.length) return;
+    var cfg = makeCfg(scope, items), meta = SCOPE_META[scope];
+    var parent = anchor.parentNode;
+    var ex = findExisting(parent, scope);
+    if (!ex) {
+      ex = document.createElement('button');
+      ex.type = 'button'; ex.className = 'btn ghost g58-btn'; ex.setAttribute('data-g58-scope', scope);
+      ex.innerHTML = '<span class="g58-ic">🚪</span><span class="g58-lb">' + meta.label + '</span><span class="g58-count">未开</span><span class="g58-arrow">▾</span>';
+      var before = anchor;
+      if (beforeOldMenu) {
+        var kids = parent.children;
+        for (var i = 0; i < kids.length; i++) { if (kids[i].classList && kids[i].classList.contains('gate-menu')) { before = kids[i]; break; } }
+      }
+      parent.insertBefore(ex, before);
+    }
+    GateUI.attach(ex, cfg);
+  }
+
+  function ensurePoolc(){
+    var defs = window.POOLC_GATE_DEFS; if (!defs || !defs.length) return;
+    var anchor = document.getElementById('poolcGSt'); if (!anchor || !anchor.parentNode) return;
+    var names = window.POOLC_GATE_NAMES || {};
+    var items = defs.map(function(d){
+      return {
+        key:d.k, name: names[d.k] || d.short || d.k, short: d.short || d.k, group: groupOfPoolc(d.k),
+        on: function(){ try { return !!(window.POOLC && POOLC.gates && POOLC.gates[d.k]); } catch (e) { return false; } },
+        set: function(want){
+          try {
+            var cur = !!(window.POOLC && POOLC.gates && POOLC.gates[d.k]); if (cur === !!want) return;
+            if (typeof window.poolcGateToggle === 'function') window.poolcGateToggle(d.k);
+            else { var b = document.getElementById(d.id); if (b) b.click(); }
+          } catch (e) { }
+        }
+      };
+    });
+    if (!items.length) return;
+    var cfg = { title:'候选池 · 筛选闸门', subtitle:'多选叠加时需全部满足（AND）；不选则显示全部候选池股票', mode:'multi', grouped:true, items:items,
+      onClear: function(){ try { if (typeof window.poolcGateAllOff === 'function') window.poolcGateAllOff(); else items.forEach(function(it){ if (it.on()) it.set(false); }); } catch (e) { } } };
+    var parent = anchor.parentNode, ex = findExisting(parent, 'poolc');
+    if (!ex) {
+      ex = document.createElement('button'); ex.type = 'button'; ex.className = 'btn ghost g58-btn'; ex.setAttribute('data-g58-scope', 'poolc');
+      ex.innerHTML = '<span class="g58-ic">🚪</span><span class="g58-lb">候选池闸门</span><span class="g58-count">未开</span><span class="g58-arrow">▾</span>';
+      var before = anchor, kids = parent.children;
+      for (var i = 0; i < kids.length; i++) { if (kids[i].classList && kids[i].classList.contains('gate-menu')) { before = kids[i]; break; } }
+      parent.insertBefore(ex, before);
+    }
+    GateUI.attach(ex, cfg);
+  }
+  function groupOfPoolc(k){
+    if (k === 'st' || k === 'os') return '核心';
+    if (k === 'j' || k === 'ma5' || k === 'pb' || k === 'cy' || k === 'adx') return '趋势与位置';
+    if (k === 'stb' || k === 'yz' || k === 'mb' || k === 'rd' || k === 'dfx') return '形态与策略';
+    return '量价与动能';
+  }
+
+  function ensureBoard(){
+    var anchor = document.getElementById('ztBoardGate'); if (!anchor || !anchor.parentNode) return;
+    if (!window.ST) return;
+    var items = [
+      { key:'all', name:'全部板块', short:'全部', on:function(){ return !window.ST.ztBoardGateOn; }, set:function(){ if (window.ST.ztBoardGateOn) { var b = document.getElementById('ztBoardGate'); if (b) b.click(); } } },
+      { key:'zt1', name:'🚀 涨停闸门（≥1 家）', short:'涨停≥1', on:function(){ return !!window.ST.ztBoardGateOn; }, set:function(){ if (!window.ST.ztBoardGateOn) { var b = document.getElementById('ztBoardGate'); if (b && b.offsetParent !== null) b.click(); else if (typeof window.boardZtGateToggle === 'function') window.boardZtGateToggle(); } } }
+    ];
+    var cfg = { title:'板块全景 · 筛选闸门', subtitle:'单选；选择后立即按条件筛选板块', mode:'single', items:items, allLabel:'全部' };
+    var parent = anchor.parentNode, ex = findExisting(parent, 'board');
+    if (!ex) {
+      ex = document.createElement('button'); ex.type = 'button'; ex.className = 'btn ghost g58-btn'; ex.setAttribute('data-g58-scope', 'board');
+      ex.innerHTML = '<span class="g58-ic">🚪</span><span class="g58-lb">板块闸门</span><span class="g58-count">全部</span><span class="g58-arrow">▾</span>';
+      parent.insertBefore(ex, anchor);
+    }
+    GateUI.attach(ex, cfg);
+  }
+
+  function installAll(){
+    try { ensureTrigger('ztp', 'ztpGate', false); } catch (e) { }
+    try { ensureTrigger('pick', 'pickGate', false); } catch (e) { }
+    try { ensureTrigger('st', 'stGate', false); } catch (e) { }
+    try { ensureTrigger('wl', 'wlGate', true); } catch (e) { }
+    try { ensurePoolc(); } catch (e) { }
+    try { ensureBoard(); } catch (e) { }
+  }
+
+  /* 隐藏原闸门按钮（保留 DOM 与事件，仅视觉替换成统一下拉） */
+  try {
+    var ids = [];
+    BASE.forEach(function(d){ if (d.ids.ztp) ids.push(d.ids.ztp); if (d.ids.pick) ids.push(d.ids.pick); if (d.ids.st) ids.push(d.ids.st); if (d.ids.wl) ids.push(d.ids.wl); });
+    ids.push('ztBoardGate', 'stRdGate', 'wlRdGate', 'ztpRdGate', 'pickRdGate');
+    try { (window.POOLC_GATE_DEFS || []).forEach(function(d){ if (d.id) ids.push(d.id); }); } catch (e) { }
+    var css = document.createElement('style'); css.id = 'lc58-hide-original-gates';
+    css.textContent = ids.map(function(id){ return '#' + id; }).join(',') + '{display:none!important}';
+    document.head.appendChild(css);
+  } catch (e) { }
+
+  /* 隐藏判断依据 / 口径 / 策略推导等解释性区域 */
+  try {
+    var cleanCss = document.createElement('style'); cleanCss.id = 'lc58-clean-css';
+    cleanCss.textContent = [
+      '.app-head p,details.lc36-src,details.lc36-poolc-help{display:none!important}',
+      '.vp-foot,.vp-keys,.vp-keys-empty,.mid-sub,.mid-reasons,.evidence-list{display:none!important}'
+    ].join('\n');
+    document.head.appendChild(cleanCss);
+  } catch (e) { }
+
+  var RX = /(判断依据|判定依据|判定逻辑|判断逻辑|判定过程|周期判定过程|常见陷阱自检|口径核验|统计口径|使用说明与口径|数据来源与口径|选股流水线（|当前自动模式|已取消全部限制|铁律：板块是动态轮动的|名次变动标注|防守信息列|观测指标边际对照表|本页只做候选池与状态描述|买卖仍以四指标打分为唯一依据|选核心策略定稿|只做技术分析与口径核验|表列不新增|口径（20\d\d|^口径[:：])/;
+  function isVisible(el){ try { return el && el.offsetParent !== null; } catch (e) { return false; } }
+  function clean(){
+    try {
+      var list = document.querySelectorAll('details, summary, .card-title span, .note, .concl, p, small, .ding-warn b, .ding-warn code, .view span');
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i]; if (el.classList && (el.classList.contains('g58-btn') || el.closest('.g58-sheet'))) continue;
+        if (el.getAttribute && el.getAttribute('data-g58-clean') === '1') continue;
+        var t = (el.textContent || '').trim(); if (!t || t.length < 8 || t.length > 6000) continue;
+        if (!RX.test(t)) continue;
+        var target = el;
+        if (el.tagName === 'SUMMARY' && el.parentElement && el.parentElement.tagName === 'DETAILS') target = el.parentElement;
+        var p = el.closest ? el.closest('.view') : null;
+        if (p && p.id === 'view-pick' && el.tagName === 'SPAN' && /选股流水线（/.test(t)) target = el;
+        try { target.setAttribute('data-g58-clean', '1'); target.style.setProperty('display', 'none', 'important'); } catch (e2) { }
+      }
+    } catch (e) { }
+  }
+
+  var timer = null;
+  function schedule(){ if (timer) return; timer = setTimeout(function(){ timer = null; installAll(); clean(); }, 120); }
+  function boot(){ installAll(); clean(); setTimeout(schedule, 350); setTimeout(schedule, 1200); setTimeout(schedule, 2800); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  try {
+    var mo = new MutationObserver(function(){ schedule(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+  } catch (e) { }
+})();
+</script>
+<!-- LC58-END -->
 </body>
 </html>
