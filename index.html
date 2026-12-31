@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-page-node-id="BbHdbEC9AFSHykJtTvaEKR">
 <head data-page-node-id="B4qPKrZefEzamvZWelb4kk">
 <meta charset="UTF-8" data-page-node-id="j0O32AiV36oIrIzyjq6pgP">
-<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="CZmkthTVR2aYx74KK43HKq">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" data-page-node-id="CZmkthTVR2aYx74KK43HKq">
 <title>A股板块全景 · 个股生命周期阶段判断工作台</title>
 <script src="ifind_ind_map.js"></script>
 <script src="ifind_hy_map.js"></script><!-- ★§448 同花顺二级行业映射（iFinD 会话桥盘后更新） --><!-- ★§443 iFinD 同花顺行业+概念映射（会话桥增量生产 · 与涨停台同一文件；文件缺失=空映射全站回落东财口径） -->
@@ -59239,5 +59239,93 @@ body.lc37-has-float #boardDetailWrap,body.lc37-has-float #boardGridWrap{padding-
 })();
 </script>
 <!-- LC58-END -->
+<style id="lc-ipad-fullbleed-20261231">
+/* ==== 2026-12-31 用户要求：iPad 浏览器去除两侧黑边、铺满屏幕 ====
+   仅在平板/大屏触控宽度生效；桌面宽屏原版式不受影响。
+   设计口径：①视口全宽、左右安全区只避让刘海/圆角；②顶部筛选/工具栏/自选卡片全幅铺满，
+   内部只保留 14px 内容留白；③展开详情里的卡片原先被 100vw-120px 收窄致两侧大黑边，
+   改为贴合所在滚动层满幅（卡片内扣 14px×2 内边距，直接铺在视口内的扣安全区）；④保留表格自身横向滚动，不把页面撑出横向滚动条。 */
+@media (min-width:701px) and (max-width:1366px){
+  html{background:#0a0f1d;}
+  body{
+    width:100%; max-width:100vw; overflow-x:hidden;
+    padding:10px 0 calc(44px + env(safe-area-inset-bottom,0px)) 0 !important;
+    background:radial-gradient(1400px 700px at 50% -180px,#1a2547 0%,#0b1020 58%,#080d19 100%) fixed !important;
+  }
+  .app, .app.app-wide{
+    width:100% !important; max-width:none !important; margin:0 !important;
+    padding-left:env(safe-area-inset-left,0px) !important;
+    padding-right:env(safe-area-inset-right,0px) !important;
+  }
+  header.app-head{text-align:left;padding:0 14px;margin:0 0 12px;max-width:none;}
+  header.app-head h1{font-size:22px;line-height:1.35;letter-spacing:.2px;}
+  header.app-head p{font-size:12.5px;line-height:1.65;margin-top:6px;}
+  header.app-head .tag{margin-top:8px;}
+
+  /* 顶部工作区标签：吸顶、全宽、单行可横滑，避免换行后挤压首屏 */
+  .tabs{
+    position:sticky; top:0; z-index:650;
+    flex-wrap:nowrap !important; justify-content:flex-start !important;
+    gap:6px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
+    margin:0 0 12px !important; padding:8px 12px !important;
+    background:rgba(11,17,31,.94) !important;
+    -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    border-top:1px solid rgba(126,150,196,.08);
+    border-bottom:1px solid rgba(126,150,196,.14);
+    box-shadow:0 6px 18px rgba(0,0,0,.24);
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{flex:0 0 auto;white-space:nowrap;padding:8px 16px;border-radius:999px;font-size:13px;}
+
+  /* 全幅容器：卡片/工具栏去掉左右外边距与圆角，内部改由 padding 留白 */
+  .view > .card,
+  #wlList > .card,
+  #view-poolc .card,
+  #boardDetailWrap > .card,
+  #resultArea .card,
+  .wl-toolbar{
+    width:100% !important; max-width:100% !important;
+    margin-left:0 !important; margin-right:0 !important;
+    border-left:0 !important; border-right:0 !important;
+    border-radius:0 !important;
+    box-sizing:border-box !important;
+  }
+  .view > .card, #wlList > .card, #view-poolc .card, #boardDetailWrap > .card, #resultArea .card{
+    padding-left:14px !important; padding-right:14px !important;
+  }
+  .wl-toolbar{padding:12px 14px !important;margin-bottom:10px !important;}
+  #wlList > .card{padding:12px 14px 10px !important;margin-bottom:8px !important;}
+  #wlList .batch-toolbar{margin-left:0;margin-right:0;}
+
+  /* 板块页/选股页等列表与工具栏：只保留 8~10px 紧凑呼吸缝，不再出现整条侧边空带 */
+  .board-toolbar{padding:0 10px;}
+  .board-grid{padding:0 8px 12px;gap:8px;}
+  #view-pick > .card > div[style*="display:flex"],
+  #view-ztpool > .card > div[style*="display:flex"]{padding-left:0;padding-right:0;}
+  .search-wrap{max-width:none !important;margin:0 0 12px !important;padding:0 12px;}
+
+  /* 展开详情：原 701~1024 规则把卡片压到 100vw-120px（两侧各 60px 黑边）→ 改为满幅 */
+  .batch-detail > td{padding:0 !important;}
+  .batch-detail > td > .card,
+  .batch-detail > td > .strat-inline,
+  .batch-detail > td > .sb-card{
+    width:calc(100vw - 28px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) !important;
+    max-width:calc(100vw - 28px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) !important;
+    margin:0 !important;
+    border-left:0 !important; border-right:0 !important; border-radius:0 !important;
+    box-sizing:border-box !important;
+  }
+  .batch-detail > td > .card{padding:14px !important;}
+  .batch-detail > td > .strat-inline .sb-card{padding:12px 14px !important;}
+  #resultArea{padding:0 !important;margin:0 !important;}
+  /* 板块页「选阶段→股票清单」表直接铺在视口内（无外层卡片 padding）→ 详情卡可直接 100vw 满幅 */
+  #boardGridWrap .batch-detail > td > .card,
+  #boardGridWrap .batch-detail > td > .strat-inline,
+  #boardGridWrap .batch-detail > td > .sb-card{
+    width:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) !important;
+    max-width:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) !important;
+  }
+}
+</style>
 </body>
 </html>
