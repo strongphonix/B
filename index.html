@@ -59310,13 +59310,25 @@ body.lc37-has-float #boardDetailWrap,body.lc37-has-float #boardGridWrap{padding-
   .batch-detail > td > .card,
   .batch-detail > td > .strat-inline,
   .batch-detail > td > .sb-card{
-    width:calc(100vw - 28px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) !important;
-    max-width:calc(100vw - 28px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) !important;
+    width:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) !important;
+    max-width:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)) !important;
     margin:0 !important;
     border-left:0 !important; border-right:0 !important; border-radius:0 !important;
     box-sizing:border-box !important;
   }
-  .batch-detail > td > .card{padding:14px !important;}
+  .batch-detail > td > .card{padding:14px 0 !important;}
+  /* 2026-12-31 18:40：自选详情里的 K 线卡等内层卡片也全宽铺到屏幕边缘，只保留卡内 14px 内容留白，消除左右黑边 */
+  #wlList > .card{padding-left:0 !important;padding-right:0 !important;}
+  #wlList > .card > .batch-toolbar{padding-left:14px !important;padding-right:14px !important;}
+  #wlList > .card > div[style*="overflow-x:auto"]{margin-left:0 !important;margin-right:0 !important;padding-left:0 !important;padding-right:0 !important;}
+  .batch-detail > td > .card > .card,
+  .batch-detail > td > .card > div > .card,
+  .batch-detail > td > .strat-inline .card,
+  .batch-detail > td > .sb-card{
+    width:100% !important;max-width:100% !important;margin-left:0 !important;margin-right:0 !important;
+    border-left:0 !important;border-right:0 !important;border-radius:0 !important;box-sizing:border-box !important;
+  }
+  .batch-detail > td > .card > .card, .batch-detail > td > .card > div > .card{padding-left:14px !important;padding-right:14px !important;}
   .batch-detail > td > .strat-inline .sb-card{padding:12px 14px !important;}
   #resultArea{padding:0 !important;margin:0 !important;}
   /* 板块页「选阶段→股票清单」表直接铺在视口内（无外层卡片 padding）→ 详情卡可直接 100vw 满幅 */
