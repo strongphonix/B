@@ -55359,8 +55359,9 @@ try{ DW.init(); }catch(eDwInit){ console.warn("DW init fail", eDwInit); }
     state.right = clamp(state.right, state.count - 1, n - 1);
     var left = state.right - state.count + 1;
     var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    var mainH = Math.round(narrowView ? clamp(W * 0.95, 240, 400) : clamp(W * 0.60, 168, 290));
-    var subH = Math.round(clamp(mainH * 0.50, 74, 132));
+    /* 2026-12-31：主图放大、副图收紧 —— 主图区高度约提升到 460px，副图最高 104px，主图高度约为单个副图的 4 倍+，避免主副图视觉体量接近 */
+    var mainH = Math.round(narrowView ? clamp(W * 1.05, 300, 460) : clamp(W * 0.86, 320, 460));
+    var subH = Math.round(clamp(mainH * 0.32, 64, 104));
     var gap = 5;
     var panels = [{ k: 'main', h: mainH }, { k: 'vol', h: subH }];
     for (var si = 0; si < state.selected.length; si++) {
